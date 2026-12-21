@@ -1,4 +1,4 @@
-import {observer,cycleBody} from './medidas.js'
+import {observer,cycleBody,cycleScale,court,units} from './medidas.js'
 import {bays,inLane} from './ruta-vial.js'
 
 // El observador ocupa un cilindro vertical. Los volúmenes se construyen al crear
@@ -87,21 +87,51 @@ export function onBody(x,y,c,s,a,b,t){
    Math.abs(dy*t.cos-dx*t.sin)<t.b+q*a+p*b
 }
 
-export function collisionWorld(half){
+// Distancia vertical respecto al plano que une los puntos de contacto.
+// Dos ruedas al mismo nivel pueden quedar incrustadas lateralmente en
+// una contrahuella. Revisar ambos lados de la goma y la pata de apoyo.
+export function parkingError(floor,x,y,turn,kind){
+ if(!floor)return 0
+ const s=cycleScale(kind),width=kind==='Moto'?.065:.029
+ const at=(a,b)=>turn?floor.height(x-b*s,y+a*s):floor.height(x+a*s,y+b*s)
+ const front=at(0,-.38),back=at(0,.38)
+ const slope=(back-front)/.76,center=(front+back)/2
+ let error=Math.max(Math.abs(slope)-.087*s,Math.abs(at(0,0)-center),
+   Math.abs(at(.18,.088)-center-.088*slope))
+ for(const axle of [-.38,.38])for(const dx of [-width,width]){
+   for(const v of [-.11,0,.11]){
+     const b=axle+v
+     error=Math.max(error,Math.abs(at(dx,b)-center-b*slope))
+   }
+ }
+ return error
+}
+
+export function collisionWorld(half,lots=[],floor=null){
  const trucks=new Map(),parked=new Map(),stalls=new Map()
- let revision=0,history='',presentation=''
+ let revision=0,displayRevision=0,history='',presentation=''
  function displays(rows){
    const key=JSON.stringify(rows)
    if(presentation===key)return
-   presentation=key;revision++;stalls.clear()
-   for(const {name,x,y,a,b,top} of rows){
-     add(stalls,{name,x,y,a,b,bottom:0,top,cos:1,sin:0})
+   presentation=key;displayRevision++;stalls.clear()
+   for(const {name,x,y,a,b,top,bottom=0,round=false} of rows){
+     add(stalls,{name,x,y,a,b,bottom,top,round,cos:1,sin:0})
    }
  }
  const works=new Map(),fixed=new Map(),fences=new Map(),actors=new Map(),installed=new Set()
  const limit=half?half-6:Infinity
+ const openings=lots.filter(l=>l.home)
+ function accessible(x,y){
+   if(Math.max(Math.abs(x),Math.abs(y))<=limit)return true
+   return openings.some(l=>Math.abs(x-l.x)<=2.800001&&Math.abs(y-l.y)<=2.800001)
+ }
  function piece(name,x,y,a,b,bottom,top,angle=0,round=false){
    if(top<=.205||bottom>2.28)return
+   solid(name,x,y,a,b,bottom,top,angle,round)
+ }
+ // Elementos bajos que ocupan suelo transitable. No descartar una troza
+ // como haríamos con molduras. La cota real permite salvarla de un salto.
+ function solid(name,x,y,a,b,bottom,top,angle=0,round=false){
    revision++
    add(fixed,{name,x,y,a,b,bottom,top,round,cos:Math.cos(angle),sin:Math.sin(angle)})
  }
@@ -168,16 +198,26 @@ export function collisionWorld(half){
  function parking(rows){
    parked.clear();parkingRevision++
    const result=[]
-   function assign({kind,x,y,bay},i){
+   function assign({kind,x,y,bay,uid},i){
      const size=cycleBody(kind)
+     let fallback=null
+     const nearCourt=(u,v,a,b)=>half&&Math.abs(u-court.x)<court.a+.49+a&&Math.abs(v-court.y)<court.b+.485+b
      const alleyY=bay===null&&blocked(x-.5,y)&&blocked(x+.5,y)
      const alleyX=bay===null&&blocked(x,y-.5)&&blocked(x,y+.5)
+     function place(u,v,turn,a,b){
+       add(parked,{name:kind+' estacionada',x:u,y:v,a,b,bottom:0,top:size.top,cos:1,sin:0,mobile:true})
+       result[i]={x:u,y:v,kind,turn}
+       // Un registro sin hueco queda fuera del resultado. Conservar el
+       // identificador para que los siguientes mantengan su pintura.
+       if(uid!=null)result[i].uid=uid
+       return true
+     }
      function park(u,v,turn,relax=0){
        const a=turn?size.b:size.a,b=turn?size.a:size.b
        // Reservar un paso de .47 junto a las líneas de la cancha
        // antes de ocupar el borde cuando el espacio es insuficiente.
        if(half&&inLane(u,v,a,b,relax===2))return false
-       if(!relax&&half&&Math.abs(u+13)<3.11+a&&Math.abs(v+16)<1.935+b)return false
+       if(!relax&&nearCourt(u,v,a,b))return false
        if(!fits(u,v,1,0,a,b,all))return false
        if(bay===null&&!relax){
          if(alleyY&&Math.abs(x-u)<a+radius||alleyX&&Math.abs(y-v)<b+radius)return false
@@ -201,9 +241,12 @@ export function collisionWorld(half){
        if(bay===null&&crossing(x,y,u,v)&&!blocked(x,y)&&
           (crossing(x,y,x,v)||crossing(x,v,u,v))&&
           (crossing(x,y,u,y)||crossing(u,y,u,v)))return false
-       add(parked,{name:kind+' estacionada',x:u,y:v,a,b,bottom:0,top:size.top,cos:1,sin:0,mobile:true})
-       result[i]={x:u,y:v,kind,turn}
-       return true
+       const error=parkingError(floor,u,v,turn,kind)
+       if(error>units(.018)){
+         if(!fallback||error<fallback.error)fallback={error,u,v,turn,a,b}
+         return false
+       }
+       return place(u,v,turn,a,b)
      }
      if(bay!==null){
        const slot=half&&Number.isInteger(bay)&&bays[bay]
@@ -220,14 +263,37 @@ export function collisionWorld(half){
          }
        }
      }
-     // Patios estrechos o grupos de motos en una misma dirección.
-     for(const relax of [0,1,2])for(const d of [.5,.7,.9,1.1,1.295]){
-       for(let j=0;j<24;j++){
-         const u=x+d*Math.cos(j*Math.PI/12),v=y+d*Math.sin(j*Math.PI/12)
-         if(park(u,v,false,relax)||park(u,v,true,relax))return
+     // Una parada registrada en el círculo central no siempre alcanza
+     // la banda dentro de las 1,3 unidades de recogida. Agotar primero
+     // el exterior y después priorizar las ruedas paralelas al borde
+     // más cercano, en vez de dejar la bicicleta en mitad del juego.
+     for(const relax of [0,1,2]){
+       if(relax===1&&nearCourt(x,y,size.b,size.b)){
+         const side=y>=court.y?1:-1
+         for(const k of [side,-side]){
+           for(const offset of [0,-.27,.27,-.51,.51,-.68,.68]){
+             const u=x+offset,v=y+k*Math.sqrt(1.295**2-offset**2)
+             if(Math.abs(v-court.y)<1.05)continue
+             if(park(u,v,true,relax))return
+           }
+         }
+       }
+       for(const d of [.5,.7,.9,1.1,1.295]){
+         for(let j=0;j<24;j++){
+           const u=x+d*Math.cos(j*Math.PI/12),v=y+d*Math.sin(j*Math.PI/12)
+           if(park(u,v,false,relax)||park(u,v,true,relax))return
+         }
        }
      }
-     park(x,y,false,2)
+     if(park(x,y,false,2))return
+     // Solo al agotar las opciones habituales. El radio de recogida sigue siendo 1,3.
+     for(let j=0;j<128;j++){
+       const u=x+1.29999*Math.cos(2*j*Math.PI/128),v=y+1.29999*Math.sin(2*j*Math.PI/128)
+       if(park(u,v,false,1)||park(u,v,true,1)||park(u,v,false,2)||park(u,v,true,2))return
+     }
+     // Un terreno muy accidentado puede no ofrecer un apoyo plano
+     // en 1,3 unidades. Conservar el vehículo en el mejor sitio libre.
+     if(fallback)place(fallback.u,fallback.v,fallback.turn,fallback.a,fallback.b)
    }
    // Una plaza asignada tiene prioridad frente a los vehículos sin plaza.
    rows.forEach((p,i)=>{if(p.bay!==null)assign(p,i)})
@@ -256,33 +322,34 @@ export function collisionWorld(half){
      }
    }
  }
- function hit(x,y,z,from,subject){
-   if(Math.abs(x)>limit||Math.abs(y)>limit)return 'Selva cerrada · solo se sale por la carretera'
+ function hit(x,y,z,from,subject,stature=body){
+   if(!accessible(x,y))return 'Selva cerrada · solo se sale por la carretera'
    let name=''
    contacts(x,y,(s,d)=>{
      if(subject&&s.actor===subject)return
-     if(z+1e-5>=s.top||z+body<=s.bottom)return
+     if(z+1e-5>=s.top||z+stature<=s.bottom)return
      // Un transeúnte puede aproximarse al observador. Permitir que se separen.
      if(from&&s.mobile&&gap(s,from.x,from.y)<=d)return
      name=s.name
    })
    return name
  }
- function vertical(x,y,old,next,ground=0){
+ function vertical(x,y,old,next,ground=0,stature=body){
    let z=next
    contacts(x,y,s=>{
      if(old>=s.top-1e-5&&next<=s.top)z=Math.max(z,s.top)
-     if(old+body<=s.bottom+1e-5&&next+body>=s.bottom)z=Math.min(z,s.bottom-body)
+     if(old+stature<=s.bottom+1e-5&&next+stature>=s.bottom)z=Math.min(z,s.bottom-stature)
    },false)
    return Math.max(ground,z)
  }
- function move(pos,dx,dy,z){
+ function move(pos,dx,dy,z,stature=body,floor){
    const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.045))
    let obstacle=''
    for(let i=0;i<count;i++){
      for(const [axis,step] of [['x',dx/count],['y',dy/count]]){
        if(!step)continue
-       const h=hit(pos.x+(axis==='x'?step:0),pos.y+(axis==='y'?step:0),z,pos)
+       const x=pos.x+(axis==='x'?step:0),y=pos.y+(axis==='y'?step:0)
+       const h=hit(x,y,z+(floor?floor(x,y):0),pos,null,stature)
        if(h)obstacle=h
        else pos[axis]+=step
      }
@@ -291,7 +358,30 @@ export function collisionWorld(half){
  }
  // Solo elementos inmóviles durante la muestra. Un vehículo o el propio
  // peatón no deben cortar el trayecto de los ocho pasos anteriores.
- const scenery=[fixed,fences,works,stalls]
+ const buildings=[fixed,fences,works]
+ // Sólo al montar el paisaje. Una rama puede pasar por encima de un
+ // tejado, pero el fuste debe caber hasta el suelo. La prueba usa las
+ // piezas reales de las fachadas, no un radio fijo para todas las casas.
+ function treeClearance(x,y,size,sites=[]){
+   const base=.13*size,branch=1.02*size+.025
+   let high=0
+   for(let i=cell(x-branch);i<=cell(x+branch);i++)for(let j=cell(y-branch);j<=cell(y+branch);j++){
+     const parts=fixed.get(key(i,j))
+     if(!parts)continue
+     for(const part of parts){
+       const d=gap(part,x,y)+radius
+       if(d<base)return -1
+       if(d<branch&&part.name!=='Árbol')high=Math.max(high,part.top)
+     }
+   }
+   for(const {x:u,y:v,a,b,top} of sites){
+     const d=Math.hypot(Math.max(0,Math.abs(x-u)-a),Math.max(0,Math.abs(y-v)-b))
+     if(d<base)return -1
+     if(d<branch)high=Math.max(high,top)
+   }
+   return high+.29*size
+ }
+ const scenery=[...buildings,stalls]
  const screens=[...scenery,parked,trucks]
  const all=[...scenery,parked]
  let parkingRevision=0
@@ -351,7 +441,8 @@ export function collisionWorld(half){
    return ''
  }
  const routes={blocked:(x,y)=>blocked(x,y,all),crossing:(x,y,u,v)=>crossing(x,y,u,v,all),
-   get revision(){return revision+parkingRevision}}
- return {routes,piece,fence,people,sites,displays,vehicles,parking,vehicle,vehicleAt,hit,vertical,move,
-   blocked,crossing,occluded,ridingSpace,get revision(){return revision}}
+   get revision(){return revision+displayRevision+parkingRevision}}
+ return {routes,piece,solid,fence,people,sites,displays,vehicles,parking,vehicle,vehicleAt,hit,vertical,move,
+   builtAt:(x,y)=>blocked(x,y,buildings),treeClearance,get buildingRevision(){return revision},
+   blocked,crossing,occluded,ridingSpace,accessible,get revision(){return revision+displayRevision}}
 }

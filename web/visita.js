@@ -3,7 +3,7 @@ import * as T from 'three'
 const $=id=>document.getElementById(id)
 const num=x=>Number(x).toLocaleString('es-CO',{maximumFractionDigits:1})
 const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0)
-const crops={corn:'Maíz',beans:'Fríjol',banana:'Plátano',rice:'Arroz',yam:'Ñame'}
+const crops={corn:'Maíz',beans:'Fríjol',banana:'Plátano',rice:'Arroz',yam:'Ñame',cassava:'Yuca'}
 function stops(w){
  const all=w.homes.flatMap(h=>h.relatives)
  const night=w.night?.places||[]

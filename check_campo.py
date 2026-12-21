@@ -1,6 +1,6 @@
 """Prueba del editor con una partida temporal y un servidor independiente."""
 
-import tempfile, threading
+import os, tempfile, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from serve import Handler, ThreadingHTTPServer
@@ -18,7 +18,8 @@ with (
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(
-                channel="chrome", args=["--enable-unsafe-swiftshader"]
+                channel=os.environ.get("CAMPO_CHROME", "chromium"),
+                args=["--enable-unsafe-swiftshader"],
             )
             t = b.new_page(viewport={"width": 1300, "height": 800})
             t.set_default_timeout(7000)
@@ -94,6 +95,7 @@ with (
             t.click("#zoom")
             t.click("#map")
             # Cambios de escala en vivo, sin reiniciar la jornada.
+            t.click("#timeButton")
             t.locator("#duration").press("End")
             t.wait_for_function(
                 "document.querySelector('#clock').textContent.includes('Luz fija')"
@@ -117,6 +119,7 @@ with (
             t.select_option("#speed", "1")
             t.click("#pause")
             t.get_by_text("Continuar", exact=True).wait_for()
+            t.click("#timeButton")
             for minute, phase in [
                 ("720", "Pausa hasta las 14:00"),
                 ("840", "Tarde"),
@@ -140,6 +143,7 @@ with (
                     assert "Durmiendo" in t.locator("#people").inner_text()
                 t.wait_for_timeout(300)
                 t.screenshot(path="/tmp/matuya-" + minute + ".png")
+            t.keyboard.press("Escape")
             t.click("#socialTab")
             t.wait_for_timeout(350)
             t.screenshot(path="/tmp/matuya-social.png")

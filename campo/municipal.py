@@ -12,6 +12,26 @@ SITES = {
 }
 SANITATION = {"Barrido": ("Barriendo", "loose"), "Recolección": ("Recogiendo residuos", "bags")}
 TEACH = "Enseñando"
+SAMPLE = 32
+
+
+def _record(s, name, z, t, background, crowd):
+    """Describir el aporte agregado sin atribuírselo a una persona.
+
+    Se mantienen como máximo 32 procedencias por zona. El resto del inventario
+    sigue en loose. Los guardados previos no permiten inferir su procedencia.
+    """
+    flow = s["wasteFlow"]
+    activity = crowd // 8
+    flow["background"] += background
+    flow["activity"] += activity
+    if not crowd:
+        flow["quiet"] += background
+    flow["last"][name] = dict(minute=t, background=background, activity=activity, crowd=crowd)
+    samples = s.setdefault("wasteSample", {})
+    n = min(z["loose"], SAMPLE)
+    old = samples.get(name, "")[:n].ljust(n, "?")
+    samples[name] = (old + "F" * background + "A" * min(SAMPLE, activity))[:SAMPLE]
 
 
 def prepare(w, by):
@@ -24,14 +44,21 @@ def prepare(w, by):
         state.update(day=day, taught=0, uncovered=0, staff={}, paid={}, cover={})
     state.update(working={}, routes={}, teacher=None)
     zones = state["zones"]
-    if 360 <= t < 1200 and t % 15 == 0:
+    flow = state.get("wasteFlow")
+    if not flow or flow["day"] != day:
+        flow = state["wasteFlow"] = dict(day=day, since=t, background=0, activity=0, quiet=0, last={})
+    if 360 <= t < 1200 and t % 15 == 0 and flow.get("pulse") != t:
+        flow["pulse"] = t
         for name, z in zones.items():
             crowd = sum(not a.get("indoors") and hypot(a["x"]-z["x"], a["y"]-z["y"]) < 5
                         for a in by.values())
             if name == "Colegio" and t in (420, 720) and (w["life"]["attendance"] or {}).get("day") == day:
                 crowd += (w["life"]["attendance"] or {}).get("present", 0)
             rng = stream(w, "waste", day, t, name)
-            amount = int(rng.random() < (0.5 if name == "Mercado" else 0.2)) + crowd // 8
+            background = int(rng.random() < (0.5 if name == "Mercado" else 0.2))
+            amount = background + crowd // 8
+            if amount:
+                _record(state, name, z, t, background, crowd)
             z["loose"] += amount
             state["generated"] += amount
     return state
@@ -130,6 +157,9 @@ def account(w, jobs):
             z[field] -= 1
             if field == "loose":
                 z["bags"] += 1
+                samples = s.get("wasteSample", {})
+                if key in samples:
+                    samples[key] = samples[key][:z["loose"]]
             else:
                 s["removed"] += 1
         s["working"][job] = uid

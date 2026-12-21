@@ -5,20 +5,24 @@ const fmt=n=>n.toLocaleString('es-CO',{maximumFractionDigits:2})
 const sum=stock=>Object.values(stock).reduce((x,y)=>x+y,0)
 let previous='',roster=''
 export function initSociety(edit,draw){
- for(const key of ['farm','social','rural','life']){
-   $(key+'Tab').onclick=()=>{
-     for(const name of ['farm','social','rural','life']){
-       $(name+'Panel').hidden=name!==key
-       $(name+'Tab').setAttribute('aria-pressed',String(key===name))
-     }
-     document.querySelector('aside').scrollTop=0
-     draw()
+ const tabs=['farm','social','rural','life']
+ function select(id){
+   if(!tabs.some(name=>name+'Tab'===id))return
+   for(const name of tabs){
+     const active=name+'Tab'===id
+     $(name+'Panel').hidden=!active
+     $(name+'Tab').setAttribute('aria-pressed',String(active))
    }
+   document.querySelector('aside').scrollTop=0
+ }
+ for(const key of tabs){
+   $(key+'Tab').onclick=()=>{select(key+'Tab');draw()}
  }
  for(const op of ['public','mutual','demand']){
    $(op).onchange=e=>edit({op,value:op==='demand'?Number(e.target.value):e.target.checked})
  }
  $('residents').onchange=e=>edit({op:'join',id:Number(e.target.dataset.member),value:Number(e.target.value)})
+ return select
 }
 function graph(s){
  const nodes=new Map()

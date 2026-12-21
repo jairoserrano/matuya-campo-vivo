@@ -3,13 +3,14 @@
 export function roadMotion(){
  const queue=[]
  const pose={x:0,y:0,angle:0}
- let tick,time,last,rate=0
+ let tick,time,last,rate=0,distance=0,steer=0
  function set(w,points,angle,reset=false){
    const target=points.at(-1)
    if(!target)return
    const now=performance.now()
    if(!last||reset||w.paused||w.jumpTo!=null||!Number.isFinite(w.tick)||tick>w.tick||w.tick-tick>32){
      queue.length=0
+     distance=steer=0
      pose.x=target[0];pose.y=target[1];pose.angle=angle
    }else if(tick===w.tick)return
    else{
@@ -29,17 +30,24 @@ export function roadMotion(){
    last=target;time=now;tick=w.tick
  }
  function frame(dt){
+   distance=0
+   if(dt>0&&steer){
+     steer*=Math.exp(-dt/92)
+     if(Math.abs(steer)<.0005)steer=0
+   }
    if(!queue.length||dt<=0)return pose
    const [x,y]=queue[0],dx=x-pose.x,dy=y-pose.y
    const dist=Math.hypot(dx,dy)
    const turn=Math.atan2(dy,dx)-pose.angle
    const delta=Math.atan2(Math.sin(turn),Math.cos(turn))
    const rotation=Math.min(Math.abs(delta),dt*.024)
+   if(rotation>.001)steer=Math.sign(delta)*Math.min(.15,Math.abs(delta)*.46)
    pose.angle+=Math.sign(delta)*rotation
    if(Math.abs(delta)-rotation>.05)return pose
    // Al comprimir el día puede haber más avance por segundo que cuadros.
    // Mantener una esquina por cuadro y limitar la recuperación tras una pausa.
    const reach=rate*Math.min(dt,Math.max(67,.98/(rate||1)))
+   distance=dist<=reach+.00001?dist:reach
    if(dist<=reach+.00001){
      pose.x=x;pose.y=y;queue.shift()
    }else if(dist){
@@ -47,7 +55,8 @@ export function roadMotion(){
    }
    return pose
  }
- return {set,frame,get last(){return last}}
+ // Los saltos de archivo, reinicios y cambios de vehículo no son rodadura.
+ return {set,frame,get last(){return last},get distance(){return distance},get steer(){return steer}}
 }
 
 // Camino de la bodega a la plaza de campo/transporte.py. La vía vertical

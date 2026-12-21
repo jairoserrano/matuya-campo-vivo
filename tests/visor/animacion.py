@@ -37,6 +37,6 @@ if __name__ == "__main__":
         browser.close()
     assert result and not errors, errors
     print(result)
-    assert result["poses"] == 42552
+    assert result["poses"] == 50328
     for key, error in result["error"].items():
         assert error <= .001, (key, error)

@@ -1,33 +1,37 @@
 // Gestos decorativos de acciones que ya constan en la muestra. No se
 // generan trabajos, insumos, encuentros ni cantidades en la simulación.
 import * as T from 'three'
-
-const activity=new Map()
-for(const [name,actions] of [
- ['mesa',['Comiendo','Almorzando']],
- ['vaso',['Bebiendo agua']],
- ['clase',['Estudios']],
- ['escoba',['Barriendo']],
- ['diálogo',['Compartiendo saberes','Enseñando','En familia','Visita vecinal','Compartiendo en la plaza','En encuentro vecinal','Minga de Semillas']],
- ['ritmo',['Escuchando música']],
- ['venta',['Atendiendo tienda','Comprando pan','Vendiendo en la madrugada','Mercando temprano','Horneando pan']],
- ['café',['Atendiendo el café']],
- ['bandeja',['Sirviendo comidas']],
- ['ayuda',['Atendiendo accidente','Atendiendo consulta']],
- ['caja',['Transportando mercancía','Abasteciendo tienda']]
-])for(const action of actions)activity.set(action,name)
-
-export const usesHands=action=>activity.has(action)&&action!=='Escuchando música'
+import {wheelbarrow,milking} from './medidas.js'
+import {workshop,tools} from './herramientas.js'
+import {utensils,implementsFor} from './utensilios.js'
+import {gesticulate,emptyGestures} from './actitudes.js'
+import {activity} from './ocupaciones.js'
+import {serveHands,serviceProp} from './mostrador.js'
+export {occupation,openHands,speaking,usesHands} from './ocupaciones.js'
 
 export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,stance}){
  const props=new Map()
+ const cane=root.getObjectByName('apoyo')
  const axis=new T.Vector3(0,0,1),goal=new T.Vector3(),tip=new T.Vector3()
- let showing
+ let showing,kit,wares,stall
  function create(name){
    const g=new T.Group()
    g.name=name
    const small=(c,x,y,z,w,d,h)=>part(g,box,c,x,y,z,w,d,h)
-   if(name==='mesa'){
+   if(tools.has(name)){
+     kit??=workshop({root,body,head,legs,part,tube,box,n,stance,hand})
+     kit.create(g)
+   }else if(implementsFor.has(name)){
+     wares??=utensils({root,part,tube,box,n,stance,hand,head,legs,body,arms,elbows})
+     wares.create(g)
+   }else if(name==='ordeño'||name==='corral'){
+     part(g,tube,0x7595a0,0,0,.069,.081,.081,.134)
+     for(const z of [.013,.131])part(g,tube,0xc4d1d0,0,0,z,.087,.087,.013)
+     part(g,tube,name==='ordeño'?0x2f494c:0xdea93c,0,0,.139,.076,.076,.006)
+     if(name==='corral'){
+       for(let i=0;i<7;i++)globe(g,0xffcf57,0,0,0,.009,.006,.006)
+     }
+   }else if(name==='mesa'){
      globe(g,0x397979,0,0,.024,.103,.098,.044)
      part(g,tube,0xffecd0,0,0,.047,.103,.099,.014)
      globe(g,0xf1b458,0,0,.061,.086,.088,.014)
@@ -45,7 +49,7 @@ export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,s
        for(let i=-2;i<=2;i++)small(0x887958,s*.069,i*.022,.011,.086,.004,.003).rotation.y=-s*.13
      }
    }else if(name==='escoba'){
-     part(g,tube,0xbd7c3a,0,0,.485,.012,.012,.854)
+     part(g,tube,0xbd7c3a,0,0,.451,.012,.012,.786)
      const brush=new T.Group()
      brush.position.z=.069
      part(brush,box,0x7f4b2d,0,0,0,.246,.052,.042)
@@ -91,8 +95,8 @@ export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,s
    }else if(name==='ayuda'){
      for(const s of [-1,1]){
        const band=new T.Group()
-       part(band,tube,0x237981,0,0,-.082,.073,.081,.075)
-       for(const k of [0,1])part(band,box,0xfff7d4,s*.072,0,-.082,.009,k?.052:.014,k?.014:.052)
+       part(band,tube,0x237981,s*.011,0,-.109,.035,.051,.049)
+       for(const k of [0,1])part(band,box,0xfff7d4,s*.045,0,-.109,.006,k?.039:.01,k?.01:.039)
        g.add(band)
      }
      const kit=new T.Group()
@@ -121,19 +125,85 @@ export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,s
    elbows[i].updateMatrix();arms[i].updateMatrix();body.updateMatrix()
    return goal.set(0,0,-.151).applyMatrix4(elbows[i].matrix).applyMatrix4(arms[i].matrix).applyMatrix4(body.matrix)
  }
- return (clock,moving,action)=>{
-   if(showing)showing.visible=false
-   const job=activity.get(action)
-   const name=job==='café'&&n%4>1?'pocillos':job
-   if(!name||moving&&name!=='caja')return
+ return (clock,moving,action,floor)=>{
+   stall?.reset()
+   if(showing){
+     showing.visible=false
+     if(implementsFor.has(showing.name))wares.reset()
+     showing=null
+   }
+   if(action?.startsWith('Llevando ')){
+     for(let i=0;i<2;i++)stance.grasp(i,(i?1:-1)*wheelbarrow.halfGrip/root.scale.x,
+       -wheelbarrow.gripReach,wheelbarrow.gripHeight)
+     head.rotation.x=.033
+     return
+   }
+   const job=activity(action)
+   const context=root.userData.service
+   if(context&&(moving||context.seat&&!context.settled))return
+   if(context&&action){
+     const prop=serviceProp(context)
+     if(prop){
+       stall??=serveHands({root,part,box,tube,head,body,arms,elbows,legs,n,stance})
+       stall.animate(prop,clock,context)
+       return
+     }
+   }
+   const task=context?.seat?.task
+   const name=job==='venta'&&context&&task?task==='caja'?'caja':'planilla':job==='venta'&&context?
+     context.job==='venta'&&context.variant===2?'caja':'planilla':
+     job==='café'&&n%4>1?'pocillos':job
+   if(!name||moving&&name!=='caja'&&action!=='Recogiendo residuos'&&name!=='porte')return
    const g=showing=props.get(name)||create(name)
    g.visible=true
    const h=legs[0].position.z,t=clock*.001+n
    const service=job==='café'||job==='bandeja'
-   const lift=(1-Math.cos(t*(service?1.59+.137*(n%5):2.23)))*.5
-   if(name==='mesa'){
+   const tempo=1.99+.077*(n%7)
+   const lift=(1-Math.cos(t*(service?1.59+.137*(n%5):tempo)))*.5
+   if(tools.has(name))kit.animate(g,clock,action,lift)
+   else if(implementsFor.has(name))wares.animate(g,clock,lift)
+   else if(emptyGestures.has(name))gesticulate(name,stance,head,body,h,clock,n,lift)
+   else if(name==='ordeño'){
+     const {distance,side,halfGrip,height}=milking
+     const y=(side-distance)/root.scale.y
+     body.rotation.set(Math.asin(.177/root.scale.y),0,0)
+     stance.plant(.089/root.scale.z,true)
+     // El cuello vuelve sobre los hombros para despejar el flanco.
+     head.rotation.x=-body.rotation.x+.165
+     g.position.set(0,y,milking.ground/root.scale.z)
+     for(let i=0;i<2;i++){
+       const lift=.008*Math.sin(t*4+i*Math.PI)
+       stance.grasp(i,(i?1:-1)*halfGrip/root.scale.x,y,(height+lift)/root.scale.z)
+     }
+   }else if(name==='corral'){
+     const scatter=(t*.58%1+1)%1
+     const toss=Math.sin(Math.PI*scatter)
+     g.position.copy(hand(0,-.137,-.157,h+.078));g.position.z-=.132
+     const palm=hand(1,.011+.185*toss,-.167-.104*toss,h+.103+.118*toss)
+     for(let j=0;j<7;j++){
+       const seed=g.children[4+j],u=(scatter-.28-j*.026)*1.9
+       seed.visible=u>0&&u<1
+       if(!seed.visible)continue
+       seed.position.copy(palm)
+       seed.position.x+=(j-3)*.079*u
+       seed.position.y-=(.343+(j%4)*.117)*u
+       // La altura de los pies puede ser distinta de la del patio,
+       // especialmente si el cuidador está en un andén o en la rampa.
+       let ground=0
+       if(floor){
+         tip.set(seed.position.x*root.scale.x,seed.position.y*root.scale.y,0)
+           .applyQuaternion(root.quaternion).add(root.position)
+         ground=(floor.height(tip.x,tip.y)-root.position.z)/root.scale.z
+       }
+       seed.position.z=Math.max(ground+.007,
+         seed.position.z*(1-u*u)+.19*u*(1-u)+(ground+.007)*u*u)
+       seed.position.sub(g.position)
+     }
+     head.rotation.x=.165+.098*toss
+     head.rotation.z=.21*toss
+   }else if(name==='mesa'){
      const u=lift*lift*(3-2*lift)
-     g.position.copy(hand(0,-.099,-.201,h+.123))
+     g.position.copy(hand(0,-.099,-.246,h+.123))
      const spoon=g.children[3]
      spoon.position.copy(hand(1,.109,-.191,h+.206+.142*u))
      const target=tip.set(0,-.109,h+.373)
@@ -154,9 +224,11 @@ export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,s
      head.rotation.z=book?.098*Math.sin(t*2.3):0
    }else if(name==='escoba'){
      const swing=Math.sin(t*2.67)
-     tip.set(.212-.219*swing,.255,0)
+     body.rotation.set(.137+.026*swing,0,0)
+     stance.plant(.487)
+     tip.set(.269-.197*swing,.107,0)
      tip.z=Math.sqrt(1-tip.lengthSq())
-     g.position.set(-.157+.165*swing,-.304,.069*(1-tip.z))
+     g.position.set(-.2+.159*swing,-.344,.069*(1-tip.z))
      g.quaternion.setFromUnitVectors(axis,tip)
      g.children[1].quaternion.copy(g.quaternion).invert()
      for(let i=0;i<2;i++){
@@ -181,7 +253,7 @@ export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,s
      head.rotation.x=.166+.106*tilt
      head.rotation.z=.119*Math.sin(t*1.115)
    }else if(name==='bandeja'||name==='pocillos'){
-     const y=-.175-.039*lift,z=h+.192+.019*lift
+     const y=-.223-.039*lift,z=h+.192+.019*lift
      for(let i=0;i<2;i++)stance.grasp(i,i?.169:-.169,y,z)
      g.position.set(0,y,z)
      head.rotation.x=.16-.11*lift
@@ -203,15 +275,17 @@ export function routine({root,body,head,legs,arms,elbows,part,globe,tube,box,n,s
    }else if(name==='ritmo'){
      head.rotation.x=.059*Math.sin(t*6)
      head.rotation.y=.108*Math.sin(t*3)
-     for(const [i,arm] of arms.entries())arm.rotation.x=-.13+.14*Math.sin(t*3+i*Math.PI)
+     arms[0].rotation.x=-.13+.14*Math.sin(t*3)
+     if(!cane?.visible)arms[1].rotation.x=-.13-.14*Math.sin(t*3)
    }else{
      const selling=name==='venta'
      const i=n%2
-     const phase=Math.sin(t*1.35)
-     stance.grasp(i,(i?.16:-.16)+.063*phase,-.161-.084*lift,h+.128+.119*lift)
+     const phase=Math.sin(t*tempo*.6)
+     const emphasis=lift*(.45+.55*Math.sin(t*.77)**2)
+     stance.grasp(i,(i?.16:-.16)+.063*phase,-.135-.094*lift,h+.11+.145*emphasis)
      if(selling)stance.grasp(1-i,i?-.142:.142,-.19,h+.128)
-     head.rotation.x=.087*Math.sin(t*3.15)
-     head.rotation.z=.141*phase
+     head.rotation.x=.069*Math.sin(t*tempo*1.45)*emphasis-.042*phase
+     head.rotation.z=.171*phase+.056*Math.sin(t*.41)
    }
  }
 }

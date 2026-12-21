@@ -32,8 +32,13 @@ def code_build():
     import hashlib
     root = Path(__file__).resolve().parent
     digest = hashlib.sha1()
-    for path in sorted([*root.glob("web/*.html"), *root.glob("web/*.js"), *root.glob("campo/*.py"), *root.glob("campo/*.java")]):
-        digest.update(path.name.encode())
+    # No incluir partidas, historiales ni otros datos variables del servidor.
+    paths = [Path(__file__).resolve()]
+    for pattern in ("web/*.html", "web/*.js", "web/*.css", "web/*.json", "web/vendor/*.js",
+                    "campo/*.py", "campo/*.java", "campo/crops.json", "campo/ecv.json", "campo/series.json"):
+        paths.extend(root.glob(pattern))
+    for path in sorted(paths):
+        digest.update(path.relative_to(root).as_posix().encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()[:12]
 

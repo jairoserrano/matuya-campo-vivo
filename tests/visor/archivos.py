@@ -37,6 +37,8 @@ def test(browser):
 
     def local(route):
         url = urlsplit(route.request.url)
+        if route.request.url.startswith('blob:http://127.0.0.1/'):
+            return route.continue_()
         name = url.path.lstrip('/')
         if route.request.method != 'GET' or url.hostname != '127.0.0.1' or '..' in Path(name).parts:
             errors.append(name)
@@ -47,7 +49,8 @@ def test(browser):
             return route.fulfill(json=dict(first=61, last=68, days=[], marks=[]))
         if name in ('paseo.js', 'replay.js'):
             body = (WEB / name).read_text() + """
-window.draws=()=>[renderer.info.render.frame,renderer.info.render.triangles,renderer.info.memory.geometries]"""
+window.draws=()=>[renderer.info.render.frame,renderer.info.render.triangles,renderer.info.memory.geometries,
+  film?.grid.landscape?.size,film?.grid.landscape?.wanted,film?.grid.landscape?.uniforms.pbrMix.value,previous]"""
             return route.fulfill(body=body, content_type='text/javascript')
         if name in ('sesion', 'metrics'):
             return route.fulfill(status=404)
@@ -64,6 +67,9 @@ window.draws=()=>[renderer.info.render.frame,renderer.info.render.triangles,rend
         return page
 
     def still(page):
+        # Se permite terminar la carga local tras pausar el reloj. Una vez
+        # estable no deben enviarse más dibujos mientras nada se mueva.
+        page.wait_for_function('()=>draws()[6]>=0 && (draws()[4]===0 || (draws()[3]===draws()[4] && draws()[5]===1))')
         page.wait_for_timeout(150)
         frames = page.evaluate('draws()[0]')
         page.wait_for_timeout(280)

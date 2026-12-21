@@ -18,7 +18,7 @@ Valores marcados (D, por verificar): propuesta delegada, funcional mientras el m
 """
 
 from .evidence import event
-from . import externo
+from . import externo, panaderia, talleres
 
 EPS = 1e-9
 KINDS = ("bloquera", "compostera", "quesera", "molino", "trapiche")
@@ -118,6 +118,9 @@ WORK_FULL = 90  # minutos en la fábrica para una jornada completa; la ventana d
 
 def place(w, p):
     """La fábrica está en una esquina de una parcela de su dueño, o detrás de su casa."""
+    if "workX" in p or p.get("deferredUntil", 0) > w["day"]:
+        return
+    p.pop("deferredUntil", None)
     owner = next((a for a in w["farmers"] if a["id"] == p["owner"]), None)
     plots = [z for z in w["plots"] if owner and (z.get("tenant") or z.get("owner")) == owner["id"]]
     if plots:
@@ -126,6 +129,7 @@ def place(w, p):
     elif owner:
         h = w["homes"][owner["home"] - 1]
         p.update(x=round(h["x"] + 1.6, 2), y=round(h["y"] + 1.8, 2), plot=None)
+    talleres.locate(w, p)
 
 
 def worked(w, p):
@@ -170,7 +174,8 @@ def day(w):
             place(w, p)
         a = people.get(p["owner"])
         share = min(1.0, worked(w, p) / WORK_FULL)
-        p["ready"] = 0.0
+        # Una entrega pendiente del molino no requiere volver a moler.
+        p["ready"] = panaderia.requested(w, p)
         if a is None or share <= EPS:
             continue
         p["days"] += 1
@@ -219,7 +224,7 @@ def day(w):
                 p["sold"] += extra
                 p["income"] += extra * OIL_PRICE
                 externo.entrada(w, "venta de aceite", extra * OIL_PRICE)
-        p["ready"] = room(w, p)
+        p["ready"] = room(w, p) or panaderia.requested(w, p)
 
 
 def deliver(w, p, a):
@@ -227,6 +232,9 @@ def deliver(w, p, a):
     qty = room(w, p)
     p["ready"] = 0.0
     if qty <= EPS:
+        if p["kind"] == "molino" and panaderia.enabled(w):
+            price = w["society"]["market"]["prices"].get("corn", 2.0) * MILL_MARGIN
+            return panaderia.deliver(w, p, a, price)
         return 0.0
     shop = w["shop"]
     kind = p["kind"]

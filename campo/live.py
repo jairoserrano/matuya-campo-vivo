@@ -17,7 +17,7 @@ from time import perf_counter, process_time
 ROOT = Path(__file__).resolve().parents[1]
 STATE = Path(os.environ.get("CAMPO_STATE", ROOT / "campo/world.json"))
 MAX_FARMERS = 50
-CROPS = (*PROFILES, "empty")
+CROPS = tuple(k for k in PROFILES if k != lab.yuca.CROP) + ("empty",)
 
 
 class Bridge:
@@ -269,6 +269,12 @@ class World:
             estates.setup(w)
             if realism and "town" in w:
                 lab.setup(w, seed)
+        for plant in w.get("fabricas", {}).get("plants", {}).values():
+            lab.talleres.locate(w, plant)
+        for z in w["plots"]:
+            if "waitingSeed" in z and not lab.semillas.reconcile(z):
+                lab.semillas.cancel(w, z)
+            lab.preparacion.validate(z)
         self.capacity = 300 if "regions" in w else MAX_FARMERS
         self.bridge = bridge or Bridge()
         if "lab" in w and hasattr(self.bridge, "sync"):
@@ -370,9 +376,18 @@ class World:
             if type(i) != int or not 0 <= i < len(w["plots"]):
                 raise ValueError("Parcela inválida")
             z = w["plots"][i]
-            if op in CROPS:
+            # La yuca se registra después de importar este módulo. Respetar
+            # la opción de este mundo aunque otro la tenga activada.
+            crops = CROPS
+            if w.get("lab", {}).get("flags", {}).get("yuca"):
+                crops = (*CROPS, lab.yuca.CROP)
+                if op == lab.yuca.CROP:
+                    lab.yuca.ensure(w)
+                    w["yucaReady"] = True
+            if op in crops:
                 if z["crop"] == op:
                     raise ValueError("La parcela ya está así")
+                lab.semillas.cancel(w, z)
                 z.update(
                     crop=op,
                     version=z["version"] + 1,
@@ -384,6 +399,8 @@ class World:
                 if op != "empty":
                     z.pop("use", None)
                 self.agro.plant(z)
+                if op != "empty":
+                    lab.semillas.reserve(w, z, self.agro)
                 label = dict(
                     yam="Ñame",
                     cassava="Yuca",
@@ -431,7 +448,7 @@ class World:
             else:
                 raise ValueError("Acción no disponible")
             self.note(f"{label} · P{i + 1}")
-            if "lab" in w and op in ("urgent", "alert", "clear", *CROPS):
+            if "lab" in w and op in ("urgent", "alert", "clear", *crops):
                 lab.perception.close(w, i, outcome="edición")
                 if z["alert"]:
                     lab.perception.register(w, i, "operador")
@@ -576,6 +593,9 @@ class World:
         w["tick"] += 1
         w["minute"] = (w["minute"] + 1) % 1440
         if w["minute"] == 0:
+            if lab.preparacion.enabled(w):
+                # Detener el crecimiento antes del primer balance de la nueva siembra.
+                lab.preparacion.mark(w)
             for i, z in enumerate(w["plots"]):
                 previous = z["pest"]
                 self.agro.day(z, w["weather"])

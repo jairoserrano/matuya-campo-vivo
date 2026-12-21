@@ -11,12 +11,13 @@ const controls=new OrbitControls(camera,canvas)
 Object.assign(controls,{enablePan:false,minDistance:.72,maxDistance:20,maxPolarAngle:1.48})
 const film=landscape3D(renderer,camera,controls,data)
 let previous=-1,dirty=true
+window.addEventListener('matuya-recursos',()=>{dirty=true})
 controls.addEventListener('change',()=>{dirty=true})
 canvas.addEventListener('webglcontextrestored',()=>{dirty=true;renderer.shadowMap.needsUpdate=true})
 function resize(){
  dirty=true
  const w=canvas.clientWidth,h=canvas.clientHeight
- renderer.setSize(w,h,false)
+ film.quality.resize(w,h)
  camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix()
 }
 new ResizeObserver(resize).observe(canvas);resize()
@@ -50,7 +51,8 @@ select(0)
 document.addEventListener('visibilitychange',()=>{last=0})
 renderer.setAnimationLoop(now=>{
  if(document.hidden){last=0;return}
- if(paused&&!dirty)return
+ if(paused&&!dirty){film.quality.reset();return}
+ if(!paused)film.quality.frame(now)
  if(last&&!paused)t+=Math.min(120,now-last)*.0024
  last=now
  if(t>hi)select((index+1)%scenes.length)
@@ -68,9 +70,9 @@ renderer.setAnimationLoop(now=>{
      if(id===uid)$('activity').textContent=gait||(x!==u||y!==v?'Caminando':'En pausa')
    }
    const minute=data.minute+i
-   film.frame(i,minute,actors)
+   film.frame(i,minute,actors,undefined,data.day)
    $('minute').textContent='Día '+data.day+' · '+Math.floor(minute/60)+':'+String(minute%60).padStart(2,'0')
  }
- film.draw(t-i,t*1000/2.4,uid)
  dirty=false
+ film.draw(t-i,t*1000/2.4,uid)
 })

@@ -1,5 +1,6 @@
 import {cycleScale} from './medidas.js'
 import {onBody} from './colisiones.js'
+import {recreation} from './recreo.js'
 
 // Separación de muy corto alcance en pantalla. Las reservas del modelo siguen
 // siendo la única fuente de verdad. Ni el desvío ni la cámara entran al reloj.
@@ -15,6 +16,7 @@ const key=(x,y)=>x*4096+y
 const spacing=m=>m.person.waitingSince!=null?.226:Math.min(.235,m.root.scale.x*.21)
 export function separation(world){
  const cells=new Map()
+ const games=[]
  const bins=[]
  let count=0
  function insert(k,m){
@@ -28,6 +30,7 @@ export function separation(world){
  }
  function begin(){
    cells.clear()
+   games.length=0
    count=0
  }
  const person={round:true}
@@ -91,6 +94,7 @@ export function separation(world){
  }
  function place(m,dt,floor){
    if(m.indoor||m.unplaced||m.person.action==='Ambulancia en camino')return
+   if(recreation(m.person.action))games.push(m)
    m.yielded=false
    const root=m.root,p=root.position
    const x=p.x,y=p.y,r=spacing(m)
@@ -349,5 +353,8 @@ export function separation(world){
      }
    }
  }
- return {begin,place}
+ function occupied(m,x,y,r){
+   return !!(close(x,y,r,null,m)||world.vehicleAt(x,y,r))
+ }
+ return {begin,place,occupied,games}
 }

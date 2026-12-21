@@ -43,6 +43,14 @@ export function households(boot,focus,edit){
      link.href='generaciones.html?home='+h.id+(location.search.includes('tick=')?'&tick='+w.tick:'')
    }
    const adults=h.members.map(id=>people.get(id))
+   const livestock=$('livestock')
+   if(livestock){
+     const {gallinas=0,vacas=0}=h.animals||{}
+     livestock.hidden=!w.lab?.flags?.sinMagia||!h.animals
+     const field=w.plots[h.pasture]?.use==='potrero'?'Potrero P'+(h.pasture+1):'Sin potrero asignado'
+     livestock.textContent='Granja · '+gallinas+(gallinas===1?' gallina':' gallinas')+' · '+
+       vacas+(vacas===1?' vaca':' vacas')+(vacas?' · '+field:'')
+   }
    $('population').textContent=total+' habitantes · '+w.homes.length+' hogares'
    $('careSummary').textContent='Hoy se han cubierto '+time(done)+' de '+time(needed)+'. Déficit acumulado al cierre de cada día · '+time(w.care.unmet)
    $('careAid').checked=w.care.allowance

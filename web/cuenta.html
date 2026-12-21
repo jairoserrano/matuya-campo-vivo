@@ -1,20 +1,25 @@
 <!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Mi cuenta · Matuya</title>
-<style>body{margin:auto;max-width:520px;padding:4vw;font:16px/1.5 system-ui;color:#233b33;background:#faf9f1}
+<style>main{max-width:520px;margin:auto;padding:clamp(16px,4vw,52px)}body{margin:0;font:16px/1.5 system-ui;color:#233b33;background:#faf9f1}
 h1{font-family:Georgia;color:#174c39}a{color:#126349}label{display:block;margin:10px 0 4px;font-weight:600}
 input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #b8c8be;border-radius:7px;font:inherit}
 button{margin-top:14px;padding:9px 16px;border:0;border-radius:7px;background:#126349;color:#fff;font:600 15px system-ui;cursor:pointer}
 #msg{min-height:1.5em;margin-top:10px}</style>
-<a href="campo.html">Volver a Matuya</a><h1>Mi cuenta</h1><p id="who"></p>
+<link rel="stylesheet" href="cabecera.css?v=1">
+<header data-page="cuenta"><a href="campo.html">Matuya</a></header>
+<script src="cabecera.js?v=2"></script>
+<main><h1>Mi cuenta</h1><p id="who"></p>
 <form id="form"><h2>Cambiar contraseña</h2>
 <label for="actual">Contraseña actual</label><input id="actual" type="password" autocomplete="current-password" required>
 <label for="nueva">Nueva contraseña (mínimo 10 caracteres)</label><input id="nueva" type="password" autocomplete="new-password" minlength="10" required>
 <label for="otra">Repite la nueva</label><input id="otra" type="password" autocomplete="new-password" minlength="10" required>
 <button>Guardar</button><div id="msg" role="status"></div></form>
-<script src="sesion.js"></script>
+</main>
+<script src="sesion.js?v=3"></script>
 <script>
-fetch('sesion').then(r=>r.json()).then(s=>who.textContent=`Usuario ${s.usuario} · rol ${s.rol}`)
+const [who,form,actual,nueva,otra,msg]=['who','form','actual','nueva','otra','msg'].map(id=>document.getElementById(id))
+window.matuyaSesion.then(s=>{if(s)who.textContent=`Usuario ${s.usuario} · rol ${s.rol}`})
 form.onsubmit=async e=>{
   e.preventDefault();msg.textContent=''
   if(nueva.value!==otra.value){msg.textContent='Las contraseñas nuevas no coinciden';return}

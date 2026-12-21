@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matuya · Cuaderno de cultivos</title>
+<style>
+:root{--paper:#f8f6ed;--ink:#123e32;--mute:#53665c;--line:#d5d8c9;--leaf:#cfe4a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{background:var(--ink);color:var(--paper)}
+main,header>div{max-width:1440px;margin:auto;padding:0 clamp(14px,4vw,60px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header .row{padding-block:14px;gap:8px}
+header strong,h1,h2{font-family:Georgia,serif}
+header strong{font-size:24px;margin-right:10px}
+header svg{vertical-align:middle;margin-right:9px;color:var(--leaf)}
+header b{color:var(--leaf);font-size:12px;letter-spacing:.11em;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.4vw,54px);line-height:1.13;letter-spacing:-.03em}
+h2{font-size:24px}
+p,small{color:var(--mute)}
+button,a{font:inherit;color:inherit;border:none;background:none;cursor:pointer;text-decoration:none}
+button{padding:0}
+:focus-visible{outline:3px solid #cf6c04;outline-offset:4px}
+#bar{padding:16px 0;border-bottom:1px solid var(--line)}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav a,#open{border:1px solid transparent;border-radius:9px;font-weight:650;padding:8px 16px}
+nav a[aria-current],nav a:hover{background:var(--ink);color:white}
+#open{border-color:var(--line);background:#fffef8}
+#open:hover{border-color:var(--ink)}
+#sample{margin:26px 0 16px;align-items:flex-end}
+#sample p{margin-top:6px;font-size:15px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;margin:0 0 6px;color:#55743b}
+dl{display:flex;margin:0;gap:26px}
+dt{font-size:13px;color:var(--mute)}
+dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#photos,.panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.3vw,20px)}
+.photo{display:block;position:relative;cursor:zoom-in;overflow:hidden;border-radius:13px}
+img{width:100%;aspect-ratio:3/2;display:block;object-fit:cover;background:#e1e1ce}
+.photo span{position:absolute;bottom:10px;left:10px;border-radius:7px;padding:6px 11px;color:#fff;background:#0a3029e8;font-size:14px;font-weight:600}
+.photo:after{content:"↗";position:absolute;top:10px;right:10px;width:30px;line-height:30px;background:#fffef7eb;border-radius:50%;font-weight:700}
+.photo:hover:after{background:var(--leaf)}
+#sequence{display:grid;grid-template-columns:7fr 3fr;gap:22px;margin:24px 0}
+#sequence h2{margin-bottom:13px}
+#sequence nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#sequence a{border-radius:10px;padding:4px;white-space:normal;font-size:13px;line-height:1.25;text-align:center;position:relative}
+#sequence a:not([aria-current]):not(:hover){background:white;border-color:var(--line)}
+#sequence img{border-radius:6px;margin-bottom:7px}
+#sequence span{display:block;padding:0 1px 4px}
+footer{padding:18px 0 46px;border-top:1px solid var(--line);font-size:14px}
+summary{font-weight:650;cursor:pointer}
+details{margin:12px 0}
+table{border-collapse:collapse;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 20px 5px 0}
+th:first-child{text-align:left}
+th{font-weight:600}
+td{border-top:1px solid var(--line)}
+#sheet{display:none}
+#sheet .panel{margin:8px 0 18px}
+#sheet h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#sheet small{font:14px system-ui,sans-serif}
+body.all #sheet{display:block}
+body.all #details{display:none}
+body.all #sample{margin-bottom:24px}
+body.all dl{display:none}
+dialog{border:0;padding:12px;background:var(--paper);border-radius:16px;color:inherit;width:min(94vw,1180px);max-height:95dvh}
+dialog::backdrop{background:#051712de}
+dialog .row{padding:2px 4px 11px}
+dialog img{max-height:80dvh;object-fit:contain;background:#112b24;border-radius:8px}
+dialog button{font-size:15px;background:#e1e9d4;padding:6px 14px;border-radius:9px;font-weight:650}
+dialog button:hover{background:var(--leaf)}
+dialog button:disabled{opacity:.5;cursor:default}
+@media (max-width:1100px){
+ #sequence{grid-template-columns:1fr}
+ #conditions{max-width:450px}
+ #sequence a{font-size:12px}
+}
+@media (max-width:820px){
+ #photos{grid-template-columns:repeat(2,1fr)}
+ #photos button:first-child{grid-column:span 2}
+ #sequence nav{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}
+ #sequence #conditions{grid-template-columns:repeat(3,1fr)}
+ #bar{gap:10px}
+ #bar a,#open{font-size:14px;padding:7px 9px}
+ .panel .photo span{font-size:11px;padding:4px}
+ .panel .photo:after{display:none}
+}
+@media (max-width:540px){
+ header strong{font-size:20px}
+ header .row{font-size:14px}
+ header b{font-size:10px}
+ #sample{margin:17px 0 12px;gap:12px}
+ #sample p{font-size:14px}
+ dl{width:100%;justify-content:space-between}
+ dd{font-size:18px}
+ #bar nav{width:100%;justify-content:space-between;gap:1px}
+ #bar a,#open{padding:7px 5px}
+ #open{width:100%}
+ #photos,.panel{grid-template-columns:1fr}
+ #photos button:first-child{grid-column:auto}
+ #sequence nav{grid-template-columns:repeat(3,1fr)}
+ th,td{padding-right:8px;font-size:11px}
+ .panel .photo span{font-size:13px;padding:6px}
+}
+@media print{
+ #bar,#details,dialog,.photo:after,details{display:none!important}
+ #sheet{display:block}
+ #sheet article{break-inside:avoid}
+ .panel{grid-template-columns:repeat(3,1fr)}
+ #sheet h2{font-size:18px}
+}
+</style>
+<header>
+ <div class="row">
+  <div><svg aria-hidden="true" viewBox="0 0 34 34" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 28Q9 24 17 24T30 28M17 23V13Q18 4 29 4Q29 15 17 15M17 21Q4 21 4 10Q16 10 17 21Z"/></svg><strong>Matuya</strong> Cuaderno de cultivos</div>
+  <b>Prueba controlada</b>
+ </div>
+</header>
+<main>
+ <div id="bar" class="row">
+  <nav id="crops" aria-label="Cultivo"></nav>
+  <button id="open" aria-controls="sheet" aria-expanded="false">Ver lámina completa</button>
+ </div>
+ <section id="sample" class="row" aria-live="polite">
+  <div><div class="eyebrow" id="context"></div><h1></h1><p id="note"></p></div>
+  <dl><div><dt>Crecimiento</dt><dd id="growth"></dd></div><div><dt>Agua</dt><dd id="water"></dd></div><div><dt>Plaga</dt><dd id="pest"></dd></div></dl>
+ </section>
+ <div id="details">
+  <div id="photos"></div>
+  <div id="sequence">
+   <section><h2>Ciclo del cultivo</h2><nav id="cycle" aria-label="Fase"></nav></section>
+   <section><h2>Durante la formación</h2><nav id="conditions" aria-label="Condición de prueba"></nav></section>
+  </div>
+  <details>
+   <summary>Coste gráfico por vista</summary>
+   <table>
+    <thead><tr><th>Vista</th><th>Ejemplares</th><th>Triángulos del cultivo</th><th>Llamadas de la escena</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <p>La columna de triángulos cuenta las plantas visibles de esta parcela, sin tutores ni hierba de borde. El plano medio representa varias raíces con una sola malla y completa el follaje en el suelo. Las llamadas incluyen toda la escena.</p>
+  </details>
+ </div>
+ <section id="sheet"></section>
+ <footer>
+  <p>Capturas del visor local en calidad alta, a las 10:30 y sin lluvia. Cada especie conserva el encuadre entre etapas. La vista media recorta el centro de una panorámica.</p>
+  <p>Las pruebas cambian una parcela en memoria con el reloj detenido. Los colores de estrés son ilustrativos. La partida original y sus cosechas permanecen intactas.</p>
+ </footer>
+</main>
+<dialog aria-labelledby="caption">
+ <div class="row">
+  <strong id="caption"></strong>
+  <div>
+   <button id="prev" aria-label="Muestra anterior">←</button>
+   <button id="next" aria-label="Muestra siguiente">→</button>
+   <button id="close">Cerrar ×</button>
+  </div>
+ </div>
+ <img id="large" alt="">
+</dialog>
+<script type="application/json" id="data">__CICLOS__</script>
+<script>
+const $=selector=>document.querySelector(selector)
+const {plot,crops}=JSON.parse($('#data').textContent)
+const names={pie:'A pie',arriba:'Desde arriba',media:'Distancia media'}
+const formation={
+ corn:'Busca la espiga en la punta y la mazorca al costado de la caña.',
+ rice:'Las panículas empiezan a sobresalir de las hojas estrechas.',
+ banana:'El racimo cuelga bajo la copa, con la bellota violeta en el extremo.',
+ yam:'La enredadera asciende por las guías. El tubérculo queda bajo tierra.',
+ beans:'Las flores se asoman entre los grupos de tres folíolos.'
+}
+const notes={
+ preparacion:'La parcela está en preparación. Todavía no se ven plantas del cultivo.',
+ brote:'Busca los brotes pequeños en las hileras. La hierba del lindero es decorativa.',
+ follaje:'Los tallos y las hojas ganan altura. Aún no se representan frutos.',
+ madurez:'La planta ya alcanzó su porte final. La maduración continúa.',
+ lista:'El ciclo llegó al 100 %. La planta permanece visible hasta la cosecha.',
+ vacia:'Ya no hay un ciclo activo. El terreno vuelve a quedar libre.',
+ humeda:'Más agua oscurece el suelo. El crecimiento se mantiene igual que en formación.',
+ seca:'El suelo se aclara y el follaje pierde verde cuando el motor marca sequedad.',
+ plaga:'Algunas plantas cambian de color. La distribución del daño es ilustrativa.'
+}
+const number=n=>n.toLocaleString('es-CO')
+const percentage=n=>number(n)+' %'
+let crop,step,all,photoStep,photoView
+function link(code,key,title,selected,preview=''){
+ const a=document.createElement('a')
+ a.href='#'+code+'/'+key
+ if(selected)a.setAttribute('aria-current','true')
+ if(preview){
+   const img=new Image()
+   img.alt=''
+   img.src=preview
+   a.append(img)
+ }
+ const span=document.createElement('span')
+ span.textContent=title
+ a.append(span)
+ return a
+}
+function photos(node,key){
+ const item=crops[crop]
+ node.replaceChildren()
+ for(const [view,label] of Object.entries(names)){
+   const button=document.createElement('button')
+   button.className='photo'
+   const image=new Image()
+   image.src=crop+'/'+key+'-'+view+'.jpg'
+   image.alt=item.name+' · '+item.steps[key].label+' · '+label
+   const caption=document.createElement('span')
+   caption.textContent=label
+   button.append(image,caption)
+   button.onclick=()=>{
+     enlarge(key,view)
+     $('dialog').showModal()
+   }
+   node.append(button)
+ }
+}
+function enlarge(key,view){
+ const item=crops[crop],keys=Object.keys(item.steps)
+ photoStep=key
+ photoView=view
+ $('#prev').disabled=key===keys[0]
+ $('#next').disabled=key===keys.at(-1)
+ $('#large').src=crop+'/'+key+'-'+view+'.jpg'
+ $('#large').alt=$('#caption').textContent=item.name+' · '+item.steps[key].label+' · '+names[view]
+}
+function move(delta){
+ const keys=Object.keys(crops[crop].steps)
+ const key=keys[keys.indexOf(photoStep)+delta]
+ if(key)enlarge(key,photoView)
+}
+function render(){
+ const [code,key,mode]=(location.hash.slice(1)||'__VISTA__').split('/')
+ crop=Object.hasOwn(crops,code)?code:Object.keys(crops)[0]
+ const {name,steps}=crops[crop]
+ step=Object.hasOwn(steps,key)?key:'formacion'
+ all=mode==='lamina'
+ const s=steps[step]
+ document.body.classList.toggle('all',all)
+ $('#context').textContent='Parcela '+plot+' · '+(all?'Lámina completa':s.stage)
+ $('h1').textContent=name+(all?'':' · '+s.label)
+ $('#note').textContent=all?'Diez muestras con tres encuadres por muestra. Selecciona una imagen para ampliarla.':notes[step]||formation[crop]
+ $('#growth').textContent=percentage(s.growth)
+ $('#water').textContent=percentage(s.water)
+ $('#pest').textContent=step==='plaga'?'Sí':'No'
+ $('#open').textContent=all?'Volver al detalle':'Ver lámina completa'
+ $('#open').setAttribute('aria-expanded',String(all))
+ for(const nav of document.querySelectorAll('nav'))nav.replaceChildren()
+ for(const [id,item] of Object.entries(crops)){
+   $('#crops').append(link(id,step+(all?'/lamina':''),item.name,id===crop))
+ }
+ photos($('#photos'),step)
+ $('tbody').replaceChildren()
+ for(const [id,m] of Object.entries(s.views)){
+   const row=$('tbody').insertRow()
+   row.append(Object.assign(document.createElement('th'),{textContent:names[id]}))
+   for(const value of [m.n,m.triangles,m.calls])row.insertCell().textContent=number(value)
+ }
+ $('#sheet').replaceChildren()
+ for(const [id,t] of Object.entries(steps)){
+   const condition=['humeda','seca','plaga'].includes(id)
+   const a=link(crop,id,t.label,step===id,crop+'/'+id+'-pie.jpg')
+   $(condition?'#conditions':'#cycle').append(a)
+   if(all||printMedia.matches){
+     const row=document.createElement('article'),title=document.createElement('h2')
+     const info=document.createElement('small')
+     info.textContent='Crecimiento '+percentage(t.growth)+' · Agua '+percentage(t.water)
+     title.append(link(crop,id,t.label,false),info)
+     const panel=document.createElement('div')
+     panel.className='panel'
+     photos(panel,id)
+     row.append(title,panel)
+     $('#sheet').append(row)
+   }
+ }
+}
+$('#open').onclick=()=>{location.hash=crop+'/'+step+(all?'':'/lamina')}
+$('#close').onclick=()=>$('dialog').close()
+$('#next').onclick=()=>move(1)
+$('#prev').onclick=()=>move(-1)
+$('dialog').onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault()
+   move(e.key==='ArrowLeft'?-1:1)
+ }
+}
+$('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()}
+const printMedia=matchMedia('print')
+printMedia.addEventListener('change',render)
+window.addEventListener('hashchange',render)
+render()
+</script>
+</html>

@@ -95,8 +95,15 @@ def weather(day):
     )
 
 
+def clear_cycle(z):
+    """El suelo y las existencias de la parcela sobreviven a un cambio de uso."""
+    for key in ("thermal", "drained", "taw", "flooded", "prep", "prepared"):
+        z.pop(key, None)
+
+
 class Agronomy:
     def plant(self, z, progress=0):
+        clear_cycle(z)
         profile = PROFILES.get(z["crop"])
         cycle = profile["days"] if profile else 0
         age = round(cycle * progress / 100)
@@ -114,14 +121,15 @@ class Agronomy:
             urgent=False,
             loss=0,
         )
-        z.pop("thermal", None)  # los grados-día empiezan de cero con cada siembra
         self.stage(z)
 
     def stage(self, z):
         g = min(100, 100 * z["age"] / z["cycle"]) if z["cycle"] else 0
         z["growth"] = g
         z["stage"] = (
-            "Sin cultivo"
+            PREP_STAGE
+            if z.get("prep") and z["cycle"]
+            else "Sin cultivo"
             if not z["cycle"]
             else "Germinación"
             if g < 15
@@ -137,6 +145,9 @@ class Agronomy:
         z["dry"] = bool(z["cycle"]) and z["water"] < z.get("dryAt", 30)
 
     def day(self, z, climate):
+        # Solo el balance de HOY puede causar una pérdida por anegamiento.
+        z.pop("drained", None)
+        z.pop("taw", None)
         if not z["cycle"]:
             return
         if z.get("prep", 0) > 0:

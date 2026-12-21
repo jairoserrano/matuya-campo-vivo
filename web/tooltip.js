@@ -17,25 +17,60 @@ const PLANT={
 const ground=new T.Plane(new T.Vector3(0,0,1),0)
 const n=(v,d=0)=>Number(v||0).toLocaleString('es-CO',{maximumFractionDigits:d})
 
+// Usar la misma condición de visibilidad que granja.js. Una fábrica puede
+// mudarse o desaparecer al cambiar el escenario sin recargar el visor.
+const located=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)
+const factories=w=>w.lab?.flags?.sinMagia?w.fabricas?.plants:null
+export function workshopMenu(select){
+ const entries=new Map()
+ return w=>{
+   const plants=factories(w)
+   for(const [key,option] of entries)if(!located(plants?.[key])){
+     option.remove()
+     entries.delete(key)
+   }
+   if(!plants)return
+   for(const [key,p] of Object.entries(plants)){
+     if(!located(p))continue
+     const value='fab:'+p.x+','+p.y
+     const title='Fábrica · '+(PLANT[p.kind]?.[0]||p.kind)+' · '+(SIDE[p.side]||'')
+     const option=entries.get(key)
+     if(!option){
+       const item=new Option(title,value)
+       select.add(item);entries.set(key,item)
+     }else{
+       if(option.value!==value)option.value=value
+       if(option.text!==title)option.text=title
+     }
+   }
+ }
+}
+
 export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walking}){
  const tip=document.createElement('div')
  tip.id='hoverTip';tip.setAttribute('role','tooltip');tip.hidden=true
  tip.style.cssText='position:fixed;z-index:30;pointer-events:none;max-width:300px;padding:7px 10px;border-radius:8px;background:rgba(18,38,33,.94);color:#f4efe2;font:12.5px/1.4 system-ui,sans-serif;white-space:pre-line;box-shadow:0 4px 14px rgba(0,0,0,.35)'
  document.body.append(tip)
  const ray=new T.Raycaster(),point=new T.Vector3()
- let pending=null,last=''
- function hide(){tip.hidden=true;last=''}
+ tip.style.maxWidth='min(300px, calc(100vw - 36px))'
+ let pending=null,last='',job=0
+ function hide(){
+   if(job)cancelAnimationFrame(job)
+   job=0;pending=null;tip.hidden=true;last=''
+ }
  function person(w,uid){
-   const f=w.farmers.find(f=>f.uid===uid||f.id===uid)
-   if(!f)return ''
-   const h=w.homes[f.home-1]
-   return 'C'+f.id+(h?' · '+h.name:'')+(f.age?' · '+f.age+' años':'')+'\n'+(f.action||'Sin acción')+(f.cash!=null?'\n'+n(f.cash,1)+' UM':'')
+   const f=w.farmers.find(f=>f.uid===uid||f.id===uid||!f.uid&&'C'+f.id===uid)
+   const h=f?w.homes?.[f.home-1]:w.homes?.find(h=>h.relatives?.some(r=>r.uid===uid))
+   const person=f||h?.relatives.find(r=>r.uid===uid)
+   if(!person)return ''
+   return (f?'C'+f.id:uid)+(h?' · '+h.name:'')+(person.age!=null?' · '+person.age+' años':'')+'\n'+(person.action||'Sin acción')+(person.cash!=null?'\n'+n(person.cash,1)+' UM':'')
  }
  function plant(w,p){
    const [name,what,unit]=PLANT[p.kind]||[p.kind,'','']
    const owner=w.farmers.find(f=>f.id===p.owner)
    const idle=p.workDay!=null&&w.day-p.workDay>2?'\nSin trabajar desde el día '+p.workDay:''
-   return name+' de C'+p.owner+(owner?' · '+w.homes[owner.home-1]?.name:'')+' · '+(SIDE[p.side]||'')+'\n'+what+'\nEn bodega: '+n(p.stock,1)+' '+unit+' · vendidos '+n(p.sold,1)+idle
+   const family=w.homes?.[owner?.home-1]?.name
+   return name+' de C'+p.owner+(family?' · '+family:'')+' · '+(SIDE[p.side]||'')+'\n'+what+'\nEn bodega: '+n(p.stock,1)+' '+unit+' · vendidos '+n(p.sold,1)+idle
  }
  function home(w,h){
    const b=h.bodega||{}
@@ -48,7 +83,7 @@ export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walk
    const z=w.plots[i]
    const who=z.tenant?'arrienda C'+z.tenant:z.owner?'de C'+z.owner:'tierra comunal'
    if(z.use==='potrero'){
-     const h=w.homes.find(h=>h.pasture===i)
+     const h=w.homes?.find(h=>h.pasture===i)
      return 'P'+(i+1)+' · Potrero'+(h?' de '+h.name+' · '+((h.animals||{}).vacas||0)+' vacas':'')+'\nPasto para el ganado · '+who
    }
    return 'P'+(i+1)+' · '+(CROP[z.crop]||z.crop)+(z.stage&&z.crop!=='empty'?' · '+z.stage:'')+'\n'+who+' · suelo '+z.soil+'\nFertilidad '+n(z.fertility)+' % · agua '+n(z.water)+' %'+(z.pest?' · plaga':'')+(z.dry?' · seca':'')
@@ -62,9 +97,9 @@ export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walk
    if(uid)return person(w,uid)
    if(!ray.ray.intersectPlane(ground,point))return ''
    const near=(x,y,r)=>Math.hypot(point.x-x,point.y-y)<r
-   for(const p of Object.values(w.fabricas?.plants||{}))if(p.x!=null&&near(p.x,p.y,1.1))return plant(w,p)
-   for(const h of w.homes){
-     if(h.animals?.gallinas&&near(h.x+.9,h.y+1.1,.65))return 'Gallinero de '+h.name+'\n'+h.animals.gallinas+' gallinas · huevos para la casa'
+   for(const p of Object.values(factories(w)||{}))if(located(p)&&near(p.x,p.y,1.1))return plant(w,p)
+   for(const h of w.homes||[]){
+     if(w.lab?.flags?.sinMagia&&h.animals?.gallinas&&near(h.x+.9,h.y+1.1,.65))return 'Gallinero de '+h.name+'\n'+h.animals.gallinas+' gallinas · huevos para la casa'
      if(near(h.x,h.y,1.05))return home(w,h)
    }
    for(const p of places)if(near(p.x,p.y,2.4))return p.name
@@ -75,20 +110,24 @@ export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walk
    return ''
  }
  function show(){
-   const e=pending;pending=null
+   const e=pending;pending=null;job=0
+   if(!e)return
    const text=describe(e)
    if(!text){hide();return}
    if(text!==last){tip.textContent=text;last=text}
    tip.hidden=false
-   const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-6),y=Math.min(e.clientY+16,innerHeight-tip.offsetHeight-6)
+   const x=Math.max(6,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-6))
+   const y=Math.max(6,Math.min(e.clientY+16,innerHeight-tip.offsetHeight-6))
    tip.style.left=x+'px';tip.style.top=y+'px'
  }
  canvas.addEventListener('pointermove',e=>{
    if(e.pointerType!=='mouse'||e.buttons){hide();return}
-   if(!pending)requestAnimationFrame(show)
+   if(!job)job=requestAnimationFrame(show)
    pending=e
  })
  canvas.addEventListener('pointerleave',hide)
  canvas.addEventListener('pointerdown',hide)
  canvas.addEventListener('wheel',hide,{passive:true})
+ document.getElementById('cameraMode')?.addEventListener('change',hide)
+ window.addEventListener('blur',hide)
 }

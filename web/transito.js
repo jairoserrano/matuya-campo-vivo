@@ -1,10 +1,13 @@
 import {parkingAt} from './marchas.js'
-import {rigid,axles,finish} from './rodaje.js'
+import {rigid,finish} from './rodaje.js'
+import {chassis,glass,trim,wipers} from './chapa.js'
 import {cycleScale,cycleBody} from './medidas.js'
 import {ambulanceRoute,bays,parkingPosts,roadMotion} from './ruta-vial.js'
 import * as T from 'three'
-import {colectivo,vehiculo,wheelSupport} from './movilidad.js'
-import {character,appearance} from './personajes.js'
+import {colectivo,wheelSupport} from './movilidad.js'
+import {parked,prop} from './ciclos-rurales.js'
+import {cycleFinish,cycleTint} from './perfiles-ciclos.js'
+import {taxi,disposeTaxi} from './mototaxi.js'
 
 const cube=new T.BoxGeometry(),paint=new Map()
 function block(g,color,x,y,z,w,d,h,geometry=cube){
@@ -13,92 +16,62 @@ function block(g,color,x,y,z,w,d,h,geometry=cube){
  obj.position.set(x,y,z);obj.scale.set(w,d,h);g.add(obj)
  return obj
 }
-const wheel=new T.CylinderGeometry(1,1,1,20)
 function ambulance(){
- const g=new T.Group(),white=0xf7f6eb,red=0xd33c29,ink=0x243743
- const glass=0x20506a,steel=0xb9cacc
- const panel=(...params)=>block(g,...params)
- panel(ink,0,0,.24,1.79,.85,.12)
- panel(white,0,0,.51,1.8,.92,.5)
- panel(steel,-.31,0,1.215,.42,.44,.03)
- for(let i=-3;i<=3;i++)panel(ink,-.31+i*.049,0,1.232,.019,.283,.009)
- panel(white,-.34,0,.97,1.13,.93,.46)
- panel(glass,.546,0,.913,.63,.88,.343)
- panel(white,.54,0,1.106,.67,.92,.062)
- panel(white,.84,0,.662,.13,.925,.14)
- panel(ink,.915,0,.334,.04,.937,.1)
- panel(ink,.91,0,.54,.03,.42,.134)
- for(const z of [.512,.559])panel(steel,.928,0,z,.012,.38,.014)
- panel(steel,.5,0,1.16,.158,.684,.045)
- panel(white,.5,0,1.212,.15,.15,.075)
- panel(ink,-.916,0,.72,.026,.017,.95)
- panel(ink,-.916,0,.285,.036,.923,.105)
- for(const s of [-1,1]){
-   panel(red,.5,s*.21,1.211,.15,.249,.084).userData.beacon=s
-   panel(red,0,s*.47,.49,1.8,.021,.09)
-   panel(ink,0,s*.461,.327,1.78,.026,.036)
-   panel(steel,.218,s*.468,.623,.014,.018,.166)
-   panel(ink,.367,s*.477,.742,.111,.015,.023)
-   panel(white,.62,s*.441,.912,.021,.024,.352)
-   panel(0xf9ca43,-.831,s*.471,1.13,.063,.018,.038)
-   panel(steel,-.65,s*.47,.87,.13,.017,.032)
-   panel(red,-.32,s*.47,.9,.39,.021,.11)
-   panel(red,-.32,s*.47,.9,.11,.021,.39)
-   panel(white,.827,s*.441,.916,.047,.032,.36)
-   panel(ink,.338,s*.46,.669,.109,.021,.033)
-   panel(0xffe59a,.919,s*.326,.587,.031,.165,.109)
-   panel(red,-.914,s*.403,.48,.032,.086,.2)
-   panel(glass,-.914,s*.209,.924,.026,.289,.238)
- }
- axles(panel,[-.56,.56],.409,.2,.138)
- return rigid(g)
-}
-// Una mototaxi lejana no necesita los dedos, hebillas y caras completas.
-// Conservar la misma posición, carrocería y colores de las dos personas.
-function taxiFar(people){
- const g=new T.Group()
- block(g,0x303f41,0,.133,.437,.193,.711,.17)
- block(g,0xffc93d,0,.055,1.268,.57,.83,.052)
- block(g,0xb53829,0,-.192,.348,.193,.285,.25)
- for(const k of [-1,1]){
-   block(g,0x2c3434,0,k*.38,.19,.104,.314,.378)
-   block(g,0x273446,k*.233,.36,.808,.024,.025,.918)
- }
- for(const [i,person] of people.entries()){
-   const {skin,shirt}=appearance(person)
-   const y=.276*i
-   block(g,shirt,0,y-.061,.757,.221,.19,.381).rotation.x=.36
-   block(g,skin,0,y-.155,.972,.156,.17,.174)
-   block(g,0x214853,0,y-.151,1.04,.188,.207,.095)
- }
- return rigid(g)
-}
-function taxi(people){
- const g=vehiculo('Moto')
- for(let i=0;i<2;i++){
-   const person=character(people[i],true,true)
-   person.detail(45)
-   person.animate(0,false,false,true,false,'Moto',i?'Pasajero':null)
-   person.root.position.y=.276*i
-   person.root.scale.divideScalar(cycleScale('Moto'))
-   g.add(person.root)
- }
- block(g,0x303f41,0,.285,.52,.187,.21,.048)
- block(g,0xffc93d,0,.055,1.268,.57,.83,.052)
- for(const s of [-1,1])block(g,0x273446,.233*s,.36,.808,.024,.025,.918)
- rigid(g)
- const near=g.children.slice(),far=taxiFar(people)
- far.visible=false
- g.add(far)
- g.userData.distance=size=>{
-   const show=size>(far.visible?45:37)
-   if(far.visible===!show)return
-   far.visible=!show
-   for(const part of near)part.visible=show
- }
- g.userData.distance(0)
- g.scale.setScalar(cycleScale('Moto'))
- return g
+ return chassis('auxilio',{axles:[-.56,.56],side:.384,radius:.2,beacon:true},({panel:p,strip})=>{
+   const white=0xf2f3ef,red=0xc92c1b,steel=0xb0bfc3,amber=0xffaf23,blue=0x12639b
+   // Los pasos de rueda quedan abiertos. Los estribos se apoyan en el chasis.
+   p(trim,0,0,.272,1.80,.654,.11)
+   p(white,0,0,.555,1.80,.855,.326,.046)
+   p(white,-.334,0,.931,1.134,.871,.517,.06)
+   p(white,.538,0,.858,.68,.835,.434,.046,.21)
+   p(glass,.546,0,.87,.693,.842,.33,.034,.166)
+   p(white,.421,0,1.068,.519,.853,.075,.035)
+   p(trim,-.313,0,1.193,.397,.41,.026)
+   p(steel,-.313,0,1.212,.379,.39,.044,.021)
+   for(let i=-3;i<=3;i++)p(trim,-.313+i*.045,0,1.236,.018,.25,.008)
+   p(white,.012,0,.338,.68,.858,.164)
+   p(white,-.832,0,.346,.141,.83,.164)
+   p(white,.833,0,.369,.131,.831,.119)
+   p(trim,.85,0,.317,.169,.87,.128,.045)
+   p(steel,.933,0,.313,.007,.579,.041)
+   p(trim,.896,0,.535,.041,.41,.16,.018)
+   for(let k=0;k<4;k++)p(steel,.917,0,.483+k*.035,.008,.369,.011)
+   p(white,.841,0,.67,.144,.829,.116,.047)
+   p(trim,.366,0,1.127,.168,.735,.038,.017)
+   p(white,.366,0,1.17,.147,.169,.062)
+   p(trim,-.889,0,.307,.085,.89,.122,.027)
+   p(amber,-.912,0,.435,.012,.176,.069)
+   p(amber,.934,0,.393,.006,.173,.072)
+   wipers(strip,.892,.731,.781)
+   for(const s of [-1,1]){
+     p(red,.366,s*.223,1.191,.143,.283,.095,.031,0,0,0,0,s)
+     p(white,-.902,s*.207,.784,.022,.405,.738,.01)
+     p(glass,-.917,s*.194,.933,.021,.30,.258,.009)
+     for(let i=0;i<3;i++)strip(i===1?amber:red,[-.918,.028*s,.52+i*.082],[-.918,.32*s,.62+i*.082],.016,.073)
+     for(const x of [-.81,.14])p(amber,x,s*.431,1.093,.073,.018,.042)
+     p(trim,.022,s*.427,.272,.628,.04,.036)
+     p(steel,.221,s*.431,.585,.009,.011,.32)
+     p(red,0,s*.431,.523,1.743,.014,.099)
+     p(red,0,s*.431,.455,1.743,.014,.017)
+     p(trim,.318,s*.432,.645,.103,.014,.025)
+     p(steel,.318,s*.44,.654,.088,.011,.009)
+     p(white,.264,s*.417,.876,.051,.016,.38)
+     p(trim,.552,s*.42,.868,.016,.012,.34)
+     strip(white,[.875,s*.409,.7],[.708,s*.409,1.038],.036,.032)
+     strip(trim,[.704,s*.407,.759],[.669,s*.47,.802],.023)
+     p(trim,.665,s*.458,.829,.038,.079,.103,.016)
+     p(steel,.645,s*.458,.83,.008,.062,.085)
+     for(let i=0;i<3;i++)p(blue,-.346,s*.44,.877,.39,.014,.111,0,0,0,i*Math.PI/3)
+     p(white,-.346,s*.45,.877,.019,.009,.261)
+     p(white,-.346,s*.45,.975,.096,.008,.022)
+     p(0xffedc2,.899,s*.302,.56,.044,.172,.09,.019)
+     p(amber,.892,s*.395,.56,.033,.036,.089)
+     p(white,.93,s*.333,.327,.01,.087,.032)
+     p(red,-.912,s*.378,.646,.023,.059,.303)
+     p(amber,-.922,s*.378,.68,.01,.058,.062)
+     p(white,-.923,s*.378,.556,.009,.06,.035)
+   }
+ })
 }
 function parkingSigns(){
  const g=new T.Group()
@@ -121,14 +94,13 @@ const tape=new T.CylinderGeometry(.036,.045,1,16).rotateX(Math.PI/2)
 const smallTire=new T.TorusGeometry(1,.16,4,8)
 function parkedModel(kind,detail){
  const moto=kind==='Moto'
- const model=detail===3?vehiculo(kind):new T.Group()
- if(detail===3)block(model,0x363933,.097,.088,.094,.017,.019,.25).rotation.y=-.73
- else{
+ const model=detail>=3?parked(kind,detail===4):new T.Group()
+ if(detail<3){
    for(const y of [-.38,.38]){
      if(detail===1)block(model,0x29343b,0,y,.188,.093,.319,.375)
      else block(model,0x29343b,0,y,.19,.164,.164,moto?.32:.168,smallTire).rotation.y=Math.PI/2
    }
-   block(model,moto?0xb9382b:0x247f91,0,0,.32,moto?.226:.077,.681,moto?.286:.19)
+   block(model,moto?0xb9382b:0x247f91,0,0,.32,moto?.226:.077,.681,moto?.286:.19).userData.enamel=true
    block(model,0x273135,0,.056,.496,.164,moto?.372:.169,.061)
    block(model,0x34444b,0,-.246,.674,.418,.047,.053)
    block(model,0x949f9e,0,-.313,.428,.046,.054,.503).rotation.x=-.228
@@ -153,7 +125,7 @@ export function transit(scene,physics,floor){
    standing=physics.parking(rows)
    for(const p of standing){
      const angle=p.turn?Math.PI/2:0
-     Object.assign(p,cycleBody(p.kind),{angle})
+     Object.assign(p,cycleBody(p.kind),{angle,enamel:cycleTint(p.kind,p.uid)})
      wheelSupport(floor,p.x,p.y,angle,p.kind,p)
      p.base=new T.Matrix4().makeRotationZ(angle).multiply(
        new T.Matrix4().makeRotationX(p.pitch)).setPosition(p.x,p.y,p.height)
@@ -162,14 +134,17 @@ export function transit(scene,physics,floor){
  // El recinto de colisión se conserva completo. Mantener los lotes de
  // dibujo mientras la cámara no cambie de sector ni de distancia útil.
  function detail(view,frustum,moved){
-   for(const {g} of targets)if(g.userData.distance)g.userData.distance(view.pixels(g.position))
+   for(const {g} of targets)if(g.userData.distance){
+     sphere.center.copy(g.position);sphere.center.z+=.37
+     g.userData.distance(frustum.intersectsSphere(sphere)?view.pixels(g.position):0)
+   }
    if(!changed&&!moved)return
    for(const p of standing){
      sphere.center.set(p.x,p.y,p.height+.17)
      let level=0
      if(frustum.intersectsSphere(sphere)){
        const size=view.pixels(p)
-       level=size>(p.detail===3?39:45)?3:size>14?2:1
+       level=size>(p.detail===4?248:284)?4:size>(p.detail>=3?39:45)?3:size>14?2:1
      }
      if(level!==p.detail){p.detail=level;changed=true}
    }
@@ -190,13 +165,21 @@ export function transit(scene,physics,floor){
      let mesh=batches.get(geo)
      if(!mesh||mesh.instanceMatrix.count<items.length){
        if(mesh){scene.remove(mesh);mesh.dispose()}
-       mesh=new T.InstancedMesh(geo,finish,Math.max(128,items.length*2))
+       mesh=new T.InstancedMesh(geo,geo.userData.cycle?cycleFinish:finish,Math.max(128,items.length*2))
        scene.add(mesh);batches.set(geo,mesh)
      }
      mesh.visible=true;mesh.count=items.length
      items.forEach(([p,part],i)=>{
-       mesh.setMatrixAt(i,matrix.multiplyMatrices(p.base,part.matrixWorld))
-       mesh.setColorAt(i,part.material.color)
+       matrix.multiplyMatrices(p.base,part.matrixWorld)
+       if(part.userData.prop&&floor){
+         // La base de la pata nace en el soporte, no en el suelo. Sólo
+         // cambia la componente vertical que separa la zapata del firme.
+         const e=matrix.elements
+         const x=e[12]+prop.x*e[0]-prop.h*e[8],y=e[13]+prop.x*e[1]-prop.h*e[9]
+         e[10]=(e[14]-floor.height(x,y))/prop.h
+       }
+       mesh.setMatrixAt(i,matrix)
+       mesh.setColorAt(i,part.userData.enamel?p.enamel:part.material.color)
      })
      for(const attribute of [mesh.instanceMatrix,mesh.instanceColor]){
        attribute.clearUpdateRanges()
@@ -231,8 +214,10 @@ export function transit(scene,physics,floor){
    const id='taxi'+car.driver+'-'+car.passengers[0]
    let g=pool.get(id)
    if(!g){
-     const people=[car.driver,car.passengers[0]].map((uid,i)=>
-       w.farmers?.find(a=>a.uid===uid)||{uid:uid||'C'+(5+i),age:34,sex:i?'F':'M'})
+     // Usar únicamente las identidades confirmadas. Una captura incompleta
+     // no debe hacer aparecer un conductor o un acompañante ficticio.
+     const people=[car.driver,car.passengers[0]].map(uid=>uid&&
+       w.farmers?.find(a=>a.uid===uid))
      g=taxi(people)
      g.userData.motion=roadMotion()
      pool.set(id,g);scene.add(g)
@@ -241,7 +226,7 @@ export function transit(scene,physics,floor){
    motion.set(w,[[car.x,car.y]],car.end<car.start?Math.PI:0,!g.visible||g.userData.start!==car.start)
    g.userData.start=car.start
    g.visible=true
-   targets.push({g,motion,offset:Math.PI/2,collider:{name:'Mototaxi',a:.17,b:.34,top:.74}})
+   targets.push({g,motion,offset:Math.PI/2,collider:{name:'Mototaxi',kind:'Moto',a:.17,b:.34,top:.74}})
  }
  function warning(r){
    const id='warning'+r.uid
@@ -294,7 +279,7 @@ export function transit(scene,physics,floor){
      scene.remove(g);pool.delete(id)
      if(id.startsWith('rescue'))spares.push(g)
      else if(id.startsWith('warning'))cones.push(g)
-     else g.traverse(mesh=>{if(mesh.isInstancedMesh)mesh.dispose()})
+     else disposeTaxi(g)
    }
  }
  function frame(dt,positions,now){
@@ -305,14 +290,13 @@ export function transit(scene,physics,floor){
      const p=g.position
      if(motion){
        const next=motion.frame(dt)
-       const d=Math.hypot(next.x-p.x,next.y-p.y)
-       g.userData.roll(d,offset?.19*cycleScale('Moto'):.128,signals&&!reduced.matches?dt*.001:0)
-       p.set(next.x,next.y,floor?.height(next.x,next.y)??0)
-       g.rotation.set(0,0,next.angle+offset,'ZXY')
        if(offset){
+         g.userData.roll(motion.distance,.19*cycleScale('Moto'))
+         p.set(next.x,next.y,0)
+         g.rotation.set(0,0,next.angle+offset,'ZXY')
          const support=wheelSupport(floor,next.x,next.y,g.rotation.z,'Moto',g.userData)
-         p.z=support.height;g.rotation.x=support.pitch
-       }
+         p.z=support.height;g.rotation.x=collider.pitch=support.pitch
+       }else collider.contacts=g.userData.place(next,motion,floor,signals&&!reduced.matches?dt*.001:0)
      }
      if(cones){
        for(const dx of [-.31,.31])positions.push({...collider,x:p.x+dx,y:p.y,top:collider.top+p.z,angle:0})

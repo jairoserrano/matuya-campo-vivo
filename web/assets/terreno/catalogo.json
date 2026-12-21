@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "terreno/suelo-256",
+      "path": "assets/terreno/suelo-256.ktx2",
+      "type": "ktx2",
+      "sha256": "ce5deaf208a1a4570176b37aef550e714f91ff8d5f56ffe3737e8aabd5493196",
+      "bytes": 1021133,
+      "source": "Poly Haven y ambientCG. Ver el origen de cada capa en tools/superficies/fuentes.json",
+      "author": [
+        "Rob Tuytel",
+        "ambientCG (Lennart Demes)",
+        "Charlotte Baglioni"
+      ],
+      "url": [
+        "https://polyhaven.com/a/grass_path_2",
+        "https://ambientcg.com/view?id=Ground037",
+        "https://ambientcg.com/view?id=Grass001",
+        "https://ambientcg.com/view?id=Ground054",
+        "https://polyhaven.com/a/sandy_gravel",
+        "https://polyhaven.com/a/white_plaster_02",
+        "https://ambientcg.com/view?id=Bricks051",
+        "https://ambientcg.com/view?id=Wood049"
+      ],
+      "license": "CC0-1.0",
+      "redistribution": "Copia, transformación y redistribución permitidas. Atribución voluntaria.",
+      "date": "2026-12-21",
+      "dimensionsM": [
+        [
+          1,
+          1
+        ],
+        [
+          2.1,
+          2.1
+        ],
+        [
+          1.4,
+          1.4
+        ],
+        [
+          3.5,
+          3.5
+        ],
+        [
+          2.1,
+          2.1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1.25,
+          1.25
+        ],
+        [
+          0.8,
+          0.8
+        ]
+      ],
+      "triangles": 0,
+      "materials": [
+        "sendero",
+        "tierra",
+        "pasto",
+        "arena",
+        "gravilla",
+        "repello",
+        "ladrillo",
+        "madera"
+      ],
+      "textures": [
+        "sendero-xyld",
+        "tierra-xyld",
+        "pasto-xyld",
+        "arena-xyld",
+        "gravilla-xyld",
+        "repello-xyld",
+        "ladrillo-xyld",
+        "madera-xyld",
+        "sendero-rgb",
+        "tierra-rgb",
+        "pasto-rgb",
+        "arena-rgb",
+        "gravilla-rgb"
+      ],
+      "lod": [
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "transforms": [
+        "Lanczos3",
+        "Normal GL xy, luminancia relativa y rugosidad",
+        "Color sRGB en capas 8 a 12",
+        "KTX-Software 4.4.2, KTX2 UASTC 2, Zstd 12, mipmaps lineales"
+      ]
+    },
+    {
+      "id": "terreno/suelo-512",
+      "path": "assets/terreno/suelo-512.ktx2",
+      "type": "ktx2",
+      "sha256": "aae07fa57da2351c457f8fe0630c067564ce8f42b8676d6ef75234e59365e7f6",
+      "bytes": 4078781,
+      "source": "Poly Haven y ambientCG. Ver el origen de cada capa en tools/superficies/fuentes.json",
+      "author": [
+        "Rob Tuytel",
+        "ambientCG (Lennart Demes)",
+        "Charlotte Baglioni"
+      ],
+      "url": [
+        "https://polyhaven.com/a/grass_path_2",
+        "https://ambientcg.com/view?id=Ground037",
+        "https://ambientcg.com/view?id=Grass001",
+        "https://ambientcg.com/view?id=Ground054",
+        "https://polyhaven.com/a/sandy_gravel",
+        "https://polyhaven.com/a/white_plaster_02",
+        "https://ambientcg.com/view?id=Bricks051",
+        "https://ambientcg.com/view?id=Wood049"
+      ],
+      "license": "CC0-1.0",
+      "redistribution": "Copia, transformación y redistribución permitidas. Atribución voluntaria.",
+      "date": "2026-12-21",
+      "dimensionsM": [
+        [
+          1,
+          1
+        ],
+        [
+          2.1,
+          2.1
+        ],
+        [
+          1.4,
+          1.4
+        ],
+        [
+          3.5,
+          3.5
+        ],
+        [
+          2.1,
+          2.1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1.25,
+          1.25
+        ],
+        [
+          0.8,
+          0.8
+        ]
+      ],
+      "triangles": 0,
+      "materials": [
+        "sendero",
+        "tierra",
+        "pasto",
+        "arena",
+        "gravilla",
+        "repello",
+        "ladrillo",
+        "madera"
+      ],
+      "textures": [
+        "sendero-xyld",
+        "tierra-xyld",
+        "pasto-xyld",
+        "arena-xyld",
+        "gravilla-xyld",
+        "repello-xyld",
+        "ladrillo-xyld",
+        "madera-xyld",
+        "sendero-rgb",
+        "tierra-rgb",
+        "pasto-rgb",
+        "arena-rgb",
+        "gravilla-rgb"
+      ],
+      "lod": [
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "transforms": [
+        "Lanczos3",
+        "Normal GL xy, luminancia relativa y rugosidad",
+        "Color sRGB en capas 8 a 12",
+        "KTX-Software 4.4.2, KTX2 UASTC 2, Zstd 12, mipmaps lineales"
+      ]
+    },
+    {
+      "id": "terreno/suelo-1024",
+      "path": "assets/terreno/suelo-1024.ktx2",
+      "type": "ktx2",
+      "sha256": "df7d92031b3bb15c36b713547e218588e5320637cd1c34d067cd99073b2b2dd7",
+      "bytes": 16480081,
+      "source": "Poly Haven y ambientCG. Ver el origen de cada capa en tools/superficies/fuentes.json",
+      "author": [
+        "Rob Tuytel",
+        "ambientCG (Lennart Demes)",
+        "Charlotte Baglioni"
+      ],
+      "url": [
+        "https://polyhaven.com/a/grass_path_2",
+        "https://ambientcg.com/view?id=Ground037",
+        "https://ambientcg.com/view?id=Grass001",
+        "https://ambientcg.com/view?id=Ground054",
+        "https://polyhaven.com/a/sandy_gravel",
+        "https://polyhaven.com/a/white_plaster_02",
+        "https://ambientcg.com/view?id=Bricks051",
+        "https://ambientcg.com/view?id=Wood049"
+      ],
+      "license": "CC0-1.0",
+      "redistribution": "Copia, transformación y redistribución permitidas. Atribución voluntaria.",
+      "date": "2026-12-21",
+      "dimensionsM": [
+        [
+          1,
+          1
+        ],
+        [
+          2.1,
+          2.1
+        ],
+        [
+          1.4,
+          1.4
+        ],
+        [
+          3.5,
+          3.5
+        ],
+        [
+          2.1,
+          2.1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1.25,
+          1.25
+        ],
+        [
+          0.8,
+          0.8
+        ]
+      ],
+      "triangles": 0,
+      "materials": [
+        "sendero",
+        "tierra",
+        "pasto",
+        "arena",
+        "gravilla",
+        "repello",
+        "ladrillo",
+        "madera"
+      ],
+      "textures": [
+        "sendero-xyld",
+        "tierra-xyld",
+        "pasto-xyld",
+        "arena-xyld",
+        "gravilla-xyld",
+        "repello-xyld",
+        "ladrillo-xyld",
+        "madera-xyld",
+        "sendero-rgb",
+        "tierra-rgb",
+        "pasto-rgb",
+        "arena-rgb",
+        "gravilla-rgb"
+      ],
+      "lod": [
+        1024,
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "transforms": [
+        "Lanczos3",
+        "Normal GL xy, luminancia relativa y rugosidad",
+        "Color sRGB en capas 8 a 12",
+        "KTX-Software 4.4.2, KTX2 UASTC 2, Zstd 12, mipmaps lineales"
+      ]
+    }
+  ]
+}

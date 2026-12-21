@@ -1,29 +1,35 @@
 import {roadsideAlert} from './ruta-vial.js'
 import {visit} from './visita.js?v=32b'
 import {nightScene} from './noche.js'
+import {shifts,serviceNote,serviceTitle} from './turnos.js'
 import {anchor,crowd,step,hitPerson} from './multitud.js'
 import {freight} from './carga.js'
 import {publicWorks} from './obras.js'
 import {shopfronts} from './tiendas.js'
 import {sanitation} from './aseo.js'
+import {cleanupPosts} from './residuos.js'
+import {inMarketQueue} from './filas.js'
 import {separation} from './separacion.js'
+import {fieldWork} from './faena.js'
 import {walkingSpace,outdoorFurniture,availableCounters} from './paso-libre.js'
+import {workZones} from './vallas.js'
 import {sample,trace,sightline} from './marchas.js'
 import {interaction} from './caminata.js'
 import {signature} from './personajes.js'
 import {portraits} from './retratos.js'
 import {places} from './territory.js'
 import {householdModels} from './household-models.js'
-import {laboratory} from './laboratory.js'
+import {laboratory,flags as scenarioNames} from './laboratory.js'
 import {titles} from './estates.js'
 import {marketPanel} from './trading.js'
 import {lifePanel} from './vida.js'
 import {vereda} from './vereda.js'
 import {households} from './families.js'
-import {territory} from './territory.js'
-import {environment} from './ambiente.js'
+import {territorySteps} from './territory.js'
+import {environmentSteps} from './ambiente.js'
 import {scaleDetail} from './escala.js'
 import {resolution,viewerMeter} from './resolucion.js'
+import {presentation} from './calidad.js'
 import {explore} from './explore.js'
 import {initSociety,renderSociety,borders} from './society.js'
 import * as T from 'three'
@@ -32,8 +38,10 @@ import {inside,random} from './plantas.js'
 import {footing,trailSurface} from './suelo.js'
 import {parcels,hitPlot} from './parcelas.js'
 import {serverUpdates} from './actualizacion.js'
+import {herds} from './ganado.js'
 import {farmyard} from './granja.js'
-import {hover} from './tooltip.js'
+import {hover,workshopMenu} from './tooltip.js'
+import {loading,warmShaders} from './arranque.js'
 const $=id=>document.getElementById(id)
 const canvas=$('worldCanvas'),scene=new T.Scene()
 const drawWorks=publicWorks(scene)
@@ -81,29 +89,35 @@ if(!startResponse.ok){
  throw Error('Corte no disponible')
 }
 const boot=await startResponse.json()
-if(boot.lab){
- const link=document.createElement('a')
- link.href='generaciones.html'+(cut?'?tick='+boot.tick:'')
- link.textContent=cut?'Archivo ↗':'Generaciones'
- link.style.display='inline-block'
- $('observerLink').before(link)
+const reader=!!cut||(await window.matuyaSesion)?.rol==='lector'
+document.body.classList.toggle('read-only',reader)
+if(reader){
+ for(const id of ['duration','until','speed','pause'])$(id).disabled=true
+ $('timeRead').hidden=false
+ $('timeButton').setAttribute('aria-label','Consultar duración del día')
 }
+$('timebar').addEventListener('toggle',e=>{
+ if(e.newState==='closed'&&document.activeElement===document.body)$('timeButton').focus({preventScroll:true})
+})
+$('generationsLink').hidden=!boot.lab
 if(cut){
- $('observerLink').href='campo.html'
- $('observerLink').textContent='Volver al vivo'
+ $('generationsLink').href='generaciones.html?tick='+boot.tick
  for(const id of ['timebar','timeButton','pause','speed'])$(id).style.display='none'
 }
+const startup=loading(canvas)
+await startup.stage('Preparando el terreno…')
 const floor=footing()
-const drawWaste=sanitation(scene,floor)
-const grid=territory(scene,boot,floor)
+const grid=await startup.build(territorySteps(scene,boot,floor))
+await startup.stage('Trazando las parcelas…')
+const drawWaste=sanitation(scene,floor,grid.physics)
 const drawShops=shopfronts(scene,grid)
 const detail=scaleDetail(grid,sun)
 const sidewalks=walkingSpace(grid.physics)
 const passers=separation(grid.physics)
 let readyCounters
+const arrivals={}
 const drawNight=nightScene(scene,grid.panes,$('destinations'),look)
 const trucks=freight(scene,grid.physics,floor)
-const yard=farmyard(scene,floor)
 const focusDepth=sightline(scene)
 // Enfoque en coordenadas de cámara, con el suelo continuo como referencia.
 const cuts=Array.from({length:4},()=>new T.Plane())
@@ -138,6 +152,7 @@ for(const z of boot.plots.slice(zones.length)){
  zones.push({region:[[ -2,-1.85],[1.85,-1.85],[2,1.85],[-1.9,1.85]].map(([dx,dy])=>new T.Vector2(z.x+dx,z.y+dy))})
 }
 const fields=parcels(scene,zones,boot,grid)
+const harvesters=fieldWork(fields,grid.physics)
 const {plots}=fields
 for(const p of plots)floor.plot(p.box,(x,y)=>inside(x,y,p.pts,0))
 const rand=random(43)
@@ -165,9 +180,11 @@ function cottage(x,y){
 if(!boot.town)cottage(-7.62,5.03)
 const porch=new T.PointLight(0xffb853,0,5)
 porch.position.set(-7.62,4.05,1.39);if(!boot.town)scene.add(porch)
-const ambience=environment(scene,grid,boot,sun,hemi,renderer,$('sky'))
-function lighting(hour){
- ambience.light(hour)
+await startup.stage('Preparando el horizonte…')
+const ambience=await startup.build(environmentSteps(scene,grid,boot,sun,hemi,renderer,$('sky')))
+const yard=farmyard(scene,floor,grid)
+function lighting(hour,day){
+ ambience.light(hour,day)
  const change=T.MathUtils.smoothstep
  const lit=change(hour,17.8,19)*(1-change(hour,20.8,21.1))+change(hour,5,5.25)*(1-change(hour,6,6.5))
  porch.intensity=lit*6
@@ -179,7 +196,8 @@ const hm=t=>pad(Math.floor(t/60))+':'+pad(t%60)
 const phase=t=>t<300?'Noche':t<420?'Amanecer':t<720?'Mañana':t<1020?'Tarde':t<1140?'Atardecer':'Noche'
 const palette=['#0c87b3','#cb4162','#663fb4','#e58113','#105848','#b73098','#373e9d','#89391b']
 const tint=id=>palette[(id-1)%palette.length]
-const figures=crowd(scene,sun,floor,drawNight.lights)
+await startup.stage('Preparando los habitantes…')
+const figures=crowd(scene,sun,floor,drawNight.lights,grid.physics,passers)
 const residents=householdModels(scene,figures)
 const agents=new Map()
 // Reservar primero el cuerpo de quienes circulan sobre ruedas. El orden
@@ -207,7 +225,27 @@ function farmer(f){
  agents.set(id,a);return a
 }
 let state,selected=4,previous=''
-const names={yam:'Ñame',rice:'Arroz',banana:'Plátano',corn:'Maíz',beans:'Fríjol',empty:'Sin cultivo'}
+const names={yam:'Ñame',cassava:'Yuca',rice:'Arroz',banana:'Plátano',corn:'Maíz',beans:'Fríjol',empty:'Sin cultivo'}
+const kg=new Intl.NumberFormat('es-CO',{maximumFractionDigits:2})
+function fieldStatus(w,z){
+ const grazing=z.use==='potrero',pending=z.waitingSeed>0,preparing=z.prep>0
+ const animals=grazing?w.homes?.find(h=>h.pasture===selected)?.animals?.vacas||0:0
+ const title=grazing?'Potrero'+(animals?' · '+animals+(animals===1?' vaca':' vacas'):''):names[z.crop]
+ const stage=pending?'Pendiente de semilla':preparing?'Preparando terreno':z.stage+' · Día '+z.age+'/'+z.cycle
+ const details=pending?'Faltan '+kg.format(z.waitingSeed)+' kg de '+title.toLowerCase()+
+   (w.lab?.flags?.sinMagia?' · Próxima búsqueda a las 06:00':' · Búsqueda desactivada'):
+   preparing?kg.format(z.prep)+' min de trabajo pendientes':'Biomasa '+kg.format(z.biomass)+' kg'
+ const reserve=Object.entries(z.savedSeed||{}).map(([crop,n])=>kg.format(n)+' kg de '+(names[crop]||crop).toLowerCase())
+ if(z.unidentifiedSeedKg)reserve.push(kg.format(z.unidentifiedSeedKg)+' kg sin identificar')
+ const hint=reader?'Solo el administrador puede editar la parcela.':grazing&&animals?
+    'El potrero tiene ganado. Cambiar el uso afecta al hogar.':w.lab?.flags?.sinMagia?
+    'La siembra usa semilla disponible. La reserva anterior queda en esta parcela.':''
+ setText($('editHint'),hint);$('editHint').hidden=!hint
+ setText($('cropTitle'),title)
+ setText($('stage'),z.crop==='empty'?'':stage)
+ setText($('biomass'),z.crop==='empty'?'':details)
+ return reserve.length?'Semilla guardada · '+reserve.join(' · '):''
+}
 function job(f){
  return f.titles?f.titles+' en propiedad':f.employer?'Jornal con C'+f.employer:'Sin tierra · comunal'
 }
@@ -268,7 +306,7 @@ function drawTrails(w){
  const paths=w.footpaths||[],key=JSON.stringify(paths)
  if(key===trailKey)return
  trailKey=key
- const {points,uv,triangles}=trailSurface(paths,floor.height)
+ const {points,uv,triangles}=trailSurface(paths,floor.height,floor.trailGaps)
  senderos.geometry.dispose()
  const geo=senderos.geometry=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
@@ -276,12 +314,20 @@ function drawTrails(w){
  geo.setIndex(triangles)
  senderos.visible=triangles.length>0
 }
-let invalidate=true,actorsDirty=true
+let invalidate=true,actorsDirty=true,barriers=[]
+// Un lote puede terminar de cargarse con el mundo pausado y la cámara quieta.
+window.addEventListener('matuya-recursos',()=>{invalidate=actorsDirty=true})
 function show(){
- factoryDestinations(state)
- actorsDirty=invalidate=true
  const w=state
  if(!w)return
+ updateField(w)
+ updatePeople(w)
+}
+function updateField(w){
+ factoryDestinations(w)
+ actorsDirty=invalidate=true
+ grid.clock?.(w.minute)
+ ambience.weather(w.weather,w.via)
  drawTrails(w)
  drawShops(w)
  readyCounters=availableCounters(w,roots,$('foot').hidden?null:controls.target,readyCounters)
@@ -289,9 +335,8 @@ function show(){
  lab.update(w,selected)
  drawShop(w)
  drawLife(w)
- drawWaste(w.municipal)
- drawWorks(w,grid.physics,grid.panes,grid.fronts)
- yard.draw(w)
+ barriers=workZones(w,grid.floor)
+ drawWorks(w,grid.physics,grid.panes,grid.fronts,barriers)
  drawRural(w)
  families.display(w)
  registry(w)
@@ -310,7 +355,8 @@ function show(){
    w.harvests+(w.harvests===1?' cosecha':' cosechas')
  ].join(' · ')
  const status=$('status')
- if(cut)status.textContent='Archivo · Día '+w.day+' · '+hm(w.minute)
+ if(update.pending)status.textContent='Mapa pendiente de actualizar'
+ else if(cut)status.textContent='Archivo · Día '+w.day+' · '+hm(w.minute)
  else if(w.error)status.textContent=w.error==='Reloj detenido'?'⚠ Reloj detenido':'⚠ BESA desconectado'
  else if(w.jumpTo)status.textContent='Avanzando a '+hm(w.jumpTo)
  else status.textContent=w.paused?'Ⅱ En pausa':'● En vivo · BESA'
@@ -325,41 +371,51 @@ function show(){
  $('home').textContent=home.filter(f=>f.action==='Durmiendo').length===home.length?'☾ '+home.length+' durmiendo':'⌂ '+home.length+' en casa'
  if(lastTick!==(overviewMode?-2:w.tick)){
    lastTick=overviewMode?-2:w.tick
-   lighting(overviewMode?11:w.minute/60)
+   lighting(overviewMode?11:w.minute/60,w.day)
  }
  $('title').textContent='Parcela '+(selected+1)
  const parish=w.society?.groups[current.community]?.name
- setText($('cropTitle'),names[current.crop])
+ const reservation=fieldStatus(w,current)
  setText($('community'),[parish,current.soil?(current.frontier?'Selva abierta · ':'')+'suelo '+current.soil+(current.soilFit===false?' (no apto)':''):''].filter(Boolean).join(' · '))
  const empty=current.crop==='empty'
  $('growing').hidden=empty
- setText($('stage'),empty?'':current.stage+' · Día '+current.age+'/'+current.cycle)
  for(const [id,name,v] of [['waterLabel','Agua',current.water],['fertilityLabel','Fertilidad',current.fertility]]){
    setText($(id),empty?'':name+' '+Math.round(v)+'%')
    $(id).style.setProperty('--level',Math.max(0,Math.min(100,v||0))+'%')
  }
- setText($('biomass'),empty?'':'Biomasa '+current.biomass.toFixed(1)+' kg')
  const warning=empty?'':current.urgent?'Alerta urgente':current.alert&&lab.visible(selected)?'Alerta':''
- const note=[warning,current.blocked?'Espera turno de riego':''].filter(Boolean).join(' · ')
+ const note=[warning,current.blocked?'Espera turno de riego':'',reservation].filter(Boolean).join(' · ')
  setText($('fieldNote'),note);$('fieldNote').hidden=!note
  $('alert').textContent=current.alert?'Quitar alerta':'Crear alerta'
  $('alert').dataset.op=current.alert?'clear':'alert'
  document.querySelectorAll('[data-op]').forEach(b=>{
    const op=b.dataset.op
+   if(op==='cassava')b.hidden=!w.lab?.flags?.yuca
    b.classList.toggle('active',op===current.crop)
-   b.disabled=op===current.crop||(current.crop==='empty'&&['dry','alert','clear','urgent'].includes(op))||(op==='add'&&w.farmers.length>=(w.capacity??50))
+   b.disabled=reader||op===current.crop||(!current.cycle&&['dry','alert','clear','urgent'].includes(op))||(op==='add'&&w.farmers.length>=(w.capacity??50))
  })
  fields.update(w,selected,socialView?borders:null)
- grid.physics.displays(outdoorFurniture(w,readyCounters))
+}
+function updatePeople(w){
+ const overviewMode=w.speed>=144&&!w.paused
+ const herd=herds(w)
+ const furniture=outdoorFurniture(w,readyCounters,herd,barriers)
+ const bins=drawWaste.update(w,furniture)
+ grid.physics.displays(furniture.concat(bins))
+ yard.draw(w,herd)
  trucks.update(w)
  sample(w,performance.now(),sidewalks)
  residents.update(w)
+ figures.episodes(w.traffic?.alerts)
  const activeIds=new Set(w.farmers.map(f=>f.id))
  for(const [id,a] of agents)if(!activeIds.has(id)){
 
    scene.remove(a.root);a.card.remove();a.tag.remove();agents.delete(id)
  }
  riders.length=walkers.length=movingWalkers.length=0
+ harvesters.begin()
+ const service=shifts(w,grid.fronts,readyCounters,arrivals)
+ const cleaning=cleanupPosts(w.municipal,bins,grid.physics,floor,inMarketQueue)
  w.farmers.forEach(person=>{
    const waiting=roadsideAlert(person,w.traffic)
    const f=waiting?{...person,indoors:false,waitingSince:waiting.since??w.tick}:person
@@ -386,19 +442,26 @@ function show(){
    a.resting=!!waiting||f.reason==='Pausa de mediodía'
    a.gathering=boot.town&&f.action==='En encuentro vecinal'
    a.eating=f.action==='Almorzando'
-   a.atCounter=f.action==='Atendiendo el café'||f.action==='Sirviendo comidas'
+   const cow=f.action==='Ordeñando'&&herd.get(w.homes?.[f.home-1]?.pasture)?.[0]
+   a.milking=cow?cow.udder:null
+   a.service=service(f)
+   const post=cleaning.get(f.uid)
+   a.cleanup=post&&post.action===f.action&&!f.riding&&!f.indoors?post:null
+   if(a.cleanup)drawWaste.attend(a)
    const label=waiting?f.action:a.resting?f.action+' · hasta las 14:00':f.action==='En espera'?'En espera':f.action==='Recuperándose'?'Recuperando energía':''
    setText(a.tag,'C'+f.id+(label?' · '+label:f.reason==='Alerta urgente'?' !':''))
    const caseFile=f.action==='Atendiendo accidente'&&w.traffic?.alerts?.find(r=>r.medic===f.uid)
    a.helping=caseFile?w.farmers.find(p=>p.uid===caseFile.uid)?.id:null
    a.working=f.progress>0||a.helping!=null
-   const jobTitle=overviewMode?(f.visits||0)+' visitas':(f.action||'Iniciando')+(f.focus>=0?' P'+(f.focus+1):'')
+   harvesters.assign(a,w)
+   const jobTitle=overviewMode?(f.visits||0)+' visitas':serviceTitle(a.service,f.action||'Iniciando')+(f.focus>=0?' P'+(f.focus+1):'')
    const info=overviewMode?(f.knowledge||0)+' parcelas conocidas':
      (f.reason||'Pendiente')+' · '+(f.visits||0)+' visitas · Energía '+Math.round(f.energy??90)+'% · Hambre '+Math.round(f.hunger??12)+'%'
    const role=w.land?' · '+w.homes[f.home-1].name+' · '+[f.category,f.role,f.age+' años'].filter(Boolean).join(' · ')+' · '+job(f)+' · '+f.cash.toFixed(1)+' UM':''
    const mood=f.emotion?' · '+f.emotion+' ('+f.trigger+')':''
    setText(a.heading,'C'+f.id+' · '+jobTitle)
-   setText(a.note,info+role+mood)
+   const serviceInfo=serviceNote(a.service)
+   setText(a.note,info+role+mood+(serviceInfo?' · '+serviceInfo:''))
    const title='Fatiga '+Math.round(f.fatigue??10)+'% · Motivación '+Math.round(f.motivation??85)+'% · Riesgo '+(f.risk??0)+'% · Parcelas conocidas '+(f.knowledge??0)
    if(a.card.firstChild.title!==title)a.card.firstChild.title=title
  })
@@ -435,17 +498,46 @@ function displayRate(rate){
 // La primera respuesta ya contiene la escena y su versión. Reutilizarla
 // evita descargar el pueblo dos veces al abrir el visor.
 let version=startResponse.headers.get('X-Matuya-Version')||'',failures=0
-const update=serverUpdates(startResponse.headers.get('X-Matuya-Build')||'',boot)
+const sceneKey='matuya.vista:'+location.pathname+location.search
+const update=serverUpdates(startResponse.headers.get('X-Matuya-Build')||'',boot,()=>{
+ try{
+   sessionStorage.setItem(sceneKey,JSON.stringify({
+     at:Date.now(),camera:view.snapshot(),selected,tab:document.querySelector('#tabs [aria-pressed=true]')?.id,
+     target:$('destinations').value,follow:follow.value
+   }))
+ }catch{}
+ location.reload()
+},scenarioNames)
+function restoreScene(){
+ if(cut)return
+ let saved
+ try{
+   saved=JSON.parse(sessionStorage.getItem(sceneKey))
+   sessionStorage.removeItem(sceneKey)
+ }catch{return}
+ if(!saved||Date.now()-saved.at>120000)return
+ if(Number.isInteger(saved.selected)&&state.plots[saved.selected])selected=saved.selected
+ // Restaurar el panel sin simular un clic. Su manejador también llama a
+ // show() y reconstruiría el campo y todos los habitantes por duplicado.
+ selectTab(saved.tab)
+ if(saved.target&&places.some(p=>p.id===saved.target))view.open(places.find(p=>p.id===saved.target),false)
+ view.restore(saved.camera)
+ requested=saved.follow||null;destination=null;address=0
+}
 function request(command){
+ if(command&&(reader||update.pending)){
+   $('message').hidden=false
+   $('message').textContent=update.pending?'Actualiza el mapa antes de editar.':cut?'Corte histórico de solo lectura':'Solo un administrador puede cambiar la simulación.'
+   clearTimeout(notice);notice=setTimeout(()=>$('message').hidden=true,2800)
+   return Promise.resolve()
+ }
  if(cut){
-   if(command){
-     $('message').hidden=false;$('message').textContent='Corte histórico de solo lectura'
-     setTimeout(()=>$('message').hidden=true,2500)
-   }
    state=boot;show();focusLink()
    return Promise.resolve()
  }
  queue=queue.then(async()=>{
+   // Una respuesta anterior de la cola puede haber invalidado el trazado.
+   if(update.pending)return
    const r=await fetch('live',command?
      {method:'POST',headers:{...liveHeaders,'X-Campo':'1','Content-Type':'application/json'},body:JSON.stringify(command)}:
      {headers:version?{...liveHeaders,'X-Matuya-Version':version}:liveHeaders,signal:AbortSignal.timeout?.(15000)})
@@ -454,7 +546,12 @@ function request(command){
    version=r.headers.get('X-Matuya-Version')||""
    const w=await r.json()
    if(!r.ok)throw Error(w.error)
-   if((w.townRevision||0)!==(boot.townRevision||0)){update.reload('Cambió el trazado del pueblo');return}
+   if((w.townRevision||0)!==(boot.townRevision||0)||grid.treeConflict(w)){
+     failures=0
+     $('status').textContent='Mapa pendiente de actualizar'
+     update.reload('Cambió el trazado del pueblo')
+     return
+   }
    update.state(w)
    failures=0;state=w;show();focusLink()
  }).catch(e=>{
@@ -465,10 +562,11 @@ function request(command){
  })
  return queue
 }
+await startup.stage('Situando la cámara…')
 const edit=c=>request(c)
-const lab=laboratory(boot,edit,show,look,canvas)
+const lab=laboratory(boot,edit,show,look,canvas,reader)
 const drawDeed=titles(edit,show)
-initSociety(edit,show)
+const selectTab=initSociety(edit,show)
 const drawShop=marketPanel(boot,edit,look)
 const drawLife=lifePanel(boot,edit)
 const drawRural=vereda(boot,edit)
@@ -477,9 +575,13 @@ function choose(i){
  selected=i;$('farmTab').click()
 }
 const view=explore(camera,controls,canvas,grid,plots,boot,choose,c=>{camera=c})
+// Ampliar solo el detalle geométrico. Los rótulos, las interacciones y el
+// tamaño aparente de cada persona se calculan siempre con la cámara real.
+const detailView={centered:view.centered,textVisible:view.textVisible,
+ pixels:p=>view.pixels(p)*graphics.value.reach}
+const graphics=presentation(renderer,sun,ambience,figures,resolutionControl,$('graphics'))
 function resize(){
- resolutionControl.resize(canvas.clientWidth,canvas.clientHeight,devicePixelRatio)
- renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)
+ graphics.resize(canvas.clientWidth,canvas.clientHeight)
  view.resize()
 }
 new ResizeObserver(resize).observe(canvas)
@@ -505,6 +607,7 @@ function locate(p){
  if(figure&&!$('foot').hidden)grid.physics.people(roots)
  const pos=inClass?{x:17,y:11}:figure?.position||state.homes.find(h=>h.id===p.home)
  if(pos&&(!figure||!view.face(pos.x,pos.y,pos.z+figure.scale.z*.55,figure)))look(pos.x,pos.y,4.8)
+ figures.select(p.uid)
  if(!figure){
    $('message').textContent=p.uid+(inClass?' está en el colegio · ':p.action==='Ambulancia en camino'||p.action==='En ruta escolar'?' · ':' está en casa · ')+(p.action||'En interior')
    $('message').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('message').hidden=true,3500)
@@ -513,9 +616,13 @@ function locate(p){
 function inspect(uid,house){
  if(!boot.lab||!state)return
  if(document.pointerLockElement)document.exitPointerLock()
- const all=state.farmers.map(f=>({...f,uid:f.uid||'C'+f.id}))
+ const all=state.farmers.map(f=>{
+   const s=agents.get(f.id)?.service
+   return {...f,uid:f.uid||'C'+f.id,serviceInfo:serviceNote(s),displayAction:serviceTitle(s,f.action)}
+ })
  for(const h of state.homes)for(const r of h.relatives)if(r.uid)all.push({...r,home:h.id})
  const p=all.find(p=>p.uid===uid)||all.find(p=>p.home===house)||all[0]
+ figures.select(p?.uid)
  if(!dialog.open)dialog.showModal()
  portrait??=portraits($('portraits'),null,locate)
  portrait({residents:all,tick:state.tick},p,cut,uid?'single':house?'home':'sample')
@@ -525,6 +632,7 @@ let tracked=null,restSince=0
 const follow=$('follow'),caption=$('followText')
 follow.hidden=!boot.lab
 function release(){
+ figures.select()
  tracked=null;view.untrack()
  follow.value='';caption.hidden=true
  document.body.classList.remove('tracking')
@@ -574,7 +682,7 @@ function describe(){
    if(!restSince)restSince=performance.now()
    if(performance.now()-restSince>5500){followPerson(follow.value);return}
  }else restSince=0
- $('followName').textContent=[p.uid,p.role,p.age+' años',p.gait,p.action,p.passage].filter(Boolean).join(' · ')
+ $('followName').textContent=[p.uid,p.role,p.age+' años',p.gait,serviceTitle(tracked.service,p.action),p.passage].filter(Boolean).join(' · ')
  $('followBio').hidden=false
  $('followBio').href='generaciones.html?uid='+p.uid+(cut?'&tick='+state.tick:'')
 }
@@ -607,14 +715,14 @@ if(new URLSearchParams(location.search).get('camera')==='walk'){
  $('cameraMode').value='walk'
  $('cameraMode').dispatchEvent(new Event('change'))
 }
-let timer,reading=false
+let timer,reading=false,started=false
 function schedule(){
- if(cut||document.hidden)return
+ if(cut||document.hidden||update.pending)return
  const delay=state.paused?1200:state.farmers.length>13?Math.max(450,Math.min(1100,900/state.speed)):160
  timer=setTimeout(poll,failures?Math.min(15000,1000*2**Math.min(failures-1,4)):delay)
 }
 async function poll(){
- if(reading||document.hidden||cut)return
+ if(!started||reading||document.hidden||cut||update.pending)return
  reading=true
  try{await request()}finally{reading=false;schedule()}
 }
@@ -678,16 +786,7 @@ let roots=[]
 const humanRoots=()=>roots
 const contextual=interaction(grid.physics,view,inspect,choose)
 hover(canvas,{camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
-// Las fábricas del pueblo aparecen en «Explorar…» para ir a verlas.
-const factorySeen=new Set()
-function factoryDestinations(w){
- const names={bloquera:'Bloquera',compostera:'Compostera',quesera:'Quesera',molino:'Molino',trapiche:'Trapiche'}
- for(const [k,p] of Object.entries(w?.fabricas?.plants||{})){
-   if(p.x==null||factorySeen.has(k))continue
-   factorySeen.add(k)
-   $('destinations').add(new Option('Fábrica · '+(names[p.kind]||p.kind)+' · '+(['La Loma','La Vega'][p.side]||''),'fab:'+p.x+','+p.y))
- }
-}
+const factoryDestinations=workshopMenu($('destinations'))
 const tourFrame=visit(canvas,controls,()=>state,release,!cut&&boot.town&&boot.shop)
 // Primera entrada de cada cuenta: la visita guiada arranca sola, una vez.
 window.matuyaSesion?.then(s=>{
@@ -700,10 +799,19 @@ window.matuyaSesion?.then(s=>{
  },500)
 })
 state=boot
-show()
+restoreScene()
+await startup.stage('Leyendo el estado del campo…')
+updateField(boot)
+await startup.stage('Situando a los habitantes…')
+updatePeople(boot)
 focusLink()
-schedule()
 
+await startup.stage('Preparando la vista…')
+ambience.prepareSky()
+// El motor omite night al mediodía incluso con los turnos activados.
+const hasShifts=!!(boot.night||boot.town&&boot.lab?.flags?.rhythms)
+const oven=hasShifts?drawNight.prepare():null
+let firstFrame=true,precompile=true,compiling=false,releaseWarmup
 const position=vec()
 const projection=new T.Matrix4(),frustum=new T.Frustum()
 let last=0,rest=0,animationTime=0
@@ -716,11 +824,11 @@ canvas.addEventListener('webglcontextrestored',()=>{
  invalidate=true
 })
 renderer.setAnimationLoop(now=>{
- if(document.hidden){resolutionControl.reset();return}
+ if(document.hidden||compiling){graphics.reset();return}
  const dt=Math.min(100,now-last);last=now
- const stopped=state.paused||!!state.error||!!cut
- if(!stopped){resolutionControl.frame(now);animationTime+=dt}
- else resolutionControl.reset()
+ const stopped=state.paused||!!state.error||!!cut||update.pending
+ if(!stopped){graphics.frame(now);animationTime+=dt}
+ else graphics.reset()
  if(!stopped||actorsDirty){
    actorsDirty=false
    trucks.frame(dt,now)
@@ -731,7 +839,7 @@ renderer.setAnimationLoop(now=>{
  }
  if(!$('foot').hidden&&(!stopped||invalidate))grid.physics.people($('actors').checked?humanRoots():[])
  tourFrame(dt)
- const changed=view.frame(now,dt)
+ const changed=view.frame(now,dt)||graphics.changed()
  // Con el reloj parado la cámara, los paneles y la visita siguen respondiendo.
  // No repetir el mismo dibujo si está en pausa o en un corte del archivo.
  if(invalidate||changed||!stopped){rest=now;invalidate=false}
@@ -742,16 +850,17 @@ renderer.setAnimationLoop(now=>{
  const isolated=$('isolate').checked
  clipScenery(isolated)
  ambience.frame(camera,controls.target,animationTime,stopped||reduced.matches)
- detail(view,camera,changed)
+ drawWaste.frame(dt,stopped,reduced.matches)
+ const q=graphics.value
+ detail(view,camera,changed,q.reach)
  if(changed){
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    const home=position.set(state.land?0:-7.62,5.03,1.6).project(camera)
    $('home').style.left=(1+home.x)*50+'%';$('home').style.top=(1-home.y)*50+'%'
  }
- trucks.detail(view,frustum,changed)
- fields.frame(view,camera,frustum,lab,reduced.matches?0:animationTime,vegetation)
+ trucks.detail(detailView,frustum,changed)
+ fields.frame(view,camera,frustum,lab,reduced.matches?0:animationTime,vegetation,39,q.foliage,q.reach)
  residents.frame(view,camera,visible,people,tracked)
- yard.frame(people?roots:[],state)
  view.space.people(changed)
  // A poca distancia los nombres de las familias del primer plano pueden
  // tapar la cara de un vecino. Desplazar el rótulo, no a la persona.
@@ -772,7 +881,7 @@ renderer.setAnimationLoop(now=>{
    position.copy(root.position);position.z+=.57*root.scale.z
    root.visible=people&&!a.unplaced&&!a.absent&&!a.indoor&&a.person.action!=='Ambulancia en camino'&&visible(position.project(camera))
    if(!root.visible){if(!a.tag.hidden)a.tag.hidden=true;continue}
-   if(!a.moving&&a.atCounter)root.rotation.z=0
+   if(!a.moving&&a.milking)root.rotation.z=Math.atan2(a.milking.x-root.position.x,root.position.y-a.milking.y)
    if(!a.moving&&a.gathering)root.rotation.z=Math.atan2(-a.target.x,a.target.y)
    if(a.helping!=null&&!a.moving){
      const patient=agents.get(a.helping)
@@ -796,10 +905,37 @@ renderer.setAnimationLoop(now=>{
    a.screenX=pos.x;a.screenY=pos.y
    a.tag.style.left=(1+pos.x)*50+'%';a.tag.style.top=(1-pos.y)*50+'%'
  }
+ yard.frame(people?roots:[],detailView,camera,frustum,animationTime,stopped||reduced.matches,changed,q.foliage)
  figures.draw(animationTime)
  lab.frame(camera,agents)
  focusDepth.value=tracked?camera.position.distanceTo(controls.target):0
- contextual(camera,state,humanRoots,plots)
+ contextual(camera,state,humanRoots,plots,barriers)
+ if(precompile){
+   precompile=false
+   const closeups=[...figures.closeups,{material:fields.cropMaterial}]
+   if(state.lab?.flags?.sinMagia)closeups.push(...yard.closeups)
+   if(state.traffic||state.shop)closeups.push({material:trucks.cargoMaterial,instanced:false})
+   if(oven)closeups.push({object:oven})
+   const ready=release=>{
+     releaseWarmup=release
+     compiling=false;last=performance.now()
+     invalidate=actorsDirty=true
+     graphics.reset()
+   }
+   compiling=true
+   startup.stage('Preparando luces y sombras…').then(()=>{
+     if(!warmShaders(renderer,scene,camera,ready,closeups))ready()
+   })
+   return
+ }
  renderer.render(scene,camera)
+ if(firstFrame){
+   firstFrame=false
+   releaseWarmup?.()
+   releaseWarmup=null
+   startup.done()
+   started=true
+   schedule()
+ }
  meter(stopped)
 })

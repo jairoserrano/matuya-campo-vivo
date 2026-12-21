@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {crown} from './arbolado.js'
 
 // Ordenar una vez de mayor a menor, conservando la pareja matriz/color.
 // El recorte afecta solo al dibujo. Los sólidos se construyeron con todas
@@ -46,62 +47,76 @@ function order(mesh,fronts){
 // A poca distancia una sola malla puede abarcar toda la vereda. Usar
 // una copia compacta de los sectores visibles. El original ordenado sigue
 // siendo la referencia de las fachadas que se abren o cierran durante el día.
-function sectors(source){
+export function sectors(source,near=null){
  const cells=new Map(),matrix=new T.Matrix4(),p=new T.Vector3(),size=new T.Vector3()
  const box=source.geometry.type==='BoxGeometry'
+ // Un sector de bosque puede contener varias jardineras. Para las flores
+ // importa el tamaño proyectado de un pétalo y la distancia a cada cama.
+ const span=near?.userData.sectorSize??8,threshold=near?.userData.detailPixels??39
  for(let i=0;i<source.count;i++){
    source.getMatrixAt(i,matrix)
    p.setFromMatrixPosition(matrix);size.setFromMatrixScale(matrix)
    const r=size.length()*(box?.5:1)
-   const key=r>6?'grande':Math.floor(p.x/8)*4096+Math.floor(p.y/8)
-   if(!cells.has(key))cells.set(key,{sphere:new T.Sphere(),indices:[],visible:false})
+   const key=r>6&&!source.userData.forest?'grande':Math.floor(p.x/span)*4096+Math.floor(p.y/span)
+   if(!cells.has(key))cells.set(key,{sphere:new T.Sphere(),indices:[],level:-1})
    const cell=cells.get(key)
    cell.sphere.union(new T.Sphere(p,r))
-   cell.height=Math.max(cell.height||0,Math.min(6,p.z+r))
+   cell.height=Math.max(cell.height||0,Math.min(source.userData.forest?18:6,p.z+r))
    cell.indices.push(i)
  }
- const geometry=box?source.geometry.clone():source.geometry
- const draw=new T.InstancedMesh(geometry,source.material,source.count)
- draw.instanceColor=new T.InstancedBufferAttribute(new Float32Array(source.count*3),3)
- draw.castShadow=source.castShadow;draw.receiveShadow=source.receiveShadow
- draw.frustumCulled=false;draw.visible=false
- source.parent.add(draw)
- const layers=[[source.instanceMatrix,draw.instanceMatrix],[source.instanceColor,draw.instanceColor]]
- if(box)layers.push([source.geometry.attributes.finishId,geometry.attributes.finishId])
- for(const [,target] of layers)target.setUsage(T.DynamicDrawUsage)
+ function batch(geometry){
+   const draw=new T.InstancedMesh(geometry,source.material,source.count)
+   if(source.instanceColor)draw.instanceColor=new T.InstancedBufferAttribute(new Float32Array(source.count*3),3)
+   draw.castShadow=source.castShadow;draw.receiveShadow=source.receiveShadow
+   draw.frustumCulled=false;draw.visible=false
+   source.parent.add(draw)
+   const layers=[[source.instanceMatrix,draw.instanceMatrix]]
+   if(source.instanceColor)layers.push([source.instanceColor,draw.instanceColor])
+   if(box)layers.push([source.geometry.attributes.finishId,geometry.attributes.finishId])
+   for(const [,target] of layers)target.setUsage(T.DynamicDrawUsage)
+   return {draw,layers}
+ }
+ const batches=[batch(box?source.geometry.clone():source.geometry)]
+ if(near)batches.push(batch(near))
  const region=new T.Sphere()
  let version=-1,limit=-1
- return (frustum,sunX,sunY,moved)=>{
+ return (frustum,sunX,sunY,moved,view)=>{
    source.visible=!frustum
-   draw.visible=!!frustum
+   for(const {draw} of batches)draw.visible=!!frustum&&draw.count>0
    if(!frustum)return
    let dirty=source.instanceMatrix.version!==version||limit!==source.count
-   // Incluir la proyección de las sombras de cada sector. La copa de un
-   // árbol cuya base salió de la vista aún puede oscurecer una fachada.
+   // La sombra puede venir de un sector sin copas en pantalla. Solo los
+   // sectores cercanos y visibles necesitan la geometría de mayor detalle.
    if(moved||dirty)for(const cell of cells.values()){
      region.copy(cell.sphere)
      const z=cell.height*.5
      region.center.x+=sunX*z;region.center.y+=sunY*z
      region.radius+=1+z*Math.hypot(sunX,sunY)
-     const active=frustum.intersectsSphere(region)
-     if(cell.visible!==active){cell.visible=active;dirty=true}
+     let level=frustum.intersectsSphere(region)?0:-1
+     if(near&&level===0&&frustum.intersectsSphere(cell.sphere)&&
+         view.pixels(cell.sphere.center)>threshold*(cell.level===1?33/39:1))level=1
+     if(cell.level!==level){cell.level=level;dirty=true}
    }
    if(!dirty)return
    version=source.instanceMatrix.version;limit=source.count
-   for(const [from,to] of layers){
-     let offset=0
-     const a=from.array,b=to.array,stride=from.itemSize
-     for(const {indices,visible} of cells.values()){
-       if(!visible)continue
-       for(const i of indices){
-         if(i>=limit)break
-         for(let k=i*stride,end=k+stride;k<end;k++)b[offset++]=a[k]
+   for(let level=0;level<batches.length;level++){
+     const {draw,layers}=batches[level]
+     for(const [from,to] of layers){
+       let offset=0
+       const a=from.array,b=to.array,stride=from.itemSize
+       for(const cell of cells.values()){
+         if(cell.level!==level)continue
+         for(const i of cell.indices){
+           if(i>=limit)break
+           for(let k=i*stride,end=k+stride;k<end;k++)b[offset++]=a[k]
+         }
        }
+       draw.count=offset/stride
+       draw.visible=draw.count>0
+       to.clearUpdateRanges()
+       if(offset)to.addUpdateRange(0,offset)
+       to.needsUpdate=true
      }
-     draw.count=offset/stride
-     to.clearUpdateRanges()
-     if(offset)to.addUpdateRange(0,offset)
-     to.needsUpdate=true
    }
  }
 }
@@ -124,7 +139,8 @@ function joinCloseups(rows){
      for(const p of parts){
        const {instanceMatrix,boundingSphere}=p.mesh
        if(moved){
-         const active=!!frustum&&frustum.intersectsSphere(boundingSphere)&&view.pixels(boundingSphere.center)>27
+         const min=geo.userData.leaf?56:geo.userData.bark?43:27
+         const active=!!frustum&&frustum.intersectsSphere(boundingSphere)&&view.pixels(boundingSphere.center)>min*(p.active?.875:1)
          if(active!==p.active){p.active=active;dirty=true}
        }
        if(p.active){
@@ -167,20 +183,23 @@ function joinCloseups(rows){
 export function scaleDetail(grid,sun){
  const nearby=joinCloseups(grid.closeups)
  const levels=grid.structures.map(mesh=>{
-   const visible=order(mesh,grid.fronts),local=sectors(mesh)
+   const visible=order(mesh,grid.fronts),local=sectors(mesh,mesh.nearGeometry)
    const source=mesh.geometry
-   const distant=source.type==='DodecahedronGeometry'?new T.IcosahedronGeometry(1):
+   const distant=source.userData.foliage&&!source.userData.leaf?crown(0):source.type==='DodecahedronGeometry'?new T.IcosahedronGeometry(1):
      source.type==='CylinderGeometry'?new T.CylinderGeometry(1,1,1,5).rotateX(Math.PI/2):null
    return (pixels,frustum,x,y,moved)=>{
      visible(pixels)
-     if(distant)mesh.geometry=pixels<10?distant:source
-     local(frustum,x,y,moved)
+     if(distant)mesh.geometry=pixels<(source.userData.foliage?22:10)?distant:source
+     local(frustum,x,y,moved,scaled)
    }
  })
  const frustum=new T.Frustum(),projection=new T.Matrix4()
- let last=0,sx,sy,store
- return (view,camera,moved=true)=>{
-   const pixels=camera.isOrthographicCamera?view.pixels():Infinity
+ let last=0,sx,sy,store,reach=1,origin
+ const scaled={pixels:p=>origin.pixels(p)*reach}
+ return (view,camera,moved=true,distance=1)=>{
+   moved=moved||reach!==distance
+   reach=distance;origin=view
+   const pixels=camera.isOrthographicCamera?scaled.pixels():Infinity
    const active=pixels>22
    const z=Math.max(1,sun.position.z-sun.target.position.z)
    const x=Math.round(4*(sun.target.position.x-sun.position.x)/z)/4
@@ -189,11 +208,12 @@ export function scaleDetail(grid,sun){
    if(active&&changed)frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    if(grid.counters?.visible){
      const g=grid.counters.geometry
-     if(changed||store!==g)g.userData.clip?.(pixels>=30?frustum:null,view)
+     if(changed||store!==g)g.userData.clip?.(pixels>=30?frustum:null,scaled)
      store=g
    }
    if(!changed&&!active)return
-   nearby(active?frustum:null,view,changed)
+   if(changed)for(const show of grid.land.forest||[])show(active?frustum:null,x,y,true,scaled)
+   nearby(active?frustum:null,scaled,changed)
    for(const show of levels)show(pixels,active?frustum:null,x,y,changed)
    last=pixels;sx=x;sy=y
  }

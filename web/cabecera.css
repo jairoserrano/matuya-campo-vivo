@@ -1,0 +1,173 @@
+/* La barra conserva sus medidas en el mapa, las fichas y el archivo.
+   El área de contenido de cada página puede seguir teniendo otro ancho. */
+header[data-page]{
+ --pine-bar:#103f35;--lime-bar:#dfefaa;--on-bar:#f6fbf6;
+ margin:0;position:relative;z-index:18;box-sizing:border-box;min-width:0;max-width:none;
+ display:flex;align-items:center;flex:0 0 auto;gap:18px;padding:11px clamp(16px,1.5vw,28px);
+ background:var(--pine-bar);color:var(--on-bar);border-bottom:1px solid #072f27;
+ font:550 13px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:normal;
+}
+header[data-page] *,header[data-page] *::before,header[data-page] *::after{box-sizing:border-box}
+header[data-page] :where(div,span){overflow:visible}
+header[data-page] [hidden],header[data-page] :is(#sesionSlot,[data-tools]):empty{display:none!important}
+header[data-page] :is(a,button,summary,select){
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;margin:0;
+ min-height:36px;border:1px solid transparent;border-radius:9px;padding:7px 10px;
+ color:inherit;font:inherit;font-weight:600;letter-spacing:normal;text-decoration:none;
+ text-transform:none;white-space:nowrap;background-color:transparent;cursor:pointer;
+ box-shadow:none;line-height:1.25;touch-action:manipulation;outline-offset:2px;
+}
+header[data-page] :is(a,button,summary,select):focus-visible{outline:3px solid #f2af4e}
+header[data-page] button:disabled{cursor:default;opacity:.55}
+header[data-page] .mh-brand{
+ padding:0;gap:9px;color:white;border:0;text-align:left;
+}
+.mh-brand span{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
+.mh-brand strong{font:bold 24px/1 Georgia,serif;letter-spacing:-.65px}
+.mh-brand small{display:block;color:#c8e6d5;margin:0;padding:0;text-transform:uppercase;font:700 9px/1.15 system-ui;letter-spacing:1.6px}
+header[data-page] [data-state]{color:#d8efb6;font-size:12px;max-width:220px;font-weight:550;margin:0;line-height:1.4}
+header[data-page] [data-state]:empty{display:none}
+header[data-page] .mh-nav,header[data-page] .mh-rail,header[data-page] [data-tools],.mh-shortcuts{
+ display:flex;align-items:center;gap:6px;padding:0;overflow:visible
+}
+header[data-page] .mh-nav{min-width:82px;flex:1 1 0;gap:2px}
+header[data-page] .mh-rail{gap:2px}
+header[data-page] .mh-rail a{font-size:13px;color:#e2f1e8;padding-inline:10px}
+.mh-rail a svg{display:none}
+header[data-page] .mh-rail [aria-current=page]{background-color:#ffffff1c;color:#edffbb}
+header[data-page] details{position:relative;margin:0;padding:0;border:0;flex:none;background:transparent;color:inherit;font:inherit}
+header[data-page] summary{list-style:none;user-select:none;gap:9px}
+header[data-page] summary::-webkit-details-marker{display:none}
+header[data-page] summary::after{
+ display:block;content:"";width:7px;height:7px;flex:none;border:solid currentColor;
+ border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg);margin-inline:1px 2px
+}
+header[data-page] details[open]>summary{background-color:#ffffff21;color:#fbfff1}
+header[data-page] details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+header[data-page] .mh-more summary svg{display:none}
+header[data-page] .mh-more summary{color:#dbefcb}
+header[data-page] .mh-panel,header[data-page] [data-actions]>.mh-shortcuts{
+ position:absolute;top:calc(100% + 8px);left:var(--mh-left,auto);z-index:2;
+ margin:0;max-height:calc(100dvh - var(--mh-top,72px));overflow-x:hidden;overflow-y:auto;
+ max-width:calc(100vw - 16px);width:255px;padding:7px;overscroll-behavior:contain;
+ border:1px solid #d5e0d6;border-radius:14px;color:#163c32;background:#fffef8;
+ box-shadow:0 13px 36px #0b2e2533,0 3px 8px #0b2e2514;
+}
+header[data-page] .mh-group{padding:0;margin:0}
+.mh-group:not(:has(a:not([hidden]))){display:none}
+header[data-page] .mh-group>span{
+ display:block;font:700 10px/1.3 system-ui;letter-spacing:1.25px;color:#577365;
+ text-transform:uppercase;margin:0;padding:11px 11px 5px
+}
+header[data-page] .mh-panel :is(a,button),header[data-page] [data-actions]>.mh-shortcuts button{
+ display:flex;width:100%;gap:11px;min-height:38px;justify-content:flex-start;
+ text-align:left;margin:0;color:#173c32;background-color:transparent;border-color:transparent;
+ padding:8px 11px;border-radius:8px;font-size:13px
+}
+header[data-page] .mh-panel svg{color:#2c7158}
+header[data-page] .mh-panel [aria-current=page]{color:#13503d;background:#e4edd7}
+header[data-page] .mh-panel [aria-current=page]::after{
+ content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:currentColor
+}
+header[data-page] [data-tools]{flex:none;gap:8px}
+header[data-page] [data-actions] .mh-shortcuts{display:block;width:198px}
+header[data-page] [data-tools] :is(button,select,summary){
+ font-variant-numeric:tabular-nums;border-color:#ffffff32;background-color:#ffffff0e;
+}
+header[data-page] [data-tools]>.mh-shortcuts button{background:#ffffff0b;color:#f0faef;border-color:#ffffff2b}
+header[data-page] [data-tools]>.mh-accent,header[data-page] [data-tools]>.mh-shortcuts :is(#visit,#labOpen[aria-expanded=true]){
+ color:#12382f;background:var(--lime-bar);border-color:transparent;font-weight:700
+}
+header[data-page] [data-actions] .mh-shortcuts button{color:#143c30;background:transparent;border-color:transparent}
+header[data-page] #resourceButton{color:#c1e6d4;background:#092f26a6;gap:6px}
+header[data-page] #resourceBrief{font-variant-numeric:tabular-nums}
+header[data-page] [data-actions]:not(:has(button:not([hidden]))),
+header[data-page] .mh-shortcuts:not(:has(button:not([hidden]))){display:none}
+header[data-page] #resourceButton.warning{color:#a43316;background:#ffead2}
+header[data-page] #pause{background:#f6faf3;color:var(--pine-bar);font-weight:700;min-width:78px}
+header[data-page] #speed{width:auto;padding-right:32px}
+header[data-page] #speed option{color:#173c32;background:#fffef8}
+html[data-rol=lector] header[data-page] :is(#speed,#pause){display:none}
+#sesionSlot summary{padding:2px 7px 2px 3px;gap:8px}
+#sesionSlot .mh-avatar{
+ display:grid;place-items:center;width:31px;height:31px;color:#173e32;
+ background:#dbeacb;border-radius:50%;font-size:14px;font-weight:750
+}
+#sesionSlot summary .mh-username{
+ color:#f1f8eb;max-width:13ch;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+#sesionSlot .mh-panel{width:218px}
+#sesionSlot .mh-profile{padding:8px 11px 11px;border-bottom:1px solid #dfe7d9;margin-bottom:5px;overflow-wrap:anywhere}
+#sesionSlot .mh-profile small{display:block;color:#576e62;font:500 12px/1.45 system-ui;margin:2px 0 0;letter-spacing:0}
+#sesionSlot .mh-panel button{color:#98431e}
+@media(hover:hover){
+ header[data-page] :is(a:not(.mh-brand),summary,button:not(:disabled),select):hover{
+   background-color:#ffffff1c;color:white;filter:none
+ }
+ header[data-page] [data-tools] :is(.mh-accent,#visit,#pause):not(:disabled):hover{filter:brightness(.94)}
+ header[data-page] [data-tools]>.mh-shortcuts button:hover{background-color:#ffffff21}
+ header[data-page] .mh-panel :is(a,button):hover,
+ header[data-page] [data-actions] .mh-shortcuts button:hover{background:#edf3e8;color:#103f35}
+}
+@media(max-width:1570px){
+ header[data-page]{gap:12px;padding-inline:15px}
+ #sesionSlot summary .mh-username{display:none}
+}
+@media(max-width:1280px){
+ header[data-page] #resourceBrief{display:none}
+}
+@media(max-width:1160px){
+ header[data-page]{gap:8px;padding:9px 12px}
+ header[data-page] [data-tools],header[data-page] .mh-shortcuts{gap:5px}
+ header[data-page] [data-tools] :is(button,select){font-size:12px;padding-inline:8px}
+ header[data-page] [data-state]{font-size:11px;max-width:105px}
+}
+@media(max-width:1020px){
+ header[data-page=campo]{flex-wrap:wrap}
+ header[data-page=campo] [data-tools]{order:1;flex-basis:100%;justify-content:flex-end}
+ header[data-page=campo] .mh-shortcuts{margin-right:auto}
+}
+@media(max-width:810px){
+ header[data-page]{gap:7px;padding:8px 10px}
+ header[data-page] .mh-brand{gap:7px}
+ header[data-page] .mh-brand svg{width:33px;height:33px}
+ .mh-brand strong{font-size:21px}
+ .mh-brand small{font-size:8.5px;letter-spacing:1.2px}
+ header[data-page] .mh-nav{min-width:42px}
+ header[data-page] .mh-more summary{width:38px;padding:0;border-color:#ffffff28}
+ header[data-page] .mh-more summary span,header[data-page] .mh-more summary::after{display:none}
+ header[data-page] .mh-more summary svg{display:block}
+ header[data-page] .mh-nav:has(.mh-rail:empty){justify-content:flex-end}
+ #sesionSlot summary{padding:1px}
+ #sesionSlot summary::after{display:none}
+ header[data-page=repeticion]{flex-wrap:wrap}
+ header[data-page=repeticion] [data-tools]{order:1;flex-basis:100%;justify-content:flex-end}
+}
+@media(max-width:690px){
+ header[data-page] [data-actions]{margin-right:auto}
+ header[data-page] [data-state]{max-width:134px;font-size:11px}
+ header[data-page] #speed{padding-left:7px;max-width:133px}
+ header[data-page] #pause{min-width:67px}
+ header[data-page] [data-tools] summary{font-size:12px}
+}
+@media(max-width:552px){
+ header[data-page]{flex-wrap:wrap}
+ header[data-page] [data-tools]{order:1;flex-basis:100%;justify-content:flex-end}
+ header[data-page] [data-tools] :is(#pick,#save,#print,#export){flex:1}
+ header[data-page] .mh-panel :is(a,button),header[data-page] [data-actions]>.mh-shortcuts button{min-height:43px}
+ header[data-page] [data-state]{max-width:108px}
+ header[data-page] #speed{font-size:11.5px;max-width:124px}
+}
+@media(max-width:385px){
+ header[data-page]{padding-inline:7px;gap:5px}
+ header[data-page] [data-tools]{gap:4px}
+ header[data-page] [data-tools] summary{padding-inline:7px}
+ header[data-page] #speed{max-width:113px}
+ header[data-page] [data-state]{max-width:82px;font-size:10px}
+}
+@media(max-width:346px){
+ header[data-page] .mh-brand svg{width:27px;height:27px}
+ header[data-page] [data-tools] :is(summary,#pause,#resourceButton){min-width:0;padding-inline:5px;font-size:11px;gap:5px}
+ header[data-page] #speed{padding-left:4px;max-width:108px;font-size:10.5px}
+}
+@media print{header[data-page]{display:none!important}}

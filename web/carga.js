@@ -1,48 +1,68 @@
-import {rigid,axles,vehicleShadows} from './rodaje.js'
+import {vehicleShadows} from './rodaje.js'
+import {chassis,crateGeometry,glass,trim,wipers} from './chapa.js'
 import {roadMotion,freightTurns} from './ruta-vial.js'
 import {transit} from './transito.js'
 import {colectivo} from './movilidad.js'
 import * as T from 'three'
 
 // Coordenadas del servidor en el plano XY. El eje +X es el frente del vehículo.
-const boxGeo=new T.BoxGeometry(),partMat=new T.MeshStandardMaterial()
-const paintwork=new Map()
+const partMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.88})
 function truck(id){
- const body=new T.Group(),paint=id===1?0x138584:0xe3a534,iron=0x25333c,cream=0xffefd2
+ const paint=id===1?0x167878:0xd8892c,cream=0xffefd2,steel=0xbfc4bd
+ const body=chassis('camión-'+paint,{axles:[-.63,.63],side:.415,radius:.202},({panel:p,strip})=>{
+   p(trim,0,0,.264,1.98,.626,.127)
+   p(paint,.577,0,.542,.795,.828,.249,.044)
+   p(paint,.306,0,.338,.24,.841,.203)
+   p(trim,.925,0,.352,.122,.835,.137,.031)
+   p(paint,.498,0,.839,.615,.839,.435,.037,.094)
+   p(glass,.507,0,.86,.626,.85,.314,.039,.079)
+   p(cream,.461,0,1.048,.594,.902,.079,.035)
+   p(paint,.856,0,.678,.235,.832,.102,.042)
+   wipers(strip,.83,.735,.815)
+   p(trim,.972,0,.525,.027,.415,.178)
+   p(steel,.992,0,.333,.103,.908,.084,.021)
+   p(0xeda528,1.039,0,.38,.015,.159,.069)
+   for(let j=0;j<4;j++)p(steel,.989,0,.464+j*.042,.015,.389,.012)
+   p(trim,-.438,0,.412,1.126,.936,.067)
+   p(0x935b3d,-.426,0,.456,1.112,.912,.039)
+   for(const s of [-1,1]){
+     p(trim,.395,s*.428,.59,.097,.019,.022)
+     p(paint,.249,s*.421,.851,.076,.02,.414)
+     strip(paint,[.80,s*.41,.724],[.727,s*.41,1.029],.034,.032)
+     strip(trim,[.69,s*.41,.752],[.661,s*.494,.827],.021)
+     p(trim,.657,s*.492,.852,.033,.104,.139,.015)
+     p(steel,.639,s*.492,.855,.007,.088,.122)
+     p(0xfff1b6,.969,s*.301,.543,.039,.148,.093,.019)
+     p(0xffc52a,.964,s*.392,.544,.032,.034,.081)
+     p(0xb42612,-1.005,s*.347,.395,.032,.152,.085)
+     p(0xffc233,-1.022,s*.392,.396,.009,.053,.081)
+     p(steel,.287,s*.413,.221,.252,.088,.044)
+     p(trim,-.888,s*.397,.231,.029,.158,.282)
+     for(let k=0;k<4;k++){
+       p([0xc58a54,0xb7733a,0xa4673a,0xcc935a][k],-.426,s*.441,.534+k*.096,1.122,.046,.079)
+       for(let j=0;j<3;j++)p(0x985928,-.756+j*.285,s*.465,.516+.096*k+j*.014,.131+j*.062,.003,.005)
+     }
+     for(const x of [-.955,-.442,.094]){
+       p(paint,x,s*.466,.674,.045,.044,.476)
+       for(const h of [.526,.73,.827])p(steel,x,s*.489,h,.017,.006,.017)
+     }
+     p(paint,-.422,s*.451,.907,1.151,.057,.043)
+   }
+   for(const x of [-.986,.126]){
+     for(let k=0;k<4;k++)p(k%2?0xb46e35:0xc08551,x,0,.534+k*.096,.047,.845,.079)
+     for(const y of [-.362,.362])p(paint,x-.029,y,.683,.036,.05,.432)
+     p(paint,x,0,.906,.05,.881,.041)
+   }
+   p(trim,-1.012,0,.287,.065,.932,.071)
+   p(0xefd32a,-1.04,0,.395,.009,.175,.07)
+ })
  body.name='Camión '+id
- function box(color,x,y,z,a,b,c,geo=boxGeo){
-   if(!paintwork.has(color))paintwork.set(color,new T.MeshStandardMaterial({color}))
-   const part=new T.Mesh(geo,paintwork.get(color))
-   part.position.set(x,y,z);part.scale.set(a,b,c);body.add(part)
-   return part
- }
- box(iron,0,0,.26,1.96,.69,.13)
- box(paint,.58,0,.55,.75,.86,.47)
- box(paint,.49,0,.85,.58,.86,.41)
- box(cream,.49,0,1.08,.64,.91,.075)
- box(0x314956,.79,0,.88,.035,.78,.3)
- box(cream,.81,0,.88,.04,.026,.31)
- box(iron,.966,0,.51,.03,.4,.19)
- box(0xc2cbd0,1,0,.32,.09,.93,.09)
- box(0x995a33,-.42,0,.4,1.11,.92,.09)
- for(let j=0;j<3;j++)box(0xb8bbbc,.988,0,.45+j*.057,.024,.39,.018)
- for(const s of [-1,1]){
-   box(0x365464,.5,s*.434,.88,.45,.02,.27)
-   box(iron,.66,s*.49,.84,.09,.12,.13)
-   box(cream,.42,s*.438,.64,.14,.025,.026)
-   box(0xffeb97,.966,s*.32,.55,.05,.16,.13)
-   box(0xd93426,-.987,s*.34,.36,.06,.13,.1)
-   for(let k=0;k<3;k++)box(k===1?0xb66532:0xdb9855,-.42,s*.441,.5+k*.126,1.11,.047,.101)
-   for(const x of [-.94,-.44,.09])box(paint,x,s*.46,.65,.05,.05,.52)
- }
- for(const x of [-.965,.11])box(0xb9804c,x,0,.64,.052,.86,.37)
- axles(box,[-.63,.63],.396,.202,.145)
- rigid(body)
  const m=new T.Matrix4()
- const cargo=new T.InstancedMesh(boxGeo,partMat,8)
+ const cargo=new T.InstancedMesh(crateGeometry(),partMat,8)
+ cargo.name='Carga'
  for(let i=0;i<8;i++){
-   cargo.setMatrixAt(i,m.makeScale(.45,.36,.23).setPosition(-.67+.5*(i%2),-.2+.4*((i>>1)%2),.56+.244*(i>>2)))
-   cargo.setColorAt(i,new T.Color([0x56994d,0xf4cc65,0xd85737][i%3]))
+   cargo.setMatrixAt(i,m.makeScale(.454,.362,.239).setPosition(-.67+.5*(i%2),-.2+.4*((i>>1)%2),.595+.239*(i>>2)))
+   cargo.setColorAt(i,new T.Color([0x569357,0xedae36,0xb65031][i%3]))
  }
  body.add(cargo)
  return {body,cargo}
@@ -50,39 +70,43 @@ function truck(id){
 
 export function freight(scene,physics,floor){
  const bus=colectivo(scene,floor),roads=transit(scene,physics,floor)
- const pool=[],shade=vehicleShadows(scene,floor)
+ const pool=new Map(),shade=vehicleShadows(scene,floor)
  let fleet=[]
  function update(w){
    bus.update(w);roads.update(w)
    fleet=(w.shop?.fleet||[]).filter(v=>v.status!=='En bodega')
-   for(const entry of pool){
-     if(!entry.body.visible)entry.body.userData.vehicle=null
-     entry.body.visible=false
-   }
-   fleet.forEach((v,i)=>{
-     if(!pool[i]){
-       pool[i]=truck(v.id)
-       pool[i].motion=roadMotion()
-       pool[i].body.scale.setScalar(.65)
-       scene.add(pool[i].body)
+   for(const entry of pool.values())entry.active=false
+   fleet.forEach(v=>{
+     let entry=pool.get(v.id)
+     if(!entry){
+       entry=truck(v.id)
+       entry.motion=roadMotion()
+       entry.body.scale.setScalar(.65)
+       scene.add(entry.body)
+       pool.set(v.id,entry)
      }
-     const {body,cargo,motion}=pool[i]
-     motion.set(w,freightTurns(motion.last,v.x,v.y),v.angle,body.userData.vehicle!==v.id)
-     body.userData.vehicle=v.id;body.visible=true
-     cargo.count=v.status==='Hacia la plaza'||(v.status==='En plaza'&&w.minute<1020)?8:0
+     const {body,cargo,motion}=entry
+     motion.set(w,freightTurns(motion.last,v.x,v.y),v.angle,!body.visible||entry.day!==w.day)
+     entry.active=true;entry.day=w.day
+     body.userData.vehicle=v.id
+     // La descarga sigue al registro del proveedor. La hora solo se usa
+     // como compatibilidad en grabaciones anteriores sin ese campo.
+     const delivered=w.shop.delivered!=null?w.shop.delivered===w.day:w.minute>=1020
+     cargo.count=v.status==='Hacia la plaza'||(v.status==='En plaza'&&!delivered)?8:0
    })
+   for(const entry of pool.values())entry.body.visible=entry.active
  }
  function frame(dt,now=performance.now()){
    const positions=[]
-   fleet.forEach((v,i)=>{
-     const {body,motion}=pool[i],p=motion.frame(dt)
-     body.userData.roll(Math.hypot(body.position.x-p.x,body.position.y-p.y),.202*body.scale.z)
-     body.position.set(p.x,p.y,floor?.height(p.x,p.y)??0);body.rotation.z=p.angle
-     positions.push({...p,name:body.name,a:.69,b:.36,top:.74+body.position.z})
+   fleet.forEach(v=>{
+     const {body,motion}=pool.get(v.id),p=motion.frame(dt)
+     const contacts=body.userData.place(p,motion,floor)
+     positions.push({...p,name:body.name,a:.69,b:.36,top:.74+body.position.z,contacts})
    })
    bus.frame(dt,positions);roads.frame(dt,positions,now)
    physics.vehicles(positions)
    shade(positions,roads.standing)
  }
- return {update,frame,detail:roads.detail}
+ // La carga y los pasajeros de mototaxi usan color RGB por vértice.
+ return {update,frame,detail:roads.detail,cargoMaterial:partMat}
 }

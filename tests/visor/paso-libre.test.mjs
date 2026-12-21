@@ -1,7 +1,7 @@
 import {cycleScale,observer} from '../../web/medidas.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {collisionWorld} from '../../web/colisiones.js'
+import {collisionWorld,parkingError} from '../../web/colisiones.js'
 import {walkingSpace,outdoorFurniture,availableCounters,counter,serves} from '../../web/paso-libre.js'
 import {separation} from '../../web/separacion.js'
 import {sample,trace,advance} from '../../web/marchas.js'
@@ -80,6 +80,26 @@ test('las bahías reservadas conservan sus centros y los vehículos en marcha no
  const direct=[[2,1,0]]
  assert.ok(space.append(direct,[3,-1,0]))
  assert.deepEqual(direct,[[2,1,0],[3,-1,0]])
+})
+test('estacionar evita incrustar una rueda o el apoyo en los escalones',()=>{
+ for(const kind of ['Bicicleta','Moto'])for(const turn of [false,true]){
+   const p={kind,x:0,y:0,bay:0},before=structuredClone(p)
+   const curb={height:(x,y)=>(turn?y:x)>.006?.048:0}
+   const steps={height:(x,y)=>Math.min(.16,Math.max(0,.04*Math.ceil((turn?x:y)/.106)))}
+   for(const floor of [curb,steps]){
+     assert.ok(parkingError(floor,0,0,turn,kind)>.01)
+     const w=collisionWorld(null,[],floor),[bike]=w.parking([p])
+     assert.ok(Math.hypot(bike.x,bike.y)<=1.3)
+     assert.equal(parkingError(floor,bike.x,bike.y,bike.turn,kind),0)
+     assert.equal(w.vehicleAt(bike.x,bike.y),kind+' estacionada')
+     assert.deepEqual(p,before)
+   }
+ }
+})
+test('una pendiente continua permite estacionar sin perder la plaza',()=>{
+ const floor={height:(x,y)=>.06*y}
+ const w=collisionWorld(null,[],floor),[bike]=w.parking([{kind:'Moto',x:0,y:0,bay:0}])
+ assert.deepEqual([bike.x,bike.y,bike.turn],[0,0,false])
 })
 test('un vehículo sin plaza no cierra el único paso entre dos fachadas',()=>{
  const w=collisionWorld()

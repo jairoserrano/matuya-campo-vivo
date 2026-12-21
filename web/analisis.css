@@ -1,24 +1,24 @@
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#576f67;--line:#dce4da;--green:#08785c;--gold:#b66a14;--violet:#825599}
 body{margin:0;background:#f3f5ef;color:var(--ink);font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main,header>div{max-width:1360px;margin:auto;padding:0 4%}
-header{background:#113c33;color:white}
-header>div,.line,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header>div{min-height:64px}
-a{color:inherit;text-decoration:none}.brand,h1,h2,.value{font: bold 27px Georgia,serif}.sub{border-left:1px solid #628778;padding-left:14px;color:#d6e6d8}
-.back{margin-left:auto;font-size:13px}
+main{max-width:1360px;margin:auto;padding:0 4%}
+
+.line,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+a{color:inherit;text-decoration:none}h1,h2,.value{font: bold 27px Georgia,serif}.sub{border-left:1px solid #628778;padding-left:14px;color:#d6e6d8}
+
 button,select{background:white;border:1px solid #ccd8cf;border-radius:8px;color:inherit;padding:9px 11px;font:inherit;cursor:pointer;max-width:100%}
 button:hover,select:hover{border-color:var(--green);background:#eff7ea}
-header button{background:#dbef9e;color:#143a2f;border:0;font-weight:600;font-size:13px}
+
 .line{justify-content:space-between}.intro{margin:26px 0 18px}
 h1,h2,p{margin:0}h1{font-size:38px;letter-spacing:-1px}h2{font-size:21px}
 small,label{color:var(--muted);font-weight:600;font-size:12px}small{letter-spacing:1.6px}
 #clock{font-weight:600;color:var(--green)}.filters{justify-content:flex-start}
 .filters select{margin-left:8px;font-size:14px;font-weight:400;color:var(--ink)}
 #reset{margin-left:auto;font-size:13px}
-#note,.hint,details,#barNote,#houseInfo{color:var(--muted);font-size:13px;margin:12px 0}
+#note,.hint,main details,#barNote,#houseInfo{color:var(--muted);font-size:13px;margin:12px 0}
 #cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-#cards button,section,details{border:1px solid var(--line);background:#fff;border-radius:15px;text-align:left;padding:19px;min-width:0}
+#cards button,section,main details{border:1px solid var(--line);background:#fff;border-radius:15px;text-align:left;padding:19px;min-width:0}
 #cards button{display:grid;gap:4px;color:var(--muted);font-size:13px}
 #cards button[aria-pressed=true]{background:#174b3f;color:#eff7ea;border-color:#174b3f}
 #cards button:hover{border-color:var(--green)}
@@ -47,7 +47,7 @@ tr[data-id]{cursor:pointer}tr[data-id]:hover,tr.active,#members button.active{ba
 #person h2{margin-bottom:7px}#person p,#log p{margin:6px 0}
 dl{display:grid;grid-template-columns:1fr 1fr;margin-bottom:0;gap:8px}
 dt{color:var(--muted);font-size:12px}dd{margin:0;font-weight:600}
-summary{cursor:pointer;color:var(--ink);font-weight:600}details p{margin-top:10px}details{margin-bottom:40px}
+main summary{cursor:pointer;color:var(--ink);font-weight:600}details p{margin-top:10px}main details{margin-bottom:40px}
 @media(max-width:1050px){#cards{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}#bars{max-width:680px}.filters label{display:grid;gap:5px}.filters select{margin:0}.bar{margin:9px 0}}
-@media(max-width:620px){.sub{display:none}header>div{gap:7px}.back,header button{font-size:11px;padding:7px}.brand{font-size:21px}h1{font-size:30px}.intro{margin:18px 0 12px}#cards,.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters label{min-width:0}#reset{margin-left:0}#cards button,section{padding:13px}#cards button{font-size:12px}.value{font-size:22px}#cards button:last-child{grid-column:span 2}.legend{gap:9px}.line{gap:8px}h2{font-size:19px}.bar{font-size:12px}.layout{margin:10px 0;gap:10px}}
+@media(max-width:620px){.sub{display:none}h1{font-size:30px}.intro{margin:18px 0 12px}#cards,.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters label{min-width:0}#reset{margin-left:0}#cards button,section{padding:13px}#cards button{font-size:12px}.value{font-size:22px}#cards button:last-child{grid-column:span 2}.legend{gap:9px}.line{gap:8px}h2{font-size:19px}.bar{font-size:12px}.layout{margin:10px 0;gap:10px}}
 #parquet{margin:16px 0}#parquet .downloads{display:flex;flex-wrap:wrap;gap:6px 14px}#parquet code{font-size:12px}

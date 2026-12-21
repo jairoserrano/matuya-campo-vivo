@@ -5,7 +5,7 @@ from . import incertidumbre as risk
 from . import dynamics, perception, livelihoods, commons, households, initiatives
 from .evidence import event, profile, climate
 
-from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, abasto
+from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto
 
 FLAGS = dict(
     ebdi=True,
@@ -142,6 +142,11 @@ def configure(w, c):
         return parametros.configure(w, c.get("name"), v)
     elif k in FLAGS and type(v) == bool:
         l["flags"][k] = v
+        if k == "closure" and "via" in w:
+            # La decisión manual prevalece sobre el temporizador de reapertura.
+            w["via"]["auto"] = False
+        if k == "viaLluvia" and not v and w.get("via", {}).get("auto"):
+            via.day(w)
     elif k in ("balance", "ages") and v is True:
         if not w["paused"] or w["tick"] != l["started"]:
             raise ValueError("Ajuste solo al inicio de una copia pausada")
@@ -359,6 +364,7 @@ def bridge(w, data, engine):
         data["modal"],
         w.get("townRevision", 0),
         inmuebles.obstacles(w),
+        talleres.walls(w),
         flags["closure"],
         fences,
         tuple(h.get("level", 1) for h in w["homes"]),
@@ -373,6 +379,7 @@ def road_walls(w, fences):
     """Geometría compartida por BESA y las pruebas del plano del visor."""
     walls = [[h["x"], h["y"], 0.86, 0.52] for h in w["homes"]]
     walls.extend([x,y,1,.85] for x,y in inmuebles.obstacles(w))
+    walls.extend(talleres.walls(w))
     walls.extend(
         [
             [0, 0, 1.4, 1.4],

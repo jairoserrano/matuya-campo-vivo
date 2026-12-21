@@ -55,7 +55,8 @@ export function titles(edit,show){
 }
 
 // Postes y dos travesaños por tramo, con una entrada en el lindero sur.
-export function buildFence(points){
+const timberGeometry=new T.BoxGeometry()
+export function buildFence(points,finish){
  const parts=[],matrix=new T.Matrix4()
  function timber(x,y,z,w,d,h,angle=0){
    matrix.makeRotationZ(angle).scale(new T.Vector3(w,d,h)).setPosition(x,y,z)
@@ -72,8 +73,12 @@ export function buildFence(points){
      for(const z of [.26,.54])timber(mid.x,mid.y,z,length,.055,.078,angle)
    }
  })
- const fence=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0x985a32}),parts.length)
- parts.forEach((m,i)=>fence.setMatrixAt(i,m))
+ const fence=new T.InstancedMesh(timberGeometry,finish||new T.MeshStandardMaterial(),parts.length)
+ const wood=new T.Color()
+ parts.forEach((m,i)=>{
+   fence.setMatrixAt(i,m)
+   fence.setColorAt(i,wood.setHex(i%3===0?0x85502f:0xa66b3f).multiplyScalar(.97+.08*Math.sin(i*7)))
+ })
  fence.castShadow=fence.receiveShadow=true
  return fence
 }

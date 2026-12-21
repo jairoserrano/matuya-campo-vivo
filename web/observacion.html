@@ -2,18 +2,20 @@
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metas entre cierres · Matuya</title>
 <style>
-body{max-width:960px;margin:auto;padding:4vw;background:#f4f3eb;color:#173931;font:16px/1.55 system-ui}
+main{max-width:960px;margin:auto;padding:clamp(16px,4vw,52px)}body{margin:0;background:#f4f3eb;color:#173931;font:16px/1.55 system-ui}
 a{color:#006754}h1,h2{line-height:1.14}h1{font: bold clamp(32px,5vw,54px) Georgia;margin:24px 0 10px}
 section{background:#fffefa;padding:clamp(14px,3vw,32px);border:1px solid #dddccc;border-radius:16px;margin:24px 0}
 h2{margin:0 0 14px}select,button{font:inherit;color:inherit;padding:8px;border:1px solid #95aba1;border-radius:7px;background:white}
 button{background:#175746;color:white;cursor:pointer}label{display:inline-block;margin:4px 10px 4px 0}
-div{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+main div{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:10px;border-bottom:1px solid #dce2d8}th:first-child,td:first-child{text-align:left}
 th{font-size:14px;background:#e9efe4}small{display:block;margin-top:12px;color:#476259}summary{cursor:pointer}
 </style>
 <link rel="stylesheet" href="selectores.css?v=1">
-<nav><a href="campo.html">← Campo</a> &nbsp; / &nbsp; <a href="estudio.html?view=town">Estudio del pueblo</a></nav>
-<h1>¿Cómo cambian las metas?</h1>
+<link rel="stylesheet" href="cabecera.css?v=1">
+<header data-page="metas"><a href="campo.html">Matuya</a><a data-go="estudio" href="estudio.html?view=town">Estudio del pueblo</a></header>
+<script src="cabecera.js?v=2"></script>
+<main><h1>¿Cómo cambian las metas?</h1>
 <p>Compara dos fotografías del pueblo a las 18:00. Cada meta pertenece a una persona. Dos vecinos pueden llegar al mismo objetivo por su cuenta.</p>
 <section>
 <h2>Archivo del pueblo</h2>
@@ -35,6 +37,7 @@ th{font-size:14px;background:#e9efe4}small{display:block;margin-top:12px;color:#
 <p>El camión más grande cubrió la demanda de esa tarde. Una sola tarde no permite estimar el efecto a largo plazo del aprendizaje social.</p>
 <a href="https://github.com/jairoserrano/matuya-campo-vivo/blob/main/campo/OBSERVACION_METAS.md">Método y datos del experimento ↗</a>
 </section>
+</main>
 <script>
 const el=id=>document.getElementById(id)
 async function study(tick=''){
@@ -96,4 +99,4 @@ async function init(){
  await compare()
 }
 init().catch(e=>el('status').textContent=e.message)
-</script><script src="sesion.js" defer></script></html>
+</script><script src="sesion.js?v=3" defer></script></html>

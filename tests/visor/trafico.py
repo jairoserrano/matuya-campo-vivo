@@ -33,7 +33,7 @@ def streets(data):
     with tempfile.TemporaryDirectory() as tmp:
         cp = os.pathsep.join([str(home / "bin/besa.jar"), str(home / "lib/*"), tmp])
         files = [str(ROOT / "campo" / (name + ".java"))
-                 for name in ["Campo", "Live", "Paths", "Rescue", "Ebdi"]]
+                 for name in ["Live", "Paths", "Rescue", "Ebdi"]]
         subprocess.run(["javac", "-encoding", "UTF-8", "-cp", cp, "-d", tmp,
                         *files, HERE / "Calzadas.java"], check=True)
         raw = subprocess.check_output(["java", "-cp", cp, "Calzadas"],
@@ -45,7 +45,7 @@ def inspection(path, body):
     # Exponer los volúmenes de la escena al ensayo solo en la página temporal.
     if path != "colisiones.js":
         return body
-    marker = b"return {routes,piece,fence,people,"
+    marker = b"return {routes,"
     assert body.count(marker) == 1
     return body.replace(marker, b"""
  function inspect(x,y,includeParked){
@@ -58,7 +58,7 @@ def inspection(path, body):
    return out
  }
  function parkedList(){return new Set([...parked.values()].flat())}
- return {inspect,parkedList,routes,piece,fence,people,""")
+ return {inspect,parkedList,routes,""")
 
 
 def run(browser, data, frames):

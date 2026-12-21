@@ -1,10 +1,14 @@
 # Matuya · Campo vivo
 
+**[Segunda entrega · Qué cambia frente a la base con la primera PR y las actualizaciones del profesor](CAMBIOS_PR.md)**
+
+[33 comparaciones visuales](CAMBIOS_PR.md#comparaciones-visuales) · [Cambios del motor](CAMBIOS_PR.md#cambios-en-el-motor) · [Resultados de rendimiento](CAMBIOS_PR.md#rendimiento)
+
 **Instancia pública:** [wps.jairoserrano.dev](https://wps.jairoserrano.dev/campo.html), con [cuentas propias de lector y administrador](campo/CUENTAS.md) · [Dominio, HTTPS y Cloudflare](campo/DOCKER.md#dominio-wpsjairoserranodev)
 
 [Qué aporta Matuya frente a BESA y WellProdSim](https://wps.jairoserrano.dev/novedades.html) ([fuente](web/novedades.html)) · [Historial completo para análisis con DuckDB y Parquet](campo/ALMACENAMIENTO.md#copia-analítica-con-duckdb)
 
-[Visor 3D en 16 escenas](COMPARACION.md) · [Escala y animaciones](ESCALA_VISOR.md) · [Movilidad, efectos en el modelo y pruebas](MEJORAS_VISOR.md)
+[Histórico de la primera PR · 16 escenas](COMPARACION.md) · [Escala y animaciones](ESCALA_VISOR.md) · [Movilidad, efectos en el modelo y pruebas](MEJORAS_VISOR.md)
 
 [Entrega 33 · redes, mingas, crédito y territorio](campo/EMERGENCIA.md)
 

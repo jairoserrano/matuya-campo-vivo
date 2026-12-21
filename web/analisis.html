@@ -3,8 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matuya · Observatorio</title><link rel="icon" href="data:,"><link rel="stylesheet" href="analisis.css">
 <link rel="stylesheet" href="selectores.css?v=1">
+<link rel="stylesheet" href="cabecera.css?v=1">
 </head><body>
-<header><div><a href="campo.html" class="brand">Matuya</a><span class="sub">Observatorio</span><a href="estudio.html">Estudio social ↗</a><a href="generaciones.html">Generaciones ↗</a><a href="vida-red.html">Red de vida ↗</a><a class="back" href="campo.html">↖ Volver al mapa</a><button id="export" disabled>Descargar CSV ↓</button></div></header>
+<header data-page="analisis"><a href="campo.html">Matuya</a><div data-tools><button id="export" class="mh-accent" disabled>Descargar CSV ↓</button></div></header>
+<script src="cabecera.js?v=2"></script>
 <main>
 <div class="line intro"><div><small>CONDUCTA Y TERRITORIO</small><h1>Vida del pueblo</h1></div><div class="line"><span id="clock"></span><button id="refresh">Actualizar</button></div></div>
 <div class="line filters">
@@ -48,4 +50,4 @@
 <p>El saldo por persona, estrés, hambre y trabajo se promedian entre integrantes del registro laboral. Para ver los demás agentes BESA, abre Generaciones. La carga suma cuidado y tareas domésticas del día. El faltante es la media de kg sin cubrir por hogar al último cierre alimentario. El saldo familiar suma las UM de los agentes del hogar. El Gini mide desigualdad entre saldos familiares, de 0 a 1. La zona usa la ubicación actual de cada vivienda. La tenencia usa los títulos de cada corte. Los grupos pueden cambiar de composición.</p>
 <p>Las emociones y el estrés son estados del modelo. Una asociación entre series no demuestra causalidad. Un guion indica datos ausentes. Los vínculos familiares y las acciones detalladas solo se muestran cuando están registrados. El CSV contiene todas las series visibles, los tamaños de la selección y los identificadores sintéticos.</p>
 </details></div></main>
-<script type="module" src="analisis.js"></script><script src="sesion.js" defer></script></body></html>
+<script type="module" src="analisis.js"></script><script src="sesion.js?v=3" defer></script></body></html>

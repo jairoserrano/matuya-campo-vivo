@@ -27,8 +27,8 @@ def state(w):
 
 
 def closed(w):
-    s = w.get("via")
-    return bool(s and s.get("auto") and enabled(w))
+    # Es la misma salida, tanto para un cierre manual como para uno por lluvia.
+    return bool(w.get("lab", {}).get("flags", {}).get("closure"))
 
 
 def day(w):

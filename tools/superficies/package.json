@@ -1,0 +1,8 @@
+{
+  "name": "matuya-superficies",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {"preparar": "node preparar.cjs"},
+  "dependencies": {"sharp": "0.35.6"}
+}

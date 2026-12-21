@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matuya · Base y segunda entrega</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:#f5f4eb;color:#163e32;font:15px/1.45 system-ui,sans-serif}button,select{font:inherit;font-size:14px;color:inherit;cursor:pointer}
+header{background:#103d32;color:#f8f7ee}header>div,main{max-width:1450px;margin:auto;padding:0 clamp(16px,3.4vw,50px)}
+header>div{display:flex;align-items:center;gap:14px;min-height:74px}
+.brand{font:700 29px Georgia,serif;letter-spacing:-1px}header span{font-size:13px;color:#d2eaaa;border-left:1px solid #83aa945e;padding-left:15px}
+header small{margin-left:auto;color:#dcf0dd;letter-spacing:.12em;font-size:10px;font-weight:650;text-transform:uppercase}
+main{padding-block:20px}h1{font:700 clamp(25px,3vw,38px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:4px 0 6px}
+p{margin:0;color:#445d50}.copy{flex:1}.title,nav,footer,.pair,.pager{display:flex;align-items:center;gap:12px}.title{margin:0 0 16px;justify-content:space-between;gap:25px}
+nav{justify-content:space-between;margin:0 0 14px;flex-wrap:wrap}button,select{padding:9px 15px;border:1px solid #ced6c7;background:#fffef7;border-radius:9px;font-weight:600}
+select{max-width:100%;flex:1;min-width:0;appearance:none;-webkit-appearance:none;min-height:41px;padding:9px 40px 9px 14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23134133' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:15px 15px;background-position:right 14px center}button:hover,select:hover{background-color:#e6edda}button:focus-visible,select:focus-visible,.stage:focus-within{outline:3px solid #bc7510;outline-offset:3px}
+button[aria-pressed=true]{color:#fffef7;background:#154537;border-color:#154537}
+.pager button{font-size:23px;line-height:1;min-width:44px;padding:9px 12px}.pager span{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
+.pair{gap:5px}.stage{position:relative;isolation:isolate;display:grid;overflow:hidden;border-radius:16px;background:#193d31;box-shadow:0 3px 15px #123e3512;--part:35%}
+figure{position:relative;grid-area:1/1;margin:0;min-width:0}figure img{display:block;width:100%;height:100%;aspect-ratio:8/5;object-fit:contain}figure:first-child{z-index:2;clip-path:inset(0 calc(100% - var(--part)) 0 0)}
+figcaption{position:absolute;top:15px;left:15px;border-radius:7px;color:white;font-size:13px;font-weight:600;background:#102d27ee;padding:7px 12px;text-shadow:0 1px 3px #0003}figure:nth-child(2) figcaption{left:auto;right:15px;background:#e0edac;color:#153e2e;text-shadow:none}
+#knob{position:absolute;z-index:3;top:0;bottom:0;left:var(--part);width:3px;transform:translateX(-50%);background:#fffff5;box-shadow:0 0 8px #19382d9c;pointer-events:none}
+#knob:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:45px;height:45px;border-radius:50%;background:#fffef6;box-shadow:0 2px 15px #0c2f2859;font:600 23px/43px system-ui;text-align:center}
+input{position:absolute;z-index:4;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.stage.side{grid-template-columns:1fr 1fr;gap:4px}.side figure{grid-area:auto;clip-path:none}.side #knob,.side input{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px}aside{min-width:0;position:relative}#index{position:absolute;inset:0;overflow:auto;padding-right:7px;scrollbar-color:#9bb6a6 transparent}#index h2{font-size:11px;font-weight:750;letter-spacing:.045em;text-transform:uppercase;margin:15px 0 8px;color:#547062}#index h2:first-child{margin-top:0}
+#index button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;margin-bottom:3px;border-color:transparent;padding:5px;font-size:13px;line-height:1.22}#index img{width:60px;border-radius:6px;pointer-events:none}#index button:hover{background:#e8ecde}#index button[aria-current=true]{background:#e1ebc8;border-color:#bdcfa8}
+footer{justify-content:space-between;gap:18px;padding-top:15px;font-size:13px}footer span{font-variant-numeric:tabular-nums;white-space:nowrap;color:#1b5141;font-weight:650}
+.notes{margin-top:22px;border-top:1px solid #d8decf;padding-block:14px;font-size:13px}.notes a{color:#17624e;font-weight:700}
+@media(max-width:960px){.layout{display:block}aside{display:none}.title{align-items:flex-start}.pager{gap:6px}header small{display:none}}
+@media(max-width:690px){.title,footer{display:block}.pager{margin-top:14px}.copy p,footer p{font-size:14px}header>div{min-height:60px}.brand{font-size:25px}header span{font-size:12px}.pair{display:grid;grid-template-columns:1fr 1fr;width:100%}nav{gap:7px}nav select{flex-basis:100%;width:100%;font-size:16px}main{padding-top:17px}figcaption,figure:nth-child(2) figcaption{top:7px;padding:6px 8px;font-size:10px}figcaption{left:7px}figure:nth-child(2) figcaption{right:7px}.stage,.stage.side{border-radius:10px;grid-template-columns:1fr}#knob:after{width:34px;height:34px;font-size:19px;line-height:32px}footer span{display:block;margin-bottom:4px}}
+</style></head><body>
+<header><div><svg aria-hidden="true" width="39" height="39" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#dcefa9"/><circle fill="#e2992f" cx="24" cy="13" r="6"/><path d="M3 23Q12 10 25 24M14 29Q25 17 37 20M20 34Q27 26 36 26M6 29L12 24" fill="none" stroke="#145641" stroke-width="3.4" stroke-linecap="round"/></svg>
+<div class="brand">Matuya</div><span>Campo vivo · Segunda entrega</span><small>Galería de cambios</small></div></header>
+<main><noscript>Activa JavaScript para mover el deslizador o consulta las 33 parejas de imágenes en CAMBIOS_PR.md.</noscript>
+<div class="title"><div class="copy" aria-live="polite"><h1 id="heading"></h1><p id="desc"></p></div>
+<div class="pager" role="group" aria-label="Cambiar de escena"><button id="prev" aria-label="Escena anterior">←</button><span id="counter" aria-live="polite"></span><button id="next" aria-label="Escena siguiente">→</button></div></div>
+<div class="layout"><div><nav><select id="choose" aria-label="Escena"></select><div class="pair"><button id="slide" aria-pressed="true">Deslizar</button><button id="side" aria-pressed="false">Ver ambas</button></div></nav>
+<div class="stage" id="stage">
+<figure><img id="a" alt=""><figcaption>Base · dd2c71f</figcaption></figure>
+<figure><img id="b" alt=""><figcaption>Segunda entrega</figcaption></figure>
+<div id="knob" aria-hidden="true"></div><input type="range" min="0" max="100" step="1" value="35" id="split" aria-label="Porcentaje visible de la base">
+</div>
+<footer><span id="moment"></span><p id="tip">Arrastra la línea o usa las flechas para comparar.</p></footer></div>
+<aside aria-label="Todas las escenas"><div id="index"></div></aside></div>
+<p class="notes">La <strong>base</strong> corresponde al <a href="https://github.com/jairoserrano/matuya-campo-vivo/tree/dd2c71f2754bf28d284aa31e2149ae884d0c57f1">20 de diciembre</a>, con la primera PR y los diez cambios siguientes del profesor. La <strong>segunda entrega</strong> integra también los once cambios del profesor hasta <a href="https://github.com/jairoserrano/matuya-campo-vivo/tree/3bf107dbc8ef5be507b360d19149414cc9c28e34">3bf107d</a>. Cada par muestra el mismo estado y la misma cámara. Las tres fases del maíz corresponden a parcelas distintas.</p></main>
+<script>
+const scenes = [
+  ["El trabajo de la tierra", "Preparación con azadón", "El terreno sigue en preparación. Se distinguen la tierra removida y el apoyo de la herramienta.", "1015 · 13:00", "personas-tierra-antes.jpg", "personas-tierra-despues.jpg"],
+  ["El trabajo de la tierra", "Maíz en germinación · P37", "2,5 % de desarrollo. Los brotes todavía son pequeños a esta distancia.", "1015 · 13:00", "campo-maiz-inicio-antes.jpg", "campo-maiz-inicio-despues.jpg"],
+  ["El trabajo de la tierra", "Maíz en desarrollo · P42", "40,8 %. Cambian el porte, la altura y la separación entre hileras.", "1015 · 13:00", "campo-maiz-medio-antes.jpg", "campo-maiz-medio-despues.jpg"],
+  ["El trabajo de la tierra", "Maíz en maduración · P76", "99,2 %. La parcela conserva el mismo contorno y deja ver la densidad de los surcos.", "1015 · 13:00", "campo-maiz-alto-antes.jpg", "campo-maiz-alto-despues.jpg"],
+  ["El trabajo de la tierra", "Maíz a pie · P76", "Hojas curvadas, mazorcas y espigas. El estado de cada planta representa la fase de la parcela.", "1015 · 13:00", "personas-espigas-antes.jpg", "personas-espigas-despues.jpg"],
+  ["El trabajo de la tierra", "Arroz · P124", "Tallos finos y panículas que cambian de color en maduración.", "1015 · 13:00", "campo-arroz-pie-antes.jpg", "campo-arroz-pie-despues.jpg"],
+  ["El trabajo de la tierra", "Plátano · P211", "Pseudotallos, hojas anchas, pliegues y racimos.", "1015 · 13:00", "campo-platano-pie-antes.jpg", "campo-platano-pie-despues.jpg"],
+  ["El trabajo de la tierra", "Fríjol · P170", "Hojas y altura de mata acordes con un cultivo bajo.", "1015 · 13:00", "campo-frijol-pie-antes.jpg", "campo-frijol-pie-despues.jpg"],
+  ["El trabajo de la tierra", "Ñame · P10", "Guías verticales, enredaderas y hojas distribuidas a lo largo del tutor.", "1015 · 13:00", "campo-name-pie-antes.jpg", "campo-name-pie-despues.jpg"],
+  ["El trabajo de la tierra", "Suelo y caminos", "Humedad, huellas de los surcos y cambios de textura entre el camino y la parcela.", "1015 · 13:00", "campo-terreno-antes.jpg", "campo-terreno-despues.jpg"],
+  ["El trabajo de la tierra", "Borde de la selva", "Troncos, ramas, hojas y madera en el suelo. Se conserva el límite del bosque.", "1015 · 13:00", "personas-selva-antes.jpg", "personas-selva-despues.jpg"],
+  ["Animales, casas rurales y producción", "Gallinas en el patio", "Crestas, picos, plumajes y patas articuladas. La distribución evita el tronco y la vivienda.", "1015 · 07:00", "patio-gallinero-antes.jpg", "patio-gallinero-despues.jpg"],
+  ["Animales, casas rurales y producción", "Vacas de cerca", "El cuello, el lomo, las patas y la ubre tienen formas propias. Se distinguen las capas del pelaje.", "1015 · 07:00", "patio-vacas-pie-antes.jpg", "patio-vacas-pie-despues.jpg"],
+  ["Animales, casas rurales y producción", "Potrero desde arriba", "Las dos reses se mantienen dentro del cerco. Se ve el pasto y el espacio para el ordeño.", "1015 · 07:00", "ganado-ganado-antes.jpg", "ganado-ganado-despues.jpg"],
+  ["Animales, casas rurales y producción", "Molino", "Entrada despejada, placa, tolva y sacos del lado del mostrador.", "1015 · 07:00", "ganado-molino-antes.jpg", "ganado-molino-despues.jpg"],
+  ["Animales, casas rurales y producción", "Quesera", "Los surcos dejan libre el taller y el acceso al puesto de trabajo.", "1015 · 07:00", "ganado-quesera-antes.jpg", "ganado-quesera-despues.jpg"],
+  ["Animales, casas rurales y producción", "Trapiche y ganado", "El taller comparte el predio con las reses. El equipo y el acceso se ajustan a la fachada.", "1015 · 07:00", "ganado-trapiche-antes.jpg", "ganado-trapiche-despues.jpg"],
+  ["Personas y vida en el pueblo", "Habitantes", "Proporciones, cara, vestuario, calzado y apoyos para distintas edades.", "1015 · 13:00", "personas-cara-antes.jpg", "personas-cara-despues.jpg"],
+  ["Personas y vida en el pueblo", "Moto y conductor", "Postura, casco, manillar y ruedas. La posición del viaje procede del mismo estado del motor.", "1015 · 13:00", "personas-moto-pie-antes.jpg", "personas-moto-pie-despues.jpg"],
+  ["Personas y vida en el pueblo", "Calle a pie", "Fachadas, rejas, aleros, piso, cielo y vegetación al fondo.", "1015 · 13:00", "pueblo-calle-antes.jpg", "pueblo-calle-despues.jpg"],
+  ["Personas y vida en el pueblo", "Bandera de la Alcaldía", "El asta queda separada del alero. La tela conserva las tres franjas y los pliegues cambian con la brisa y la luz del sol.", "1015 · 13:00", "pueblo-bandera-antes.jpg", "pueblo-bandera-despues.jpg"],
+  ["Personas y vida en el pueblo", "Cancha", "La demarcación y el terreno siguen la superficie de juego. El desgaste de los caminos no atraviesa la cancha.", "1015 · 13:00", "pueblo-cancha-antes.jpg", "pueblo-cancha-despues.jpg"],
+  ["Personas y vida en el pueblo", "Mercado y aseo", "Puestos, rótulos, balanza y papelera. El producto disponible depende del inventario.", "1015 · 13:00", "pueblo-mesa-antes.jpg", "pueblo-mesa-despues.jpg"],
+  ["Personas y vida en el pueblo", "Panadería de madrugada", "El horno tiene un lugar propio y el puesto separa al panadero de los compradores.", "1028 · 01:31", "pan-horno-antes.jpg", "pan-horno-despues.jpg"],
+  ["Personas y vida en el pueblo", "Entrega de pan", "El mostrador separa a quienes esperan de quien despacha el pan.", "1028 · 01:31", "pan-pan-antes.jpg", "pan-pan-despues.jpg"],
+  ["Personas y vida en el pueblo", "Fuente de día", "Piedra, borde de mosaico, chorros y ondulaciones del agua.", "1015 · 13:00", "pueblo-fuente-antes.jpg", "pueblo-fuente-despues.jpg"],
+  ["Personas y vida en el pueblo", "Flores a ras del jardín", "Cayenas rojas y coral, flores pequeñas de cinco pétalos y hojas arqueadas al mirar en cuclillas.", "1015 · 13:00", "pueblo-flores-antes.jpg", "pueblo-flores-despues.jpg"],
+  ["Personas y vida en el pueblo", "Bancos y jardines", "Las ocho jardineras ocupan los espacios de los macizos anteriores y dejan paso a los bancos.", "1015 · 13:00", "pueblo-jardin-antes.jpg", "pueblo-jardin-despues.jpg"],
+  ["Personas y vida en el pueblo", "Jardineras y fuente", "El borde de piedra de 22 cm repite la cenefa de la fuente. Los tallos parten del lecho de tierra.", "1015 · 13:00", "pueblo-jardineras-antes.jpg", "pueblo-jardineras-despues.jpg"],
+  ["Personas y vida en el pueblo", "Jardineras al anochecer", "Se observa el mismo ángulo hacia la fuente bajo los faroles. El mosaico conserva su tono bajo la luz cálida.", "1015 · 19:00", "noche-jardineras-antes.jpg", "noche-jardineras-despues.jpg"],
+  ["Personas y vida en el pueblo", "Fuente al anochecer", "Se distinguen el agua y las luces de la plaza.", "1015 · 19:00", "noche-fuente-antes.jpg", "noche-fuente-despues.jpg"],
+  ["Personas y vida en el pueblo", "Plaza al anochecer", "Luz cálida en los puestos y el pavimento.", "1015 · 19:00", "noche-plaza-antes.jpg", "noche-plaza-despues.jpg"],
+  ["Personas y vida en el pueblo", "Vista general", "Cobertura vegetal, cultivos, asentamiento y textura del terreno a distancia.", "1015 · 13:00", "pueblo-vereda-antes.jpg", "pueblo-vereda-despues.jpg"]
+]
+const $=id=>document.getElementById(id)
+let i=0,group,cat
+const buttons=scenes.map(([section,label,desc,time,before,after],k)=>{
+ if(group!==section){
+  group=section
+  cat=document.createElement('optgroup');cat.label=section;$('choose').append(cat)
+  const title=document.createElement('h2');title.textContent=section;$('index').append(title)
+ }
+ cat.append(new Option(label,k))
+ const button=document.createElement('button'),thumb=new Image()
+ thumb.src=after;thumb.alt='';thumb.decoding='async'
+ button.append(thumb,label)
+ button.onclick=()=>show(k)
+ $('index').append(button)
+ return button
+})
+function show(k){
+ i=(k+scenes.length)%scenes.length
+ const [section,label,desc,time,before,after]=scenes[i]
+ $('a').src=before;$('b').src=after;$('a').alt=label+' en la base';$('b').alt=label+' en la segunda entrega'
+ $('heading').textContent=label;$('desc').textContent=desc
+ $('moment').textContent='Día '+time
+ $('counter').textContent=String(i+1).padStart(2,'0')+' / '+scenes.length
+ $('choose').value=i
+ buttons.forEach((button,n)=>button.setAttribute('aria-current',String(i===n)))
+ const panel=$('index'),button=buttons[i]
+ if(button.offsetTop<panel.scrollTop||button.offsetTop+button.offsetHeight>panel.scrollTop+panel.clientHeight)panel.scrollTop=button.offsetTop-40
+}
+$('choose').onchange=e=>show(Number(e.target.value))
+$('next').onclick=()=>show(i+1)
+$('prev').onclick=()=>show(i-1)
+$('split').oninput=e=>$('stage').style.setProperty('--part',e.target.value+'%')
+function mode(side){
+ $('stage').classList.toggle('side',side)
+ $('side').setAttribute('aria-pressed',side)
+ $('slide').setAttribute('aria-pressed',!side)
+ $('tip').textContent=side?'Mismo estado y mismo encuadre en las dos imágenes.':'Arrastra la línea o usa las flechas para comparar.'
+}
+$('side').onclick=()=>mode(true)
+$('slide').onclick=()=>mode(false)
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(i+(e.key==='ArrowRight'?1:-1))}
+})
+show(0)
+</script></body></html>

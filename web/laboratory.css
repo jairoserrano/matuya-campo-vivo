@@ -11,5 +11,20 @@
 #decision{background:#e6efd7;border-radius:8px;padding:10px;margin-bottom:4px}
 #labLog{margin-top:12px;font-size:12px;color:#45594e}
 #labLegend{font-size:12px;color:#4a614f}
-#labOpen{background:#e1efa2;color:#1e4439}
-@media(max-width:520px){#labOpen{font-size:12px;padding:7px}}
+
+
+
+#findFlag{width:100%;box-sizing:border-box;background:#fff;border:1px solid #bccfc1;color:#153f34;padding:10px 11px;font:inherit;border-radius:9px}
+#findFlag:focus-visible{outline:3px solid #df9c27;outline-offset:2px}
+#flagResult:not(:empty){display:block;margin-top:9px}
+#labFlags{display:block;font-size:13px}
+#labFlags details{margin-top:8px}
+#labFlags summary,#scenario>summary{color:#193f34;font-weight:650;line-height:1.45}
+#labFlags summary small,#flagCount{float:right;color:#3d6759;font-variant-numeric:tabular-nums;font-weight:500}
+#labFlags label:not([hidden]){display:flex;align-items:start;gap:9px;line-height:1.42;border-radius:7px;padding:7px}
+#labFlags label:has(:checked){background:#e8f0dc}
+#labFlags label+label{margin-top:2px}
+#labFlags input{flex:0 0 auto;margin:1px 0 0;width:16px;height:16px}
+#labFlags label:has(:enabled){cursor:pointer}
+#labFlags input:disabled{opacity:1}
+#climateNote,.readNotice{font-size:12px;color:#47665b}

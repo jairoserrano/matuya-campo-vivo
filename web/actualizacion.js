@@ -1,53 +1,80 @@
-// Aviso de cambios del lado del servidor. Dos casos:
-// 1. Se publicó código nuevo (cambia X-Matuya-Build): la página vieja ya no
-//    corresponde al servidor. Se avisa y se recarga sola tras una cuenta atrás.
-// 2. Cambió el escenario en vivo (banderas del laboratorio): se avisa qué cambió.
-import {flags as names} from './laboratory.js'
-
+// Una cuenta atrás por transición. Al aplazar, la acción queda disponible sin
+// que una respuesta repetida o una segunda revisión reinicien el temporizador.
 const $=id=>document.getElementById(id)
-const WAIT=20
-
-export function serverUpdates(initial,boot){
+const WAIT=20000
+export function serverUpdates(initial,boot,refresh=()=>location.reload(),names={}){
  const bar=$('serverUpdate'),text=$('serverUpdateText'),count=$('serverUpdateCount')
- let current=initial,timer=null,left=0,dismissed='',flags=boot.lab?.flags?{...boot.lab.flags}:null
- function open(title,detail,autoReload){
-   bar.hidden=false
-   bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash')
-   text.innerHTML='<b>'+title+'</b>'+(detail?'<span>'+detail+'</span>':'')
-   $('serverUpdateNow').hidden=!autoReload
-   clearInterval(timer);count.textContent=''
-   if(autoReload){
-     left=WAIT
-     const tick=()=>{
-       count.textContent='Recarga en '+left+' s'
-       if(left--<=0){clearInterval(timer);location.reload()}
-     }
-     tick();timer=setInterval(tick,1000)
-   }else timer=setTimeout(()=>{bar.hidden=true},9000)
-   document.title='● '+document.title.replace(/^● /,'')
- }
- $('serverUpdateNow').onclick=()=>location.reload()
- $('serverUpdateLater').onclick=()=>{
-   clearInterval(timer);clearTimeout(timer);bar.hidden=true;dismissed=current
+ const now=$('serverUpdateNow'),later=$('serverUpdateLater')
+ let current=initial,deadline=0,timer,closing=false,layout=false,flags={...boot.lab?.flags}
+ function close(){
+   clearTimeout(timer);bar.hidden=true
    document.title=document.title.replace(/^● /,'')
  }
+ function open(title,detail){
+   const b=document.createElement('b'),span=document.createElement('span')
+   b.textContent=title;span.textContent=detail
+   text.replaceChildren(b,span)
+   bar.hidden=false;bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash')
+   document.title='● '+document.title.replace(/^● /,'')
+ }
+ function apply(){
+   if(closing)return
+   closing=true;clearTimeout(timer);refresh()
+ }
+ function tick(){
+   const left=Math.ceil((deadline-Date.now())/1000)
+   if(left<=0)return apply()
+   count.textContent='Recarga en '+left+' s'
+   timer=setTimeout(tick,1000)
+ }
+ function schedule(title){
+   if(closing)return
+   const detail=layout?'Vista detenida hasta actualizar. La cámara y la parcela se conservarán.':
+     'Se conservarán la cámara y la parcela elegida.'
+   if(deadline){
+     // El mapa puede cambiar tras aplazar una actualización de código.
+     // Explicar la interrupción sin reactivar el plazo ya aplazado.
+     if(layout)open(title,detail)
+     return
+   }
+   clearTimeout(timer)
+   open(title,detail)
+   now.hidden=later.hidden=false
+   later.setAttribute('aria-label','Aplazar la actualización')
+   deadline=Date.now()+WAIT
+   tick()
+ }
+ now.onclick=apply
+ later.onclick=()=>{
+   if(!deadline)return close()
+   clearTimeout(timer);bar.classList.add('pending')
+   count.textContent='';later.hidden=true
+   now.textContent='Actualizar mapa'
+ }
  return {
+   get pending(){return layout},
    build(next){
      if(!next||!current){current=current||next||'';return}
-     if(next===current||next===dismissed)return
+     if(next===current)return
      current=next
-     open('Hay una versión nueva del servidor','El visor se actualiza para mostrar los cambios publicados.',true)
+     schedule('Hay una versión nueva del servidor')
    },
-   reload(reason){open(reason,'Se recarga el visor.',true)},
+   reload(reason){
+     if(layout)return
+     layout=true
+     schedule(reason)
+   },
    state(w){
-     const now=w.lab?.flags
-     if(!now)return
-     if(!flags){flags={...now};return}
-     const changed=Object.keys(now).filter(k=>!!now[k]!==!!flags[k])
-     flags={...now}
+     const next=w.lab?.flags
+     if(!next||deadline)return
+     const changed=Object.keys(next).filter(k=>!!next[k]!==!!flags[k])
+     flags={...next}
      if(!changed.length)return
-     const list=changed.map(k=>(now[k]?'Se activó ':'Se desactivó ')+'«'+(names[k]||k)+'»')
-     open('Cambió el escenario en el servidor',list.join(' · '),false)
+     const list=changed.map(k=>(next[k]?'Se activó ':'Se desactivó ')+'«'+(names[k]||k)+'»')
+     clearTimeout(timer)
+     open('Cambió el escenario en el servidor',list.join(' · '))
+     now.hidden=true
+     timer=setTimeout(close,9000)
    }
  }
 }

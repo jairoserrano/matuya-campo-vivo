@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Panel de control · Matuya</title>
-<style>body{margin:auto;max-width:1200px;padding:3vw;font:15px/1.5 system-ui;color:#233b33;background:#faf9f1}
+<style>main{margin:auto;max-width:1200px;padding:3vw;overflow-x:auto}body{margin:0;font:15px/1.5 system-ui;color:#233b33;background:#faf9f1}
 h1,h2{font-family:Georgia;color:#174c39}h2{margin:1.6em 0 .2em}a{color:#126349}
 table{border-collapse:collapse;width:100%;font-size:.92em;background:#fff}td,th{border:1px solid #c9d6c8;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e3ecdf}
 input,select{padding:4px 6px;border:1px solid #b8c8be;border-radius:6px;font:inherit}td input{width:8em}
@@ -13,7 +13,10 @@ button:disabled{opacity:.4;cursor:default}
 .o-delegación{background:#fbe6c4}.o-pendiente{background:#f7cfc4}.o-sin{background:#e6e6e6}
 tr.changed td{background:#fffbe3}#flags{columns:2 380px}#flags label{display:block;break-inside:avoid}
 #msg{min-height:1.5em;color:#7a2e1d}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}</style>
-<a href="campo.html">Volver a Matuya</a>
+<link rel="stylesheet" href="cabecera.css?v=1">
+<header data-page="parametros"><a href="campo.html">Matuya</a></header>
+<script src="cabecera.js?v=2"></script>
+<main><a href="campo.html">Volver a Matuya</a>
 <h1>Panel de control</h1>
 <p>Todos los valores que se pueden ajustar en el pueblo en vivo. Cada uno trae su fuente según el comentario del código.
 Un cambio se guarda con la partida y se aplica desde el minuto siguiente. <b>Restablecer</b> devuelve el valor del código.
@@ -32,9 +35,10 @@ Solo un administrador puede cambiarlos; cada cambio queda en el registro de acti
 <h2>Opciones del escenario</h2>
 <div id="flags"></div>
 <div id="groups"></div>
-<script src="sesion.js"></script>
+</main>
+<script src="sesion.js?v=3"></script>
 <script type="module">
-import {flags as names} from './banderas.js?v=tesis3'
+import {flags as names} from './banderas.js?v=abasto1'
 const H={'X-Campo':'1','Content-Type':'application/json'}
 const $=id=>document.getElementById(id)
 let data

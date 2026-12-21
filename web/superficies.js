@@ -31,7 +31,7 @@ export function cropAtlas(){
      const gap=n/rows
      ctx.fillStyle=['#996038','#918951','#726541','#807339','#977d38','#7c723b'][i]
      ctx.fillRect(0,0,n,n)
-     for(let x=gap/2;x<n;x+=gap){
+     if(i)for(let x=gap/2;x<n;x+=gap){
        const ridge=ctx.createLinearGradient(x-gap/2,0,x+gap/2,0)
        ridge.addColorStop(0,'#321e164d');ridge.addColorStop(.27,'#ffdd902e')
        ridge.addColorStop(.62,'#6b45151f');ridge.addColorStop(1,'#30180459')
@@ -57,19 +57,37 @@ export function cropAtlas(){
  })
 }
 
-// Un solo mapa de tierra para todas las parcelas, también para cortes antiguos.
+// Un mosaico lineal y periódico para todas las parcelas. R da el relieve,
+// GB su gradiente, A identifica los terrones más claros. Se filtran juntos
+// con mipmaps, sin volver a calcular ruido ni derivadas en cada fragmento.
 export function soilDetail(){
- const rng=random(19)
- return texture(512,512,ctx=>{
-   ctx.fillStyle='#f2eee9';ctx.fillRect(0,0,512,512)
-   for(let i=0;i<10500;i++){
-     const x=rng()*512,y=rng()*512,r=1+rng()**6*4
-     ctx.fillStyle=i%3?'#6b301623':'#ffffffc0'
-     ctx.fillRect(x,y,r*1.5,r)
-     if(r>4){
-       ctx.fillStyle='#602c1760';ctx.fillRect(x+2,y+1,r,r*.75)
-       ctx.fillStyle='#ffe9c6a0';ctx.fillRect(x,y-1,r,r*.55)
+ const n=256,rng=random(19),field=new Float32Array(n*n)
+ const data=new Uint8ClampedArray(n*n*4)
+ for(const [cells,strength] of [[4,.19],[16,.22],[32,.24],[64,.22],[128,.18],[256,.14]]){
+   const noise=new Float32Array(cells*cells)
+   for(let i=0;i<noise.length;i++)noise[i]=(rng()-.5)*strength
+   for(let y=0;y<n;y++){
+     const v=y*cells/n,iy=Math.floor(v),f=v-iy
+     const a=iy*cells,b=((iy+1)%cells)*cells
+     for(let x=0;x<n;x++){
+       const u=x*cells/n,c=Math.floor(u),d=(c+1)%cells,t=u-c
+       field[y*n+x]+=(noise[a+c]*(1-t)+noise[a+d]*t)*(1-f)+(noise[b+c]*(1-t)+noise[b+d]*t)*f
      }
    }
- })
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const i=y*n+x
+   data[4*i]=128+320*field[i]
+   data[4*i+1]=128+440*(field[y*n+(x+n-1)%n]-field[y*n+(x+1)%n])
+   data[4*i+2]=128+440*(field[(y+n-1)%n*n+x]-field[(y+1)%n*n+x])
+   data[4*i+3]=1900*(field[i]-.19)
+ }
+ const map=new T.DataTexture(new Uint8Array(data.buffer),n,n)
+ map.wrapS=map.wrapT=T.RepeatWrapping
+ map.generateMipmaps=true
+ map.minFilter=T.LinearMipmapLinearFilter
+ map.magFilter=T.LinearFilter
+ map.anisotropy=4
+ map.needsUpdate=true
+ return map
 }

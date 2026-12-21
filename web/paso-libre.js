@@ -1,5 +1,6 @@
 import {observer} from './medidas.js'
 import {parkingPosts} from './ruta-vial.js'
+import {workZones} from './vallas.js'
 
 // Ajustes exclusivamente visuales. Nunca escribe en /live ni modifica una
 // posición recibida. La cuadrícula fina existe solo alrededor de un obstáculo.
@@ -161,8 +162,12 @@ export function availableCounters(w,roots,visitor,previous){
 }
 
 // Geometría activa de transito.js, obras.js y noche.js.
-export function outdoorFurniture(w,ready){
+export function outdoorFurniture(w,ready,herds,zones=workZones(w)){
  const rows=[]
+ if(herds)for(const herd of herds.values())for(const animal of herd)rows.push(animal.bounds)
+ if(w.lab?.flags?.sinMagia)for(const p of Object.values(w.fabricas?.plants||{})){
+   if(p.x!=null)rows.push({name:'Fábrica · '+p.kind,x:p.x,y:p.y,a:p.halfWidth??.56,b:p.halfDepth??.44,top:1.05})
+ }
  if(w.traffic&&w.lab?.flags?.traffic&&w.lab.flags.mobility)rows.push(...parkingPosts)
  if(w.lab?.flags?.infrastructure&&w.village){
    for(const {x,y,buildPlan} of w.homes){
@@ -173,9 +178,7 @@ export function outdoorFurniture(w,ready){
      const h=w.homes[s.site-1]
      rows.push({name:'Taller',x:h.x,y:h.y-.765,a:.76,b:.08,top:1.1})
    }
-   for(const {x,y} of Object.values(w.village.tasks)){
-     rows.push({name:'Barrera',x,y,a:.57,b:.06,top:.53})
-   }
+   for(const zone of zones)rows.push(zone.bounds)
  }
  for(const place of w.night?.places||[]){
    if(!serves(place,ready))continue

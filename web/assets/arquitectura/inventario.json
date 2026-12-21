@@ -1,0 +1,1514 @@
+{
+  "version": 1,
+  "date": "2026-12-21",
+  "type": "procedural",
+  "author": "Matuya y colaboradores del fork",
+  "license": "MIT",
+  "licenseUrl": "../../../LICENSE",
+  "redistribution": "Conservar los avisos de autoría y licencia del código.",
+  "sourceUrl": "../../{source}",
+  "scale": "Dimensiones XYZ en metros de calle. Se incluyen cimientos, aleros y mobiliario fijo.",
+  "scope": "Ejemplares sintéticos. Se recogen los centros de piezas de cada sector, sin arbolado ni halos. Se incluye el recorte de muro en el mostrador. Los paños y rótulos comunes se miden aparte.",
+  "integrity": "SHA-256 de atributos por nombre e índices de cada geometría, luego las matrices, colores y acabados por instancia en Float32. Cada atlas firma su identificador, un salto de línea y el archivo UTF-8 hasta el cierre de la función generadora. Texturas RGBA8 sin mipmaps.",
+  "bytes": "Huella de la representación medida. Una geometría compartida cuenta una vez dentro de cada modelo. No sumar filas para estimar descargas, memoria de GPU ni tamaño de la escena.",
+  "transforms": "Escala, posición y giro de montaje de las piezas. La muestra conserva los ejes del visor.",
+  "assets": [
+    {
+      "id": "arquitectura/taller/bloquera/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        4.336,
+        3.5982,
+        3.3926
+      ],
+      "triangles": 96,
+      "bytes": 4000,
+      "sha256": "9b4ac66bc966adb1dbc3de1ebe5d575bdd4d6a008ed8c98e9e72567cc8f10d4f"
+    },
+    {
+      "id": "arquitectura/taller/bloquera/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        6.1536,
+        3.728,
+        3.4224
+      ],
+      "triangles": 1176,
+      "bytes": 15184,
+      "sha256": "b8463c3a085e42ce5c9169b80145ef6b0096598f07da8d423b3852a823873955"
+    },
+    {
+      "id": "arquitectura/taller/compostera/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        4.336,
+        3.5982,
+        3.3926
+      ],
+      "triangles": 96,
+      "bytes": 4000,
+      "sha256": "d2e4a6f95c8a5a00299601eafd6bd49698c4da2d8903f6593dbc540354476d0d"
+    },
+    {
+      "id": "arquitectura/taller/compostera/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/tejidos"
+      ],
+      "dimensionsM": [
+        6.1536,
+        3.728,
+        3.4224
+      ],
+      "triangles": 1440,
+      "bytes": 16944,
+      "sha256": "2d1b6238bb30125de88179df712e59eac018a1cfffbb7655f91394fb4d8e0a0a"
+    },
+    {
+      "id": "arquitectura/taller/quesera/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        4.336,
+        3.5982,
+        3.3926
+      ],
+      "triangles": 96,
+      "bytes": 4000,
+      "sha256": "cc1a563cd68560506538a901f2fe9e820927e509d1c126fba0b43e2475d441b7"
+    },
+    {
+      "id": "arquitectura/taller/quesera/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        6.1536,
+        3.728,
+        3.4224
+      ],
+      "triangles": 1760,
+      "bytes": 21184,
+      "sha256": "c77f6b92f88845cb139604adeb95c41d6fe2d1f1d4a5030e066e59ad46edb317"
+    },
+    {
+      "id": "arquitectura/taller/molino/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        4.336,
+        3.5982,
+        3.3926
+      ],
+      "triangles": 96,
+      "bytes": 4000,
+      "sha256": "9fddc82fb5b9470068c2da03458820c37e688e2de435c501d39768ff5fc351b6"
+    },
+    {
+      "id": "arquitectura/taller/molino/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/tejidos"
+      ],
+      "dimensionsM": [
+        6.1536,
+        3.728,
+        3.4224
+      ],
+      "triangles": 1476,
+      "bytes": 17248,
+      "sha256": "644fc50c4e4c5a343ae2e589e3002cac2ede26f5abf76b64dcbc41b852507ee8"
+    },
+    {
+      "id": "arquitectura/taller/trapiche/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        4.336,
+        3.5982,
+        4.6688
+      ],
+      "triangles": 136,
+      "bytes": 6368,
+      "sha256": "cb236cdd3cab2933e7a736b0ce1815fef1e3f183086457da9fa3159b332b4732"
+    },
+    {
+      "id": "arquitectura/taller/trapiche/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "zinc",
+        "repello",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        6.1536,
+        3.728,
+        4.7072
+      ],
+      "triangles": 1928,
+      "bytes": 21904,
+      "sha256": "71bceaf5373b0ebefb25f4167e91380673975e7f6387002c30e55222f2c2734d"
+    },
+    {
+      "id": "arquitectura/carretilla/bloques/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.089,
+        0.5952,
+        0.8832
+      ],
+      "triangles": 268,
+      "bytes": 8488,
+      "sha256": "799940ad50daa68f252528dded40878bb17ba1530a05f536cf9dc8c352fdf669"
+    },
+    {
+      "id": "arquitectura/carretilla/bloques/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.5598,
+        0.7151,
+        0.9776
+      ],
+      "triangles": 708,
+      "bytes": 11888,
+      "sha256": "6cee121b0be5fb1dda11cdc410e33aa14ef95474f20bc6709dd49ef02090a28e"
+    },
+    {
+      "id": "arquitectura/carretilla/harina/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.089,
+        0.5952,
+        0.8832
+      ],
+      "triangles": 268,
+      "bytes": 8488,
+      "sha256": "a50f54072f3f12550cd0a3f97428c34696e29db965a8a9af0aa3b0d1cf68b489"
+    },
+    {
+      "id": "arquitectura/carretilla/harina/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [
+        "arquitectura/tejidos"
+      ],
+      "dimensionsM": [
+        1.5598,
+        0.7151,
+        1.0046
+      ],
+      "triangles": 688,
+      "bytes": 13768,
+      "sha256": "6acf0964af26750b8d19d311b7c4856f598ddbc74333ba4bf227f1cb35867c3f"
+    },
+    {
+      "id": "arquitectura/carretilla/aceite/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.089,
+        0.5952,
+        0.8832
+      ],
+      "triangles": 268,
+      "bytes": 8488,
+      "sha256": "d9d649ae142942d9d0333b6a01f2bd50027c89e6652292cb8d501df65d9fa771"
+    },
+    {
+      "id": "arquitectura/carretilla/aceite/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.5598,
+        0.7151,
+        1.152
+      ],
+      "triangles": 688,
+      "bytes": 10168,
+      "sha256": "fb84e2f68cf3b955ebd59c657f06e17834af8d044dee2f265a088f36e538323f"
+    },
+    {
+      "id": "arquitectura/carretilla/compost/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.089,
+        0.5952,
+        0.8832
+      ],
+      "triangles": 268,
+      "bytes": 8488,
+      "sha256": "d92ee8f4e576a8cb91157ab3a43efe1a343b62d055bd16c6b030b44e8a3e5f33"
+    },
+    {
+      "id": "arquitectura/carretilla/compost/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.5598,
+        0.7151,
+        1.0046
+      ],
+      "triangles": 688,
+      "bytes": 13768,
+      "sha256": "f67ba69ba893e9c8ccf067675328aa5edf0fc9206fac807df4ea093ba4368a87"
+    },
+    {
+      "id": "arquitectura/carretilla/abono/lejos",
+      "source": "talleres.js",
+      "lod": "lejano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.089,
+        0.5952,
+        0.8832
+      ],
+      "triangles": 268,
+      "bytes": 8488,
+      "sha256": "ec3d525f0f401612f5e485e7f6c321947edd8811a24f7b623f1608d6f560250a"
+    },
+    {
+      "id": "arquitectura/carretilla/abono/cerca",
+      "source": "talleres.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "acero",
+        "caucho"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        1.5598,
+        0.7151,
+        1.0046
+      ],
+      "triangles": 688,
+      "bytes": 13768,
+      "sha256": "e70c809ecc33fe883b8a8805249dda17ea125c65a92913706d88a0f7f6b41019"
+    },
+    {
+      "id": "arquitectura/panos",
+      "source": "frisos.js",
+      "lod": "común",
+      "materials": [
+        "MeshStandardMaterial"
+      ],
+      "textures": [
+        "arquitectura/rotulos"
+      ],
+      "dimensionsM": [
+        187.136,
+        217.5008,
+        11.1232
+      ],
+      "triangles": 2916,
+      "bytes": 274184,
+      "sha256": "1e6f4850ecbfae401297523c59651e05142c2584d15aa976d6f9c810f74557de"
+    },
+    {
+      "id": "arquitectura/surtido",
+      "source": "bodega.js",
+      "lod": "común",
+      "materials": [
+        "MeshStandardMaterial"
+      ],
+      "textures": [
+        "arquitectura/alimentos"
+      ],
+      "dimensionsM": [
+        15.2532,
+        2.4572,
+        0.6516
+      ],
+      "triangles": 28980,
+      "bytes": 981656,
+      "sha256": "6fe4539deb09533633b874fa79be61a592b45e32ee13be4967dd2813b2bf221e"
+    },
+    {
+      "id": "arquitectura/banderas",
+      "source": "astas.js",
+      "lod": "ambas banderas en el instante inicial",
+      "materials": [
+        "MeshStandardMaterial"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        49.1091,
+        1.1139,
+        3.7688
+      ],
+      "triangles": 1024,
+      "bytes": 27608,
+      "sha256": "200743235d2f8b8f422467872db7f421e0686c8bac2272f234ed5362af0d5d6e"
+    },
+    {
+      "id": "arquitectura/vivienda/dos-aguas",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "path",
+        "lime",
+        "tile",
+        "wood",
+        "glass",
+        "metal"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.4944,
+        6.0544,
+        4.8639
+      ],
+      "triangles": 748,
+      "bytes": 11904,
+      "sha256": "191628d9bdc456fb861d0d778049075e5b0255d6288b931330220fb1880d200d"
+    },
+    {
+      "id": "arquitectura/vivienda/corredor",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "path",
+        "lime",
+        "wood",
+        "glass",
+        "tile"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.4944,
+        6.4848,
+        5.24
+      ],
+      "triangles": 1072,
+      "bytes": 14064,
+      "sha256": "3e5386572e4776e39158d21a3e2a361958318a9b02637664c5147108a653c74e"
+    },
+    {
+      "id": "arquitectura/vivienda/balcon",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "path",
+        "lime",
+        "glass",
+        "wood",
+        "tile"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.4944,
+        6.0544,
+        7.0839
+      ],
+      "triangles": 1804,
+      "bytes": 18784,
+      "sha256": "580b9b8a7d1a2bfd89d778f932663e388ff342faf46132d2580a53019a4ca646"
+    },
+    {
+      "id": "arquitectura/vivienda/azotea",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "path",
+        "lime",
+        "brick",
+        "wood",
+        "glass"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.4944,
+        6.0544,
+        5.7364
+      ],
+      "triangles": 1028,
+      "bytes": 12752,
+      "sha256": "abd773ebf08829e11ba8afc93b3123e162331ceb2ff79221e0bc7d6e1ecbe0e0"
+    },
+    {
+      "id": "arquitectura/vivienda/tablas",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "path",
+        "lime",
+        "plank",
+        "wood",
+        "metal",
+        "glass"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.4944,
+        6.0544,
+        5.871
+      ],
+      "triangles": 1124,
+      "bytes": 12688,
+      "sha256": "55c4c5e18bfe74b700eb2272592e24280490013b384cf6fde628bd63c23a6232"
+    },
+    {
+      "id": "arquitectura/vivienda/rural-ampliada",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "path",
+        "lime",
+        "plank",
+        "wood",
+        "metal",
+        "glass"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        14.016,
+        12.6144,
+        6.3791
+      ],
+      "triangles": 4680,
+      "bytes": 22920,
+      "sha256": "08c9e9cb74234f3d3e535f20fa69bd7b43a1875165b47163715c19ef9c6b9fbc"
+    },
+    {
+      "id": "arquitectura/mercado",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "tile",
+        "wood",
+        "plank"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        22.5152,
+        17.7152,
+        7.7073
+      ],
+      "triangles": 9872,
+      "bytes": 58072,
+      "sha256": "996c638fb449a1998c1f4142ec7bbe296ccc9cb9f5b57d8f940394efe823284d"
+    },
+    {
+      "id": "arquitectura/alcaldia",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "metal",
+        "wood"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        22.5152,
+        18.9952,
+        13.645
+      ],
+      "triangles": 2380,
+      "bytes": 17984,
+      "sha256": "65c248ab0d276e368dd00b91bec90f136257dcc60372225b56e0ee9e95885a47"
+    },
+    {
+      "id": "arquitectura/casa-comunal",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "wood"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        16.32,
+        15.6596,
+        9.592
+      ],
+      "triangles": 2344,
+      "bytes": 12896,
+      "sha256": "e9408b07c4c46e01b5f5ec4150ef34b393f369079ea5b7023734908d194fcb7e"
+    },
+    {
+      "id": "arquitectura/la-loma",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "metal",
+        "wood",
+        "plank"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        16,
+        9.1972,
+        8.7366
+      ],
+      "triangles": 1496,
+      "bytes": 15024,
+      "sha256": "358f015d8b7eb648d7b63de3fad2355f21dbcae4e4620da3d00f2a52be965bb0"
+    },
+    {
+      "id": "arquitectura/la-vega",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "metal",
+        "wood",
+        "plank"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        16,
+        9.1972,
+        8.7366
+      ],
+      "triangles": 1496,
+      "bytes": 15024,
+      "sha256": "4ebb1835292cd39884eea96b1ab5f9eca30ec8dac53a6c522a6ac9bbda3eb31d"
+    },
+    {
+      "id": "arquitectura/consultorio",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "wood",
+        "glass"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        17.92,
+        14.72,
+        8.1728
+      ],
+      "triangles": 1440,
+      "bytes": 14272,
+      "sha256": "5b28494c12e55ca2db484df498e0ac729d7c837ca4e9e6634ca75122935646dc"
+    },
+    {
+      "id": "arquitectura/escuela",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "metal",
+        "wood",
+        "glass"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        17.92,
+        14.72,
+        8.7593
+      ],
+      "triangles": 2380,
+      "bytes": 21584,
+      "sha256": "a7e5abcb947188df1249251436f4f44d80218f7126a6cca0e0f1853e49379788"
+    },
+    {
+      "id": "arquitectura/templo",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "metal",
+        "wood"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        11.712,
+        11.3762,
+        11.091
+      ],
+      "triangles": 756,
+      "bytes": 11664,
+      "sha256": "cfd19ea06be294a8192d20a804cda10290c57b551fdc4ccb2b9484c77ccede52"
+    },
+    {
+      "id": "arquitectura/cancha",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        18.4,
+        10.4,
+        2.5168
+      ],
+      "triangles": 2836,
+      "bytes": 19776,
+      "sha256": "6835300563938dc5f41ccb4c0b3c6b3ecc2490e1bee260f38e317c8f7c7d73a2"
+    },
+    {
+      "id": "arquitectura/banco",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial",
+        "lime",
+        "wood"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        5.12,
+        0.7439,
+        1.0428
+      ],
+      "triangles": 372,
+      "bytes": 4160,
+      "sha256": "1b3377e8cc9cf46af22c5007ab92d41b24516e997e6ed3e880cae7055f72e05c"
+    },
+    {
+      "id": "arquitectura/farol-alto",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        0.8256,
+        0.8256,
+        6.7152
+      ],
+      "triangles": 336,
+      "bytes": 3736,
+      "sha256": "c48f67d338d126f4efdb57e1925a6db2cf5a142ff879452406d4b4400afe5746"
+    },
+    {
+      "id": "arquitectura/farol-bajo",
+      "source": "territory.js",
+      "lod": "estructura y detalle",
+      "materials": [
+        "MeshStandardMaterial"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        0.6357,
+        0.6699,
+        5.2376
+      ],
+      "triangles": 380,
+      "bytes": 3896,
+      "sha256": "9e9da6803f4eeda9fbd155bd96b10484502a50378e37c1700fdc970cda814254"
+    },
+    {
+      "id": "arquitectura/mostrador/oil/atendido",
+      "source": "tiendas.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/productos"
+      ],
+      "dimensionsM": [
+        5.9342,
+        4.2362,
+        3.1305
+      ],
+      "triangles": 3782,
+      "bytes": 760820,
+      "sha256": "87ed6e99d81b429f54e6653e121c10babf0b33ece9ef814af8eb557644a0f59f"
+    },
+    {
+      "id": "arquitectura/mostrador/oil/postigo",
+      "source": "tiendas.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/productos"
+      ],
+      "dimensionsM": [
+        5.9342,
+        4.2362,
+        3.1305
+      ],
+      "triangles": 4090,
+      "bytes": 760820,
+      "sha256": "214ec333b85c67ebb304932b78f249c330bb2d05d89c85dbcf589c326173517b"
+    },
+    {
+      "id": "arquitectura/mostrador/milk/atendido",
+      "source": "tiendas.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/productos"
+      ],
+      "dimensionsM": [
+        5.9342,
+        4.2362,
+        3.1305
+      ],
+      "triangles": 3782,
+      "bytes": 760820,
+      "sha256": "b1065932d8810499cc5e6758d11f6fef8f088ee4787723b73fa3e3acc16344f6"
+    },
+    {
+      "id": "arquitectura/mostrador/milk/postigo",
+      "source": "tiendas.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/productos"
+      ],
+      "dimensionsM": [
+        5.9342,
+        4.2362,
+        3.1305
+      ],
+      "triangles": 4090,
+      "bytes": 760820,
+      "sha256": "813e035f36cf29618c16a3ae440d5d863deff74a645d249aef90755d0497a349"
+    },
+    {
+      "id": "arquitectura/mostrador/eggs/atendido",
+      "source": "tiendas.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/productos"
+      ],
+      "dimensionsM": [
+        5.9342,
+        4.2362,
+        3.1305
+      ],
+      "triangles": 4878,
+      "bytes": 964676,
+      "sha256": "2c13df0406496b3ceff5e3be34e677eb8e60f9c13200386ac77d7f32b3959909"
+    },
+    {
+      "id": "arquitectura/mostrador/eggs/postigo",
+      "source": "tiendas.js",
+      "lod": "cercano",
+      "materials": [
+        "madera",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/productos"
+      ],
+      "dimensionsM": [
+        5.9342,
+        4.2362,
+        3.1305
+      ],
+      "triangles": 5186,
+      "bytes": 964676,
+      "sha256": "da70473fbeb082917f30f397ae64d1cf23bf661d3bfa3c7db89358060ee88f2a"
+    },
+    {
+      "id": "arquitectura/obra/0",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "cal",
+        "bloque",
+        "madera",
+        "metal",
+        "wood"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        6.4,
+        5.44,
+        1.888
+      ],
+      "triangles": 96,
+      "bytes": 1480,
+      "sha256": "c939bbd40de5e5da82555afd61220603bebae25750edb56891c8eb6a6a1ec117"
+    },
+    {
+      "id": "arquitectura/obra/10",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "cal",
+        "bloque",
+        "madera",
+        "metal",
+        "lime",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        6.72,
+        5.76,
+        3.0704
+      ],
+      "triangles": 204,
+      "bytes": 2200,
+      "sha256": "b982dc0da7e795656994c05f68e737578d60006bd4d7e1bfc0a85ce532be309d"
+    },
+    {
+      "id": "arquitectura/obra/40",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "cal",
+        "bloque",
+        "madera",
+        "metal",
+        "lime",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        6.72,
+        5.76,
+        3.4176
+      ],
+      "triangles": 72,
+      "bytes": 1320,
+      "sha256": "5d5e8c68114daced6d5799977f08e0c1dc1eaa53f98337d1a0a54fa2664a58f9"
+    },
+    {
+      "id": "arquitectura/obra/70",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "cal",
+        "bloque",
+        "madera",
+        "metal",
+        "lime",
+        "brick",
+        "wood",
+        "tile"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.392,
+        6.5428,
+        6.496
+      ],
+      "triangles": 192,
+      "bytes": 2120,
+      "sha256": "578549a31a5dc76f6e4f7f3905132d3adf0ec650a8646ff7816cbfd90686e24d"
+    },
+    {
+      "id": "arquitectura/obra/100",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "cal",
+        "bloque",
+        "madera",
+        "metal",
+        "lime",
+        "wood",
+        "tile",
+        "plank",
+        "glass"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        7.392,
+        6.5428,
+        6.6112
+      ],
+      "triangles": 360,
+      "bytes": 3240,
+      "sha256": "e21073c860cd3f71de9cbfce1cdf5f1484d787782222d6c939938dfd2206e320"
+    },
+    {
+      "id": "arquitectura/ampliacion/0",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "acero",
+        "bloque",
+        "wood",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        2.3152,
+        3.4624,
+        3.9616
+      ],
+      "triangles": 120,
+      "bytes": 1640,
+      "sha256": "eadc96196a6a16551cc6326d32f6f5d6e513e66a2f9c30cefa81012c5acc49f6"
+    },
+    {
+      "id": "arquitectura/ampliacion/30",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "acero",
+        "bloque",
+        "wood",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        2.3152,
+        3.4624,
+        3.9616
+      ],
+      "triangles": 132,
+      "bytes": 1720,
+      "sha256": "8e61aebeac1798865203219599161b7a0b494569279d053a5b3d896ba954572f"
+    },
+    {
+      "id": "arquitectura/ampliacion/60",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "acero",
+        "bloque",
+        "wood",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        2.3152,
+        3.4624,
+        3.9616
+      ],
+      "triangles": 144,
+      "bytes": 1800,
+      "sha256": "11bbc56ca5bcc00599cdd05952ff7085d9bf346193774ff20c46e380d84eb1d0"
+    },
+    {
+      "id": "arquitectura/ampliacion/90",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "acero",
+        "bloque",
+        "wood",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        2.3152,
+        3.4624,
+        3.9616
+      ],
+      "triangles": 156,
+      "bytes": 1880,
+      "sha256": "8c154fa95c809bbcd4114f61b03029dbd015cdf3015574104233f163e7764a88"
+    },
+    {
+      "id": "arquitectura/ampliacion/120",
+      "source": "obras.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "acero",
+        "bloque",
+        "wood",
+        "brick"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        2.3152,
+        3.4624,
+        3.9616
+      ],
+      "triangles": 180,
+      "bytes": 2040,
+      "sha256": "b8bb16cf412e67ba6a43a5dbe4303557b5e5e3009aa21147aaea87aaf4bed22d"
+    },
+    {
+      "id": "arquitectura/puesto/cafe",
+      "source": "noche.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "lona",
+        "metal",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/cartel/cafe"
+      ],
+      "dimensionsM": [
+        6.656,
+        2.784,
+        3.248
+      ],
+      "triangles": 4850,
+      "bytes": 20268,
+      "sha256": "c98cf46ff4d05c2ea2bbebaa17a4304ad191466d0bd58d880324db0aacad4c08"
+    },
+    {
+      "id": "arquitectura/puesto/plaza",
+      "source": "noche.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "lona",
+        "metal",
+        "vidrio"
+      ],
+      "textures": [
+        "arquitectura/cartel/plaza"
+      ],
+      "dimensionsM": [
+        6.656,
+        2.784,
+        3.248
+      ],
+      "triangles": 4598,
+      "bytes": 18588,
+      "sha256": "fa00dd3a81df985a2d281b2616e979ce77219495376f64ed91b3fc761356bffa"
+    },
+    {
+      "id": "arquitectura/puesto/mercado",
+      "source": "noche.js",
+      "lod": "común",
+      "materials": [
+        "madera",
+        "lona",
+        "metal",
+        "vidrio"
+      ],
+      "textures": [],
+      "dimensionsM": [
+        5.2288,
+        0.3664,
+        0.5081
+      ],
+      "triangles": 1624,
+      "bytes": 7104,
+      "sha256": "23304b6fa2681bd55ddc856f8c004cae7f861c049f9f0c33d1f9d607cd440021"
+    },
+    {
+      "id": "arquitectura/puesto/horno/con-insumos",
+      "source": "panaderia.js",
+      "lod": "común",
+      "materials": [
+        "ladrillo",
+        "baldosa",
+        "madera",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/horno",
+        "arquitectura/cartel/horno"
+      ],
+      "dimensionsM": [
+        5.2288,
+        3.1008,
+        2.9152
+      ],
+      "triangles": 4495,
+      "bytes": 82278,
+      "sha256": "b6b7be06c7007091e88e99a6e561b0861d328d4fa267aa32ad2557e143df4f7a"
+    },
+    {
+      "id": "arquitectura/puesto/horno/sin-insumos",
+      "source": "panaderia.js",
+      "lod": "común",
+      "materials": [
+        "ladrillo",
+        "baldosa",
+        "madera",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/horno",
+        "arquitectura/cartel/horno",
+        "arquitectura/cartel/sin-insumos"
+      ],
+      "dimensionsM": [
+        5.2288,
+        3.1008,
+        2.9152
+      ],
+      "triangles": 2575,
+      "bytes": 75302,
+      "sha256": "10328cab80f62fd3678e79fc0d63a54fb0ff3d3a64790337e5c6d47caacbe887"
+    },
+    {
+      "id": "arquitectura/puesto/horno/sin-datos",
+      "source": "panaderia.js",
+      "lod": "común",
+      "materials": [
+        "ladrillo",
+        "baldosa",
+        "madera",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/horno",
+        "arquitectura/cartel/horno",
+        "arquitectura/cartel/sin-datos"
+      ],
+      "dimensionsM": [
+        5.2288,
+        3.1008,
+        2.9152
+      ],
+      "triangles": 2575,
+      "bytes": 75302,
+      "sha256": "10328cab80f62fd3678e79fc0d63a54fb0ff3d3a64790337e5c6d47caacbe887"
+    },
+    {
+      "id": "arquitectura/puesto/horno/tanda-4",
+      "source": "panaderia.js",
+      "lod": "común",
+      "materials": [
+        "ladrillo",
+        "baldosa",
+        "madera",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/horno",
+        "arquitectura/cartel/horno"
+      ],
+      "dimensionsM": [
+        5.2288,
+        3.1008,
+        2.9152
+      ],
+      "triangles": 3535,
+      "bytes": 81958,
+      "sha256": "34dcd07e78df5f75aa84686aa58404fb3b1554c2cf76d600a211bfd9f43dd0c1"
+    },
+    {
+      "id": "arquitectura/puesto/horno/mostrador-15",
+      "source": "panaderia.js",
+      "lod": "común",
+      "materials": [
+        "ladrillo",
+        "baldosa",
+        "madera",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/horno",
+        "arquitectura/cartel/horno"
+      ],
+      "dimensionsM": [
+        5.2288,
+        3.1008,
+        2.9152
+      ],
+      "triangles": 6173,
+      "bytes": 82618,
+      "sha256": "0ded7811322f1940a2a9b9b2eb8eedffb3b6959e7490b2c7983c7397755cb407"
+    },
+    {
+      "id": "arquitectura/puesto/horno/tanda-4-mostrador-11",
+      "source": "panaderia.js",
+      "lod": "común",
+      "materials": [
+        "ladrillo",
+        "baldosa",
+        "madera",
+        "metal"
+      ],
+      "textures": [
+        "arquitectura/horno",
+        "arquitectura/cartel/horno"
+      ],
+      "dimensionsM": [
+        5.2288,
+        3.1008,
+        2.9152
+      ],
+      "triangles": 6175,
+      "bytes": 82838,
+      "sha256": "289f4b4dd584c38cade9679a4af1f9bb8c344ed2323f0c59545a18286ba0e618"
+    }
+  ],
+  "textures": [
+    {
+      "id": "arquitectura/tejidos",
+      "source": "talleres.js",
+      "format": "RGBA8",
+      "pixels": [
+        256,
+        256
+      ],
+      "bytes": 262144,
+      "generator": "workshop.materials",
+      "sha256": "f77728191211be6130d40127eceda0f1004f3437bcd5944b29547f552be53872"
+    },
+    {
+      "id": "arquitectura/rotulos",
+      "source": "frisos.js",
+      "format": "RGBA8",
+      "pixels": [
+        1024,
+        512
+      ],
+      "bytes": 2097152,
+      "generator": "atlas",
+      "sha256": "d7bb7e9643481e125ad04413a1fe6cf376636f530fede2f12b7d63d3c2242ef2"
+    },
+    {
+      "id": "arquitectura/alimentos",
+      "source": "bodega.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        256
+      ],
+      "bytes": 524288,
+      "generator": "skins",
+      "sha256": "787f06b4e58d4d4be070b8a181cbe9acf6896e5bd5f14b78286a5210e502e86a"
+    },
+    {
+      "id": "arquitectura/productos",
+      "source": "tiendas.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        512
+      ],
+      "bytes": 1048576,
+      "generator": "signs",
+      "sha256": "ce41353e4c3dd8651e27265a57b4335c102da1f8c211e322713cdf4ccc7ec879"
+    },
+    {
+      "id": "arquitectura/ventanas",
+      "source": "noche.js",
+      "format": "RGBA8",
+      "pixels": [
+        64,
+        64
+      ],
+      "bytes": 16384,
+      "generator": "interior",
+      "sha256": "4077ee2e7216fb347508ad08b891a123f60905a02a720b125f40a97ba0a7e362"
+    },
+    {
+      "id": "arquitectura/cartel/cafe",
+      "source": "noche.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        112
+      ],
+      "bytes": 229376,
+      "generator": "lettering",
+      "sha256": "436c5c672ecc02f2534cbed8d278c2c85338a5de282719a8d159f8122997065d"
+    },
+    {
+      "id": "arquitectura/cartel/plaza",
+      "source": "noche.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        112
+      ],
+      "bytes": 229376,
+      "generator": "lettering",
+      "sha256": "bff9246dd52f71080964f1537dc36126b2c12e9fb478da9451cb79a5d04989dc"
+    },
+    {
+      "id": "arquitectura/horno",
+      "source": "panaderia.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        256
+      ],
+      "bytes": 524288,
+      "generator": "surfaces",
+      "sha256": "46236b1c6a1e7642a35ee4f7d377c793d2e2bf21e4ee0d085615159381e00329"
+    },
+    {
+      "id": "arquitectura/cartel/horno",
+      "source": "noche.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        112
+      ],
+      "bytes": 229376,
+      "generator": "lettering",
+      "sha256": "4b99f8130ca800448ae7599fa3a6c18ad6403c21399fdc380be07169e708ef3a"
+    },
+    {
+      "id": "arquitectura/cartel/sin-insumos",
+      "source": "noche.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        112
+      ],
+      "bytes": 229376,
+      "generator": "lettering",
+      "sha256": "12d179ba1e349fe8ed6946e594861991386018da41f6e1e5c0a3848511e1ae73"
+    },
+    {
+      "id": "arquitectura/cartel/sin-datos",
+      "source": "noche.js",
+      "format": "RGBA8",
+      "pixels": [
+        512,
+        112
+      ],
+      "bytes": 229376,
+      "generator": "lettering",
+      "sha256": "19af9bff96229b2540def1847babb4e08627ef9a90e836ea51bb1246c5920db6"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Novedades · Matuya</title>
 <style>
-body{margin:auto;max-width:960px;padding:4vw;font:17px/1.6 system-ui;color:#233b33;background:#faf9f1;overflow-wrap:anywhere}
+main{max-width:960px;margin:auto;padding:clamp(16px,4vw,52px)}body{margin:0;font:17px/1.6 system-ui;color:#233b33;background:#faf9f1;overflow-wrap:anywhere}
 h1,h2,h3{font-family:Georgia;color:#174c39;line-height:1.2}h2{margin-top:2.2em;border-top:1px solid #acbbad;padding-top:1em}h3{margin:.2em 0 .5em;font-size:1.12em}
 a{color:#126349}.lead{font-size:1.08em}
 .base{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -15,8 +15,10 @@ article p{margin:.35em 0}.was{color:#5b6b63;font-size:.93em}.was b{color:#4b5a53
 .live{background:#d8ecd9;color:#1c5a35}.test{background:#f6e3c4;color:#7a4d0b}
 ul.kept li{margin:.25em 0}small{color:#5b6b63}
 </style>
-<a href="campo.html">Volver a Matuya</a> · <a href="fuentes.html">Fuentes y supuestos</a>
-<h1>¿Qué tiene de nuevo Matuya?</h1>
+<link rel="stylesheet" href="cabecera.css?v=1">
+<header data-page="novedades"><a href="campo.html">Matuya</a></header>
+<script src="cabecera.js?v=2"></script>
+<main><h1>¿Qué tiene de nuevo Matuya?</h1>
 <p class="lead">Matuya se construye sobre dos trabajos anteriores: la plataforma de agentes <strong>BESA</strong> y el simulador campesino <strong>WellProdSim</strong>. Esta página cuenta, en pocas palabras, qué se tomó de ellos y qué agregó Matuya. Cada tarjeta enlaza a la explicación completa en GitHub.</p>
 <p><small>Revisado el 18 de diciembre de 2026 contra <a href="https://github.com/ISCOUTB/wpsSimulator">ISCOUTB/wpsSimulator</a>, <a href="https://github.com/ISCOUTB/KernelBESA">KernelBESA</a> y <a href="https://github.com/ISCOUTB/eBDIBESA">eBDIBESA</a>.</small></p>
 
@@ -122,4 +124,5 @@ ul.kept li{margin:.25em 0}small{color:#5b6b63}
 <h2>Lo que viene</h2>
 <p>Asistencia técnica para el suelo, y un río que crece con la lluvia y corta el paso a las veredas. <a href="https://github.com/jairoserrano/matuya-campo-vivo/blob/auxilio-accidentes/docs/04_realismo_pendiente.md">Ver el documento de pendientes</a>.</p>
 <p><small>Matuya es un laboratorio de hipótesis inspirado en María la Baja, Bolívar. Las personas, hogares y cifras son simuladas.</small></p>
-<script src="sesion.js" defer></script>
+</main>
+<script src="sesion.js?v=3" defer></script>

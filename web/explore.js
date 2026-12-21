@@ -23,7 +23,8 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
    const dist=point?Math.hypot(point.x-camera.position.x,point.y-camera.position.y,camera.position.z):camera.position.distanceTo(controls.target)
    return height/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(1,dist))
  }
- $('lens').hidden=!wide
+ $('lens').classList.toggle('wide',wide)
+ $('lens').hidden=false
  function visit(index){
    clear()
    if(index===''){overview();return}
@@ -333,5 +334,6 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
    $('centerDot').setAttribute('cx',t.x);$('centerDot').setAttribute('cy',-t.y)
    return true
  }
- return {get width(){return width},get height(){return height},space,mini,track,untrack,open,recover:nav.recover,face:nav.face,resize,focus,hit,frame,update,centered,textVisible,pixels}
+ return {get width(){return width},get height(){return height},space,mini,track,untrack,open,recover:nav.recover,face:nav.face,resize,focus,hit,frame,update,centered,textVisible,pixels,
+   snapshot:nav.snapshot,restore(s){onMap=false;flight=null;nav.restore(s)}}
 }

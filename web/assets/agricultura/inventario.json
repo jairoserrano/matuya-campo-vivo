@@ -1,0 +1,1159 @@
+{
+  "version": 1,
+  "date": "2026-12-21",
+  "author": "Matuya y colaboradores del fork",
+  "license": "MIT",
+  "licenseUrl": "../../../LICENSE",
+  "redistribution": "Conservar los avisos de autoría y licencia del código.",
+  "sourceUrl": "../../{source}",
+  "type": "procedural",
+  "measurements": "Malla en metros a escala nominal de la etapa indicada. Los soportes usan la sección del poste y las piezas animales la pose de reposo.",
+  "transforms": "Conversión de metros a unidades locales, colocación determinista e instancias. El visor añade variación de talla, orientación, viento y gestos.",
+  "integrity": "SHA-256 y bytes de atributos ordenados por nombre seguidos del índice, o RGBA8 de la textura sin mipmaps. En el atlas se mide el código de la receta.",
+  "materials": {
+    "foliage": {
+      "type": "MeshStandardMaterial",
+      "textures": []
+    },
+    "grass": {
+      "type": "MeshStandardMaterial",
+      "textures": []
+    },
+    "coat": {
+      "type": "MeshStandardMaterial",
+      "textures": [
+        "agricultura/pelo"
+      ]
+    },
+    "terrain": {
+      "type": "MeshStandardMaterial",
+      "textures": [
+        "agricultura/suelo",
+        "agricultura/atlas"
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "agricultura/banana/0/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 10,
+      "sha256": "541a523924dd0afff40bdce7629ff1113255935d723157f55cd0fd4ab8680e50",
+      "bytes": 3712,
+      "triangles": 64,
+      "dimensionsM": [
+        1.381,
+        1.1411,
+        0.6056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/0/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 10,
+      "sha256": "d8005f19cbe0acbc29a73c51051ebcf5100ecc3eff28f7994053b10c9e8d0fc5",
+      "bytes": 7116,
+      "triangles": 146,
+      "dimensionsM": [
+        1.381,
+        1.143,
+        0.6056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/0/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 10,
+      "sha256": "b6a29a3036c0e75566ddc679e4aa13770b63d450f94ec787738731c9b3ad5b3d",
+      "bytes": 18388,
+      "triangles": 378,
+      "dimensionsM": [
+        1.4033,
+        1.1709,
+        0.6056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/1/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 40,
+      "sha256": "cf7cba57992d3ec7609067f281527b8b84e144d4c7853fe89d36ae09045e4354",
+      "bytes": 5764,
+      "triangles": 94,
+      "dimensionsM": [
+        2.9574,
+        2.7001,
+        2.8534
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/1/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 40,
+      "sha256": "3eb2c43503a0ff7a184cf89005fb91312ba25fa9710e589006a200fac68a472d",
+      "bytes": 15768,
+      "triangles": 314,
+      "dimensionsM": [
+        3.1481,
+        2.8597,
+        2.8534
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/1/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 40,
+      "sha256": "4fdf754de3e06d14a9b59b27076ea88b89009d6572037a09d875c5b0bfd494bc",
+      "bytes": 58924,
+      "triangles": 1206,
+      "dimensionsM": [
+        3.1481,
+        2.8713,
+        2.8534
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/2/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 75,
+      "sha256": "cf7cba57992d3ec7609067f281527b8b84e144d4c7853fe89d36ae09045e4354",
+      "bytes": 5764,
+      "triangles": 94,
+      "dimensionsM": [
+        3.5474,
+        3.2389,
+        4.1056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/2/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 75,
+      "sha256": "382b25266882cbc1cb84e2f7a45c499d415d45082ddcfb50a60d699ac87d42a0",
+      "bytes": 21086,
+      "triangles": 429,
+      "dimensionsM": [
+        3.7762,
+        3.4303,
+        4.1056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/2/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 75,
+      "sha256": "e9317fd7da39abedd8269f18c3e9d241400e704f2935f348b3b9d3b5fc98ec1c",
+      "bytes": 160592,
+      "triangles": 3764,
+      "dimensionsM": [
+        3.7762,
+        3.4442,
+        4.1056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/3/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 100,
+      "sha256": "cf7cba57992d3ec7609067f281527b8b84e144d4c7853fe89d36ae09045e4354",
+      "bytes": 5764,
+      "triangles": 94,
+      "dimensionsM": [
+        3.5474,
+        3.2389,
+        4.1056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/3/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 100,
+      "sha256": "23bf2326013eb0230eb8128027015f2a69689ab04c7f0fb83f0ca21e2cf0a034",
+      "bytes": 21086,
+      "triangles": 429,
+      "dimensionsM": [
+        3.7762,
+        3.4303,
+        4.1056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/banana/3/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 100,
+      "sha256": "bd406232fb916be75e4b0327f133d68180db96e2785365cd14ecaf5cc2337419",
+      "bytes": 160592,
+      "triangles": 3764,
+      "dimensionsM": [
+        3.7762,
+        3.4442,
+        4.1056
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/0/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 10,
+      "sha256": "f8aa0710b7813e26ecefc86f7fcf832e89fa38cdd00181bc13aa01b4de19f4f9",
+      "bytes": 1420,
+      "triangles": 20,
+      "dimensionsM": [
+        0.5145,
+        0.0682,
+        0.1495
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/0/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 10,
+      "sha256": "bc76057b0ab20f9fd7c0d77b8b38d1fbedd41d2037be174c72bdd8d0e9d99da3",
+      "bytes": 2088,
+      "triangles": 36,
+      "dimensionsM": [
+        0.5145,
+        0.0667,
+        0.1551
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/0/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 10,
+      "sha256": "c107a7489ea5c0f49fba7d0fd0d87b03254489b3c31544fd999c68ba9087f96e",
+      "bytes": 4056,
+      "triangles": 78,
+      "dimensionsM": [
+        0.5145,
+        0.0702,
+        0.157
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/1/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 40,
+      "sha256": "cd9879c68cc95c54cfb74c3fc200b9cbf29dd4807abaa93e97bf2e78480fcac3",
+      "bytes": 2620,
+      "triangles": 38,
+      "dimensionsM": [
+        1.1339,
+        0.2153,
+        1.276
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/1/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 40,
+      "sha256": "077fab2bac259622221399e81d592b3cf52835cc4132e63a13731f4b0e9a055a",
+      "bytes": 4988,
+      "triangles": 86,
+      "dimensionsM": [
+        1.1488,
+        0.2287,
+        1.3024
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/1/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 40,
+      "sha256": "4cb542900e21833304105e0313a4af9466305527f27d30ce90db2de86074a7eb",
+      "bytes": 13016,
+      "triangles": 254,
+      "dimensionsM": [
+        1.16,
+        0.2437,
+        1.3026
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/2/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 75,
+      "sha256": "3d40c936b80a60d9ddeab43783ce90edb41754d3d07b5d548795048a6d5b73f5",
+      "bytes": 3720,
+      "triangles": 48,
+      "dimensionsM": [
+        1.3602,
+        0.2583,
+        1.84
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/2/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 75,
+      "sha256": "b3c9979d4783ac46ef224eede9805102c3c7959f59375c0f0ddaa0025d150765",
+      "bytes": 6808,
+      "triangles": 112,
+      "dimensionsM": [
+        1.378,
+        0.2743,
+        1.8739
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/2/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 75,
+      "sha256": "ea2c0e5dea91402b72952421b731f7e4f96cbed23d3aec298f4e920cca58df6d",
+      "bytes": 23164,
+      "triangles": 368,
+      "dimensionsM": [
+        1.3914,
+        0.2923,
+        1.8742
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/3/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 100,
+      "sha256": "21253608fe5c0a51f97420cee70ae7ee41f1abe0ea5dac4ddf3b1b314b7a7a6f",
+      "bytes": 3720,
+      "triangles": 48,
+      "dimensionsM": [
+        1.3602,
+        0.2583,
+        1.84
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/3/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 100,
+      "sha256": "6b5e36ed2654446ddbdcf1946c261e70a9ce9f6f3fd2826a60668e3b78a9663c",
+      "bytes": 6808,
+      "triangles": 112,
+      "dimensionsM": [
+        1.378,
+        0.2743,
+        1.8739
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/corn/3/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 100,
+      "sha256": "d2393babb2081c5313104e4c63e52b1f2177976b7f3009c4c200093ae879285d",
+      "bytes": 23164,
+      "triangles": 368,
+      "dimensionsM": [
+        1.3914,
+        0.2923,
+        1.8742
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/0/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 10,
+      "sha256": "6fcdb63b06bc95e2f771b22a407609bf002fb422aa42f9eed35f651be48bf168",
+      "bytes": 1200,
+      "triangles": 18,
+      "dimensionsM": [
+        0.2218,
+        0.1495,
+        0.1188
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/0/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 10,
+      "sha256": "98ccbb3a71a67174582e28592c544b2fd9c6f5cbe130f7d24c16291de452b571",
+      "bytes": 1182,
+      "triangles": 15,
+      "dimensionsM": [
+        0.1818,
+        0.1226,
+        0.1187
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/0/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 10,
+      "sha256": "90d1837f3bce7404fae1f7a9563ed4e9166250c375c4b1c4c951970d038824b6",
+      "bytes": 1530,
+      "triangles": 21,
+      "dimensionsM": [
+        0.1818,
+        0.1226,
+        0.1187
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/1/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 40,
+      "sha256": "3065ae029a376bc558244f9078426dea9823a5edc576130b74c51a797b297014",
+      "bytes": 2400,
+      "triangles": 36,
+      "dimensionsM": [
+        0.5704,
+        0.3737,
+        0.5004
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/1/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 40,
+      "sha256": "6da286db31dc91329719e7e28d2f825b62c5e19638f1ca2212063db089f93a7e",
+      "bytes": 3152,
+      "triangles": 40,
+      "dimensionsM": [
+        0.4675,
+        0.3886,
+        0.5
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/1/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 40,
+      "sha256": "c149029c844bacd404631b5f9fe9a9e6474312fd6fe2ab6e73249f0bdd195086",
+      "bytes": 7140,
+      "triangles": 98,
+      "dimensionsM": [
+        0.4675,
+        0.439,
+        0.5001
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/2/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 75,
+      "sha256": "50143be13ceae1840b08c795491aa6be8cf071adf03ad85011a395cfbada935b",
+      "bytes": 3720,
+      "triangles": 48,
+      "dimensionsM": [
+        0.8007,
+        0.4939,
+        1.0469
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/2/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 75,
+      "sha256": "fc84a2b7167dd10f62a207ff32581200538b83e7aaa5303d79d196eca02887e9",
+      "bytes": 5028,
+      "triangles": 58,
+      "dimensionsM": [
+        0.6563,
+        0.5036,
+        1.0469
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/2/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 75,
+      "sha256": "6a670ca913f4e159405422cb3d52603f706cef67ecef5b218da4dfc61a09768c",
+      "bytes": 17516,
+      "triangles": 198,
+      "dimensionsM": [
+        0.6744,
+        0.6527,
+        1.0753
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/3/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 100,
+      "sha256": "24312aa293d7819c8c4e486944637e432a29cd57bbb17b1a71c5e185964bd11c",
+      "bytes": 3720,
+      "triangles": 48,
+      "dimensionsM": [
+        0.8007,
+        0.4939,
+        1.0229
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/3/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 100,
+      "sha256": "32abad00837bd399e48dd06dddb93ef96124f94a3235357ac408824f2a22ad04",
+      "bytes": 5028,
+      "triangles": 58,
+      "dimensionsM": [
+        0.6563,
+        0.5036,
+        1.0229
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/rice/3/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 100,
+      "sha256": "5776d292a2ab19ba37794dcad3fbfd5db88df9fab658ef5030ee7586a69d3992",
+      "bytes": 17516,
+      "triangles": 198,
+      "dimensionsM": [
+        0.6744,
+        0.6527,
+        1.0513
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/0/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 10,
+      "sha256": "b249c91acc3437f07b0389aed8f2ad4480ae1732b37ac39b03d897c41a71317c",
+      "bytes": 2956,
+      "triangles": 42,
+      "dimensionsM": [
+        0.2647,
+        0.2665,
+        0.2727
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/0/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 10,
+      "sha256": "e925aaa562c1b8c005f0756855d711e13761ebe9461321099e5106f835911df4",
+      "bytes": 3676,
+      "triangles": 58,
+      "dimensionsM": [
+        0.2169,
+        0.2185,
+        0.2727
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/0/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 10,
+      "sha256": "5dfc14990db93fcc6d73e233714d2f764dd5bdf919994cc5f19976128742dca9",
+      "bytes": 5820,
+      "triangles": 112,
+      "dimensionsM": [
+        0.2169,
+        0.2185,
+        0.2727
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/1/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 40,
+      "sha256": "4bd092944adf8d919dad5a8bba73c1e5893909208f906a0467065539cbfcc9a0",
+      "bytes": 4324,
+      "triangles": 62,
+      "dimensionsM": [
+        0.5451,
+        0.6765,
+        1.1488
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/1/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 40,
+      "sha256": "55a1af6b718da66cdde340a5d5ca34fb7aa4d37ca92f051d3863930ba5a55ffb",
+      "bytes": 8860,
+      "triangles": 142,
+      "dimensionsM": [
+        0.5171,
+        0.5545,
+        1.1488
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/1/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 40,
+      "sha256": "8d0a1988ec87e537aca330086a4b2f311624ebd8aadb10774ae2081f834b9178",
+      "bytes": 15732,
+      "triangles": 308,
+      "dimensionsM": [
+        0.5171,
+        0.5545,
+        1.1488
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/2/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 75,
+      "sha256": "4bd092944adf8d919dad5a8bba73c1e5893909208f906a0467065539cbfcc9a0",
+      "bytes": 4324,
+      "triangles": 62,
+      "dimensionsM": [
+        0.6538,
+        0.8115,
+        1.653
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/2/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 75,
+      "sha256": "55a1af6b718da66cdde340a5d5ca34fb7aa4d37ca92f051d3863930ba5a55ffb",
+      "bytes": 8860,
+      "triangles": 142,
+      "dimensionsM": [
+        0.6203,
+        0.6651,
+        1.653
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/2/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 75,
+      "sha256": "12db932523a56043fca0cdb73b6babd0aa7fe88551547ebb9bff77d741c34150",
+      "bytes": 25944,
+      "triangles": 502,
+      "dimensionsM": [
+        0.6656,
+        0.6651,
+        1.653
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/3/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 100,
+      "sha256": "f22ff5a0fc233a32b08e629c534126100185fe5bd327d2efe4a6a12dd6770933",
+      "bytes": 4324,
+      "triangles": 62,
+      "dimensionsM": [
+        0.6538,
+        0.8115,
+        1.653
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/3/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 100,
+      "sha256": "96bbe9874e277a07443e20568f080e2f005c916dee591acea46b5fb2f80040f3",
+      "bytes": 8860,
+      "triangles": 142,
+      "dimensionsM": [
+        0.6203,
+        0.6651,
+        1.653
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/yam/3/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 100,
+      "sha256": "9abf170a61002a2c6656b89550cc66558676b59dcbfca00c898270122e7b7ecd",
+      "bytes": 25944,
+      "triangles": 502,
+      "dimensionsM": [
+        0.6656,
+        0.6651,
+        1.653
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/0/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 10,
+      "sha256": "851e7d5ccada13cc550fe4f9d4d65577985b6f79801f6f3843f957c02e27a1c5",
+      "bytes": 1228,
+      "triangles": 14,
+      "dimensionsM": [
+        0.2256,
+        0.1272,
+        0.1022
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/0/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 10,
+      "sha256": "fac5c4affc7467a95f1f93fdde095969d03e04c923a38006a648557297de5cbd",
+      "bytes": 1588,
+      "triangles": 22,
+      "dimensionsM": [
+        0.1849,
+        0.0915,
+        0.1023
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/0/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 10,
+      "sha256": "5558bc016a11ef03b37dc76c3c3d1328e1d4dd4d965335569eef2861d9a2e456",
+      "bytes": 2552,
+      "triangles": 44,
+      "dimensionsM": [
+        0.185,
+        0.0927,
+        0.1025
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/1/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 40,
+      "sha256": "e668f66f43d529349e52e29eef87f5ff57de7d20038b0dd0ce69dc348fb4500e",
+      "bytes": 2300,
+      "triangles": 28,
+      "dimensionsM": [
+        0.463,
+        0.4537,
+        0.4328
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/1/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 40,
+      "sha256": "fc96b2b8f58f98df70b2a7eec4fde09674a4149c811adbc2712140130d1b8b73",
+      "bytes": 6424,
+      "triangles": 100,
+      "dimensionsM": [
+        0.4335,
+        0.3909,
+        0.4311
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/1/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 40,
+      "sha256": "0069de1480a7d3b0b0fb46488e64dabb0b2340a220d4df02533d22ca2175d619",
+      "bytes": 16012,
+      "triangles": 294,
+      "dimensionsM": [
+        0.4335,
+        0.4285,
+        0.4315
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/2/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 75,
+      "sha256": "e668f66f43d529349e52e29eef87f5ff57de7d20038b0dd0ce69dc348fb4500e",
+      "bytes": 2300,
+      "triangles": 28,
+      "dimensionsM": [
+        0.5553,
+        0.5442,
+        0.6227
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/2/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 75,
+      "sha256": "fe6dd9bb66eb787958295c4d8636d98fe74bdeae589d46670eddd833ab652f87",
+      "bytes": 7304,
+      "triangles": 108,
+      "dimensionsM": [
+        0.52,
+        0.4689,
+        0.6202
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/2/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 75,
+      "sha256": "0f55feb85a2161e302141eecec840d5f725c924ee3bfcc5b1557d2713f4596be",
+      "bytes": 25624,
+      "triangles": 492,
+      "dimensionsM": [
+        0.52,
+        0.514,
+        0.6209
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/3/1",
+      "source": "botanica.js",
+      "lod": 1,
+      "growth": 100,
+      "sha256": "38c1221bf54ee68d40429a4be0f041ec2b85c803524ba19f4ac5730ff3aab7ca",
+      "bytes": 2300,
+      "triangles": 28,
+      "dimensionsM": [
+        0.5553,
+        0.5442,
+        0.6227
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/3/2",
+      "source": "botanica.js",
+      "lod": 2,
+      "growth": 100,
+      "sha256": "afbf1e4c1e14f5764035613e32acc7c72fe7dbb2c1c42daa1cf4a76093659d5d",
+      "bytes": 7304,
+      "triangles": 108,
+      "dimensionsM": [
+        0.52,
+        0.4689,
+        0.6202
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/beans/3/3",
+      "source": "botanica.js",
+      "lod": 3,
+      "growth": 100,
+      "sha256": "ab98dc2a37e02bbaebe068deadd3af42d3eb96d127ac4115e9dc2d13b457b022",
+      "bytes": 20788,
+      "triangles": 414,
+      "dimensionsM": [
+        0.52,
+        0.514,
+        0.6209
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/verge/3/1",
+      "source": "botanica.js",
+      "lod": 3,
+      "sha256": "35cb9da23a500d6decb4db2386f85c179a210f326067993d83b947f3e563235c",
+      "bytes": 4938,
+      "triangles": 69,
+      "dimensionsM": [
+        0.2348,
+        0.2366,
+        0.207
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/stake/3/1",
+      "source": "botanica.js",
+      "lod": [
+        2,
+        3
+      ],
+      "sha256": "ca6c65d2153c3fd9e2d94343ac74cba9dfca73a0d9470d97d2475a99cca362f3",
+      "bytes": 696,
+      "triangles": 12,
+      "dimensionsM": [
+        0.0502,
+        0.058,
+        1.6
+      ],
+      "material": "foliage"
+    },
+    {
+      "id": "agricultura/pasto",
+      "source": "piezas-rurales.js",
+      "lod": [
+        1,
+        2
+      ],
+      "sha256": "d870070534b377d93cb8e414a5ffaa05df67f0715f844a8a607414002fd5c53f",
+      "bytes": 3564,
+      "triangles": 33,
+      "dimensionsM": [
+        0.3933,
+        0.3542,
+        0.2116
+      ],
+      "material": "grass"
+    },
+    {
+      "id": "agricultura/res/cuerpo",
+      "source": "anatomia-rural.js",
+      "lod": 2,
+      "sha256": "c3e015a63021a8b4e7d0cd5d9b05334a475ef1a765f241eb79358209062d4548",
+      "bytes": 67656,
+      "triangles": 2124,
+      "dimensionsM": [
+        2.0672,
+        0.6912,
+        1.3697
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/res/cabeza",
+      "source": "anatomia-rural.js",
+      "lod": 2,
+      "sha256": "a163d8ffe96862a7c35be346a6dd385269ac5ac19099e87ae346fc828bab90ff",
+      "bytes": 28608,
+      "triangles": 912,
+      "dimensionsM": [
+        0.7232,
+        0.6976,
+        0.4256
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/res/cola",
+      "source": "anatomia-rural.js",
+      "lod": 2,
+      "sha256": "ee356d4f96c342c1ad813c9796bf591880175f761f3229b7df19e7ce433ad200",
+      "bytes": 5934,
+      "triangles": 189,
+      "dimensionsM": [
+        0.2007,
+        0.0854,
+        0.9184
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/gallina/cuerpo",
+      "source": "anatomia-rural.js",
+      "lod": 2,
+      "sha256": "dbd65a638d7a5d3bdb0a0df05ae6bcbcaea66bd4400658c64d93c7e304dd3335",
+      "bytes": 30522,
+      "triangles": 927,
+      "dimensionsM": [
+        0.5216,
+        0.3008,
+        0.3968
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/gallina/cabeza",
+      "source": "anatomia-rural.js",
+      "lod": 2,
+      "sha256": "ec9cb10c0d28cf1f4ccd9cd0a5eba4849f795fac6189f8ee4f56f237ec8c7de2",
+      "bytes": 12550,
+      "triangles": 445,
+      "dimensionsM": [
+        0.1856,
+        0.1357,
+        0.1898
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/gallina/pata",
+      "source": "anatomia-rural.js",
+      "lod": 2,
+      "sha256": "20a20189a669754737fd2253220ba07014bb76ee6ac09ed43a7214e9070e0385",
+      "bytes": 3296,
+      "triangles": 96,
+      "dimensionsM": [
+        0.1088,
+        0.064,
+        0.1143
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/gallina/lejana",
+      "source": "anatomia-rural.js",
+      "lod": 0,
+      "sha256": "5a97dfbd99dbd8c6c107a092b7c3a778fc445c14ea4e73e2f7b365403fb5544d",
+      "bytes": 1464,
+      "triangles": 44,
+      "dimensionsM": [
+        0.496,
+        0.2624,
+        0.496
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/gallina/media",
+      "source": "anatomia-rural.js",
+      "lod": 1,
+      "sha256": "60061887e0f88b7a35a7911173a26e648b964f92121d737ab371d6f4c15eba63",
+      "bytes": 2888,
+      "triangles": 88,
+      "dimensionsM": [
+        0.5504,
+        0.2494,
+        0.5362
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/res/lejana",
+      "source": "anatomia-rural.js",
+      "lod": 0,
+      "sha256": "1bb0115c749414d2f5308a10732368ccf5ea2245750e634875d62e1b0e172d5f",
+      "bytes": 3628,
+      "triangles": 118,
+      "dimensionsM": [
+        2.3808,
+        0.6335,
+        1.3523
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/res/media",
+      "source": "anatomia-rural.js",
+      "lod": 1,
+      "sha256": "728d974d36a28753b44d3addf6c8151fc6997149534dabd93ab7907479239fb8",
+      "bytes": 7538,
+      "triangles": 243,
+      "dimensionsM": [
+        2.4096,
+        0.6579,
+        1.3664
+      ],
+      "material": "coat"
+    },
+    {
+      "id": "agricultura/pelo",
+      "source": "corral.js",
+      "format": "RGBA8",
+      "pixels": [
+        128,
+        128
+      ],
+      "sha256": "60ca1c7705dfc030e223be5a2ef4090035d56d5cc1cb48d8131202624fa7c55b",
+      "bytes": 65536
+    },
+    {
+      "id": "agricultura/suelo",
+      "source": "superficies.js",
+      "format": "RGBA8",
+      "pixels": [
+        256,
+        256
+      ],
+      "sha256": "6af30adb2afb745f49105b4321221267809b01065f2617a4eef4e9b7a1190d60",
+      "bytes": 262144
+    },
+    {
+      "id": "agricultura/atlas",
+      "source": "superficies.js",
+      "format": "receta JS",
+      "pixels": [
+        768,
+        512
+      ],
+      "sha256": "35bcba7d1250352b1cae35d99f36950856ae5ce75041b284cfedb6e011907096",
+      "bytes": 1938
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Administración · Matuya</title>
-<style>body{margin:auto;max-width:1000px;padding:3vw;font:15px/1.5 system-ui;color:#233b33;background:#faf9f1}
+<style>main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,52px)}body{margin:0;font:15px/1.5 system-ui;color:#233b33;background:#faf9f1}
 h1,h2{font-family:Georgia;color:#174c39}a{color:#126349}
 table{border-collapse:collapse;width:100%;font-size:.92em;background:#fff}td,th{border:1px solid #c9d6c8;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e3ecdf}
 input,select{padding:6px 8px;border:1px solid #b8c8be;border-radius:6px;font:inherit}
@@ -9,7 +9,10 @@ button{padding:5px 11px;border:1px solid #126349;border-radius:6px;background:#f
 button.main{background:#126349;color:#fff}.off{color:#8a8a8a}
 #msg{min-height:1.5em;color:#7a2e1d}form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}label{display:flex;flex-direction:column;font-weight:600;font-size:.9em}
 .scroll{max-height:460px;overflow:auto}</style>
-<a href="campo.html">Volver a Matuya</a><h1>Administración</h1>
+<link rel="stylesheet" href="cabecera.css?v=1">
+<header data-page="admin"><a href="campo.html">Matuya</a></header>
+<script src="cabecera.js?v=2"></script>
+<main><h1>Administración</h1>
 <p>El <b>lector</b> ve el pueblo, el observatorio, las fichas y descarga datos. El <b>admin</b> además cambia el pueblo (pausa, velocidad, laboratorio, banderas) y gestiona cuentas.</p>
 <h2>Cuentas</h2>
 <div id="msg" role="alert"></div>
@@ -24,7 +27,8 @@ button.main{background:#126349;color:#fff}.off{color:#8a8a8a}
 <h2>Registro de actividad</h2>
 <p><button id="reload">Actualizar</button> <small>Últimos 300 eventos: entradas, intentos fallidos, páginas vistas, descargas y cambios al pueblo.</small></p>
 <div class="scroll"><table><thead><tr><th>Momento</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead><tbody id="log"></tbody></table></div>
-<script src="sesion.js"></script>
+</main>
+<script src="sesion.js?v=3"></script>
 <script>
 const H={'X-Campo':'1','Content-Type':'application/json'}
 const when=t=>t?new Date(t*1000).toLocaleString('es-CO'):'—'

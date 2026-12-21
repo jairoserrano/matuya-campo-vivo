@@ -1,31 +1,14 @@
 import * as T from 'three'
 import {texture} from './superficies.js'
+import {cycleScale,cycleSize} from './medidas.js'
 
 export const finish=new T.MeshStandardMaterial({roughness:.78})
-const rim=new T.CylinderGeometry(1,1,1,20)
-const matrix=new T.Matrix4(),scale=new T.Vector3(),tint=new T.Color()
+const painted=new T.MeshStandardMaterial({roughness:.76,vertexColors:true})
+const matrix=new T.Matrix4(),scale=new T.Vector3()
 
-// Construir los ejes, tapacubos y pernos con el mismo cilindro. Las
-// coordenadas son locales. En los autobuses compensar la escala del chasis.
-export function axles(add,xs,y,r,width,stretch=1){
- for(const x of xs)for(const s of [-1,1]){
-   const edge=s*(y+width*.5)
-   add(0x242d35,x,s*y,r,r*stretch,width,r,rim)
-   add(0xa1afb0,x,edge,r,r*.59*stretch,.012,r*.59,rim)
-   add(0x455158,x,edge+s*.007,r,r*.227*stretch,.012,r*.227,rim)
-   for(let i=0;i<5;i++){
-     const a=i*Math.PI*.4,d=r*.414
-     const m=add(0x38434a,x+d*Math.cos(a)*stretch,edge+s*.009,r+d*Math.sin(a),
-       r*.076*stretch,.01,r*.076,rim)
-     m.userData.bolt={x,r,d,a,stretch}
-   }
- }
-}
-
-// Agrupar también los pasajeros de una mototaxi y las ventanillas del
-// colectivo. Las piezas que giran siguen formando parte de su lote.
+// Lotes estáticos para las señales y la mototaxi con sus ocupantes.
 export function rigid(group){
- const pieces=new Map(),spokes=[],bolts=[],beacons=[]
+ const pieces=new Map(),spokes=[]
  group.updateMatrixWorld()
  group.traverseVisible(part=>{
    if(!part.isMesh||part.material.transparent)return
@@ -34,46 +17,94 @@ export function rigid(group){
  })
  group.clear()
  for(const [geometry,items] of pieces){
-   const mesh=new T.InstancedMesh(geometry,finish,items.length)
+   const surface=geometry.userData.cycle?items[0].material:geometry.attributes.color?painted:finish
+   const mesh=new T.InstancedMesh(geometry,surface,items.length)
    items.forEach((part,i)=>{
      mesh.setMatrixAt(i,part.matrixWorld)
-     mesh.setColorAt(i,part.material.color)
-     const {spoke,bolt,beacon}=part.userData
+     mesh.setColorAt(i,part.userData.enamel??part.material.color)
+     const {spoke}=part.userData
      if(spoke!=null)spokes.push({mesh,i,part,spoke})
-     if(bolt)bolts.push({mesh,i,...bolt})
-     if(beacon)beacons.push({mesh,i,color:part.material.color,beacon})
    })
    mesh.computeBoundingSphere()
    group.add(mesh)
  }
- if(bolts.length||spokes.length||beacons.length){
-   let roll=0,elapsed=0
-   group.userData.roll=(d,radius,seconds=0)=>{
-     if(d>.000001&&d<1.6){
-       roll=(roll+d/radius)%(Math.PI*2)
-       for(const {mesh,i,part,spoke} of spokes){
-         part.rotation.x=spoke+roll
-         part.updateMatrix()
-         mesh.setMatrixAt(i,part.matrix)
-       }
-       for(const {mesh,i,x,r,a,d,stretch} of bolts){
-         const arr=mesh.instanceMatrix.array
-         arr[i*16+12]=x+d*stretch*Math.cos(a-roll)
-         arr[i*16+14]=r+d*Math.sin(a-roll)
-       }
-       if(bolts.length)bolts[0].mesh.instanceMatrix.needsUpdate=true
-       if(spokes.length)spokes[0].mesh.instanceMatrix.needsUpdate=true
+ if(spokes.length){
+   let roll=0
+   group.userData.roll=(distance,radius)=>{
+     if(!distance)return
+     roll=(roll+distance/radius)%(Math.PI*2)
+     for(const {mesh,i,part,spoke} of spokes){
+       part.rotation.x=spoke+roll
+       part.updateMatrix()
+       mesh.setMatrixAt(i,part.matrix)
      }
-     if(beacons.length&&seconds){
-       elapsed+=seconds
-       const glow=Math.sin(elapsed*Math.PI*1.55)
-       for(const {mesh,i,color,beacon} of beacons)
-         mesh.setColorAt(i,tint.copy(color).multiplyScalar(1.78+.71*beacon*glow))
-       beacons[0].mesh.instanceColor.needsUpdate=true
-     }
+     spokes[0].mesh.instanceMatrix.needsUpdate=true
    }
  }
  return group
+}
+
+// Los dos pasajeros conservan la misma postura durante el trayecto. Sus
+// codos, rodillas, manos y caras ya están deformados en la CPU. Unirlos una
+// sola vez evita una llamada de dibujo por cada malla anatómica distinta.
+// Sólo se aplica a figuras estáticas opacas, nunca a las ruedas ni al suelo.
+export function passengers(group){
+ let vertices=0,indices=0
+ const parts=[]
+ group.updateMatrixWorld()
+ group.traverseVisible(part=>{
+   if(!part.isMesh||part.material.transparent)return
+   const {index,attributes:{position}}=part.geometry
+   parts.push(part)
+   vertices+=position.count
+   indices+=index?index.count:position.count
+ })
+ const geom=new T.BufferGeometry()
+ const buffer=()=>new T.BufferAttribute(new Float32Array(vertices*3),3)
+ const position=buffer(),normal=buffer(),color=buffer()
+ const order=vertices>65535?new Uint32Array(indices):new Uint16Array(indices)
+ const v=new T.Vector3(),normals=new T.Matrix3(),tint=new T.Color()
+ let base=0,next=0
+ for(const {geometry,material,matrixWorld:m} of parts){
+   const {index,attributes:{position:p,normal:n,color:c}}=geometry
+   const mirror=m.determinant()<0
+   normals.getNormalMatrix(m)
+   for(let j=0;j<p.count;j++){
+     v.fromBufferAttribute(p,j).applyMatrix4(m)
+     position.setXYZ(base+j,v.x,v.y,v.z)
+     v.fromBufferAttribute(n,j).applyNormalMatrix(normals)
+     normal.setXYZ(base+j,v.x,v.y,v.z)
+     if(c)tint.fromBufferAttribute(c,j).multiply(material.color)
+     else tint.copy(material.color)
+     color.setXYZ(base+j,tint.r,tint.g,tint.b)
+   }
+   const count=index?index.count:p.count
+   for(let j=0;j<count;j+=3){
+     const a=index?index.getX(j):j,b=index?index.getX(j+1):j+1,c=index?index.getX(j+2):j+2
+     order[next++]=base+a
+     order[next++]=base+(mirror?c:b)
+     order[next++]=base+(mirror?b:c)
+   }
+   base+=p.count
+ }
+ geom.setAttribute('position',position)
+ geom.setAttribute('normal',normal)
+ geom.setAttribute('color',color)
+ geom.setIndex(new T.BufferAttribute(order,1))
+ geom.userData.privatePose=true
+ return new T.Mesh(geom,painted)
+}
+
+// Centro de cada eje tras inclinar el cuadro, proyectado sobre el suelo.
+// Los dos lotes reciben semiejes, tanto si usan círculos como cuadrados.
+export function wheelShadows(x,y,angle,pitch,kind,stamp){
+ const s=cycleScale(kind),dx=Math.sin(angle),dy=Math.cos(angle)
+ const reach=.38*s*(pitch?Math.cos(pitch):1),advance=pitch?cycleSize.wheel*s*Math.sin(pitch):0
+ const width=kind==='Moto'?.058:.041
+ for(let j=-1;j<=1;j+=2){
+   const offset=j*reach-advance
+   stamp(x-dx*offset,y+dy*offset,width,.09,angle)
+ }
 }
 
 // Sombra de contacto compartida. No se recalcula el mapa solar al circular.
@@ -87,13 +118,25 @@ export function vehicleShadows(scene,floor){
  const mat=new T.MeshBasicMaterial({map,color:0x201806,transparent:true,opacity:.59,depthWrite:false})
  const surface=new T.PlaneGeometry()
  let mesh,last
- function shadow({x,y,a,b,angle=0}){
+ function stamp(x,y,a,b,angle){
+   matrix.makeRotationZ(angle).scale(scale.set(a*2,b*2,1))
+   matrix.setPosition(x,y,(floor?.height(x,y)??0)+.003)
+   mesh.setMatrixAt(mesh.count++,matrix)
+ }
+ function shadow({x,y,a,b,angle=0,contacts,kind,pitch=0},cycle=false){
    const z=floor?.height(x,y)??0
    matrix.makeRotationZ(angle).scale(scale.set(a*2.8,b*2.6,1)).setPosition(x,y,z+.004)
    mesh.setMatrixAt(mesh.count++,matrix)
+   if(cycle)wheelShadows(x,y,angle,pitch,kind,stamp)
+   if(contacts)for(const point of contacts){
+     matrix.makeRotationZ(angle).scale(scale.set(.29,.224,1)).setPosition(point.x,point.y,point.z+.004)
+     mesh.setMatrixAt(mesh.count++,matrix)
+   }
  }
  return (cars,parked)=>{
-   const count=cars.length+parked.length
+   const fixed=parked.length*3
+   let count=cars.length+fixed
+   for(const car of cars)count+=car.kind==='Moto'?2:car.contacts?.length||0
    if(!mesh||mesh.instanceMatrix.count<count){
      if(mesh){mesh.removeFromParent();mesh.dispose()}
      last=null
@@ -106,12 +149,13 @@ export function vehicleShadows(scene,floor){
    mesh.visible=!!count
    if(!count)return
    // La parte fija del búfer solo se actualiza al llegar otro estacionamiento.
-   mesh.count=rebuild?0:parked.length
-   if(rebuild)for(const p of parked)shadow(p)
-   for(const p of cars)shadow(p)
+   mesh.count=rebuild?0:fixed
+   if(rebuild)for(const p of parked)shadow(p,true)
+   for(const p of cars)shadow(p,p.kind==='Moto')
    if(!rebuild&&!cars.length)return
    mesh.instanceMatrix.clearUpdateRanges()
-   mesh.instanceMatrix.addUpdateRange(rebuild?0:parked.length*16,(rebuild?count:cars.length)*16)
+   // Las ruedas de camiones y buses también cambian entre dos cortes.
+   mesh.instanceMatrix.addUpdateRange(rebuild?0:fixed*16,(rebuild?count:count-fixed)*16)
    mesh.instanceMatrix.needsUpdate=true
  }
 }

@@ -1,11 +1,14 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23163831'/%3E%3Cpath d='M6 23Q4 6 26 5Q27 25 9 25L21 11Z' fill='%23d9eb88'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="laboratory.css"><link rel="stylesheet" href="retratos.css?v=metas8"><title>Matuya · Campo vivo</title>
+<link rel="stylesheet" href="laboratory.css?v=barra1"><link rel="stylesheet" href="retratos.css?v=barra1"><title>Matuya · Campo vivo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;font:14px system-ui;color:#243e31;background:#f7f7ee}
-header,nav,.line{display:flex;align-items:center;gap:9px}header{padding:14px 22px;background:#153c31;color:white;flex-wrap:wrap}
-header strong{font: bold 24px Georgia}header small{color:#b5cdc1}a{color:inherit;text-decoration:none}header a{font-size:12px;color:#c7dbc9}
-#status{margin-right:auto;font-size:12px;color:#c0ed9a}button,select{background:#fffef8;color:inherit;border:1px solid #d3d9c8;border-radius:9px;padding:9px 10px;cursor:pointer;font:inherit}header button,header select{background:#2b5244;border-color:#466a5b}button:hover{filter:brightness(.94)}button:disabled{opacity:.42;cursor:default}
+nav,.line{display:flex;align-items:center;gap:9px}
+#preparing{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;padding:12px 18px;border-radius:14px;color:#fffef3;background:#103e35f5;box-shadow:0 4px 18px #0d35282b;font-weight:650;white-space:nowrap}
+#preparing:before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:#c7ec8e}
+@media(prefers-reduced-motion:no-preference){#preparing:before{animation:preparingPulse .75s ease-in-out infinite alternate}@keyframes preparingPulse{to{opacity:.35}}}
+a{color:inherit;text-decoration:none}
+button,select{background:#fffef8;color:inherit;border:1px solid #d3d9c8;border-radius:9px;padding:9px 10px;cursor:pointer;font:inherit}button:hover{filter:brightness(.94)}button:disabled{opacity:.42;cursor:default}
 main{display:grid;grid-template-columns:minmax(0,1fr) 315px;flex:1;min-height:0}
 section{position:relative;background:radial-gradient(ellipse at 48% 46%,#d2dbac,#8bad8a);min-height:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -22,7 +25,7 @@ nav{top:16px;gap:15px}#serverUpdate{position:fixed;z-index:60;top:72px;left:50%;
 .agent button:last-child{padding:6px;background:transparent;border:0;font-size:18px}
 #log div{margin-bottom:5px}time{font-variant-numeric:tabular-nums;color:#718479}
 #map{position:absolute;right:15px;bottom:16px}
-@media(max-width:810px){header{padding:8px;gap:6px}header small,header a,#help{display:none}header strong{font-size:19px}main{grid-template-columns:1fr;grid-template-rows:48% 52%}aside{padding:12px}nav{top:5px;left:5px;padding:6px;gap:9px}#map{bottom:6px;right:6px}}
+@media(max-width:810px){#help{display:none}main{grid-template-columns:1fr;grid-template-rows:48% 52%}aside{padding:12px}nav{top:5px;left:5px;padding:6px;gap:9px}#map{bottom:6px;right:6px}}
 
 #timebar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(680px,97%);border-radius:15px;padding:12px 16px;background:#102e28f2;color:#f7f8e5;box-shadow:0 4px 20px #10271e35}
 #timebar label,#timebar output{font-size:13px;font-weight:600}
@@ -38,7 +41,7 @@ canvas{position:relative}
 #home{position:absolute;transform:translate(-50%,-100%);padding:5px 9px;border-radius:10px;background:#102e28e6;color:white;font-size:12px;pointer-events:none}
 #summary{font-size:11px}
 @media(max-width:1100px){#summary{display:none}}
-@media(max-width:810px){#timebar{padding:6px 10px;bottom:5px}#timebar label{display:none}#timebar small{font-size:10px}#duration{margin:1px 0}#map{top:4px;bottom:auto;font-size:11px}#speed{max-width:132px}header{font-size:12px}#timebar .line{gap:4px}}
+@media(max-width:810px){#timebar{padding:6px 10px;bottom:5px}#timebar label{display:none}#timebar small{font-size:10px}#duration{margin:1px 0}#map{top:4px;bottom:auto;font-size:11px}#timebar .line{gap:4px}}
 
 #tabs{display:flex;gap:4px;background:#e5e9dd;padding:4px;border-radius:12px;margin-bottom:14px}
 #tabs button{flex:1;background:transparent;border:none;padding:7px}
@@ -130,7 +133,7 @@ section{overflow:hidden}
 #resourceTrail{height:36px;display:flex;align-items:flex-end;gap:3px;background:#e9efe8}
 #resourceTrail i{width:8%;background:#28775f;border-radius:2px}
 @media(max-width:980px){#resourceBrief{display:none}}
-@media(max-width:520px){#resourceButton{padding:7px}header{gap:4px}#status{max-width:70px;font-size:10px}}
+@media(max-width:520px){#resourceButton{padding:7px}}
 #cashCard{background:#1d4939;color:#fffbe7;padding:12px;border-radius:11px;margin:10px 0}
 #cashCard small{color:#d9f1dd}#cashCard b{display:block;font:700 24px Georgia;margin-top:4px}
 #shop table{width:100%;font-size:12px;font-variant-numeric:tabular-nums;border-collapse:collapse;margin:8px 0}
@@ -167,30 +170,30 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 #message{z-index:6}
 @media(max-width:810px){#navigation{left:5px;top:41px}#cameraMode{font-size:11px;padding:6px}#pad:not([hidden]){left:5px;bottom:90px}body:has(#pad:not([hidden])) #mini{display:none}}
 @media(pointer:coarse) and (min-height:620px){.expanded #scale button{width:42px;height:42px}}
-html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:none}
-@media(max-width:810px){header #observerLink,header #newsLink{display:inline-block;color:#dcefad;font-size:12px}}
-#visit{background:#d9edaf;color:#164433;font-weight:bold}#tour{position:absolute;z-index:14;bottom:100px;left:15px;background:#103c31f5;color:white;padding:15px;border-radius:14px;width:min(355px,calc(100% - 30px));box-shadow:0 5px 18px #10261e48}#tour b{display:block;font: bold 21px Georgia;margin:4px 0}#tour small{color:#d7ebae}#tourData{margin:6px 0 12px;line-height:1.45}#tour button{padding:6px 12px;background:#d9edaf;color:#103c31;border:1px solid #d9edaf;font-weight:600}#tour button:hover{background:#eef7d8}#tour button:focus-visible{outline:2px solid #fff;outline-offset:2px}#tour #tourEnd{background:transparent;color:#fff;border-color:#ffffffb3}#tour #tourEnd:hover{background:#ffffff1f}
+#tour{position:absolute;z-index:14;bottom:100px;left:15px;background:#103c31f5;color:white;padding:15px;border-radius:14px;width:min(355px,calc(100% - 30px));box-shadow:0 5px 18px #10261e48}#tour b{display:block;font: bold 21px Georgia;margin:4px 0}#tour small{color:#d7ebae}#tourData{margin:6px 0 12px;line-height:1.45}#tour button{padding:6px 12px;background:#d9edaf;color:#103c31;border:1px solid #d9edaf;font-weight:600}#tour button:hover{background:#eef7d8}#tour button:focus-visible{outline:2px solid #fff;outline-offset:2px}#tour #tourEnd{background:transparent;color:#fff;border-color:#ffffffb3}#tour #tourEnd:hover{background:#ffffff1f}
 @media(max-width:810px){#tour{bottom:12px;font-size:12px;padding:10px}#tour b{font-size:17px}section:has(#tour:not([hidden])) #timebar{display:none}}
 </style>
-<link rel="stylesheet" href="visor.css?v=visor5">
+<link rel="stylesheet" href="visor.css?v=barra1">
 <link rel="stylesheet" href="selectores.css?v=1">
+<link rel="stylesheet" href="cabecera.css?v=1">
 </head>
-<header>
-<div class="brand">
- <svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38">
-  <rect width="40" height="40" rx="12" fill="#dcefa9"/>
-  <circle fill="#e2992f" cx="24" cy="13" r="6"/>
-  <path d="M3 23Q12 10 25 24M14 29Q25 17 37 20M20 34Q27 26 36 26M6 29L12 24" fill="none" stroke="#145641" stroke-width="3.4" stroke-linecap="round"/>
- </svg>
- <div><strong>Matuya</strong><small>Campo vivo</small></div>
-</div>
-<span id="status">Conectando…</span>
-<div class="links">
-<button id="visit">Visita guiada</button><a id="replayLink" href="campo.html?replay=last">Repetición</a><a id="paseo" href="paseo.html">Paseo 3D</a><button id="characters" hidden>Habitantes 3D</button><a id="observerLink" href="analisis.html">Observatorio</a><a id="newsLink" href="novedades.html">Novedades</a><button id="resourceButton" popovertarget="resources" aria-label="Ver rendimiento del visor y del servidor"><svg width="18" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 9h4l3-7 4 12 3-7h4" stroke="currentColor" fill="none" stroke-width="2"/></svg> <span id="resourceBrief">Servidor</span></button><button id="timeButton" popovertarget="timebar" aria-label="Duración del día y avanzar hasta"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2A10 10 0 1 0 12 22A10 10 0 0 0 12 2 M12 6V12L16 14"/></svg> <span id="timeBrief">24 min</span></button>
-</div>
-<button id="pause">Pausar</button><select id="speed" aria-label="Velocidad"><option value="0.4">60 min por día</option><option value="0.8">30 min por día</option><option value="1" selected>24 min por día</option><option value="2">12 min por día</option><option value="4">6 min por día</option><option value="8">3 min por día</option><option value="24">1 min por día</option><option value="48">30 s por día</option><option value="144">10 s por día</option><option value="288">5 s por día</option><option value="1440">1 s por día</option><option value="custom" disabled>Personalizado</option></select>
-<span id="sesionSlot"></span>
-</header><div id="resources" popover aria-label="Rendimiento del visor y del servidor">
+<header data-page="campo"><a href="campo.html">Matuya</a>
+<span id="status" data-state>Conectando…</span>
+<a data-go="repeticion" id="replayLink" href="campo.html?replay=last">Repetición</a>
+<a data-go="paseo" id="paseo" href="paseo.html">Paseo 3D</a>
+<a data-go="generaciones" id="generationsLink" href="generaciones.html">Generaciones</a>
+<a data-go="analisis" id="observerLink" href="analisis.html">Observatorio</a>
+<a data-go="novedades" id="newsLink" href="novedades.html">Novedades</a>
+<div data-tools>
+ <div class="mh-shortcuts"><button id="visit">Visita guiada</button>
+ <button id="characters" hidden>Habitantes 3D</button>
+ <button id="labOpen" aria-controls="labPanel" aria-expanded="false" hidden>Laboratorio</button></div>
+ <details data-actions hidden><summary>Acciones</summary></details>
+ <button id="resourceButton" popovertarget="resources" aria-label="Ver rendimiento del visor y del servidor"><svg width="18" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 9h4l3-7 4 12 3-7h4" stroke="currentColor" fill="none" stroke-width="2"/></svg> <span id="resourceBrief">Servidor</span></button>
+ <button id="pause">Pausar</button><select id="speed" aria-label="Velocidad"><option value="0.4">60 min por día</option><option value="0.8">30 min por día</option><option value="1" selected>24 min por día</option><option value="2">12 min por día</option><option value="4">6 min por día</option><option value="8">3 min por día</option><option value="24">1 min por día</option><option value="48">30 s por día</option><option value="144">10 s por día</option><option value="288">5 s por día</option><option value="1440">1 s por día</option><option value="custom" disabled>Personalizado</option></select>
+</div></header>
+<script src="cabecera.js?v=2"></script>
+<div id="resources" popover aria-label="Rendimiento del visor y del servidor">
 <div class="resHead"><strong>Rendimiento</strong><button popovertarget="resources" popovertargetaction="hide" aria-label="Cerrar recursos">×</button></div>
 <div class="resRate">Este navegador <b id="visorFPS">Midiendo…</b></div>
 <small id="visorFrames">Cuadros dibujados en los últimos 2 s</small>
@@ -216,6 +219,14 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 <svg id="mini" viewBox="-27 -19 54 38" aria-label="Minimapa interactivo" role="img"></svg>
 <details id="lens" hidden>
 <summary>Enfoque y capas</summary>
+<div id="graphics">
+<label>Calidad gráfica<select id="quality">
+<option value="auto">Automático</option><option value="0">Bajo</option><option value="1">Medio</option>
+<option value="2">Alto</option><option value="3">Ultra</option></select></label>
+<details><summary>Ajustar gráficos</summary>
+<output aria-live="off"></output>
+<button type="button">Restablecer perfil</button>
+</details></div>
 <label><input type="checkbox" id="showPad">Flechas de navegación</label>
 <label><input type="checkbox" id="invertTravel" checked>Invertir teclado y paneo del mapa</label>
 <label><input type="checkbox" id="invertLook" checked>Invertir ratón y giro</label>
@@ -237,7 +248,9 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 <div id="followText" hidden><strong id="followName"></strong> <a id="followBio">Ficha ↗</a>
 <a href="paseo.html">Repetición diurna</a><button id="nextPerson">Siguiente</button><button id="stopFollow">Soltar</button></div>
 <div id="foot" hidden><div id="stick" aria-label="Caminar"><span></span></div><div id="reticle"></div><output id="contact" hidden></output><div id="footActions">
-<button id="jump">Saltar · Espacio</button><button id="use">E · Interactuar</button>
+<button id="jump" aria-keyshortcuts="Space">Saltar · Espacio</button>
+<button id="crouch" aria-keyshortcuts="C" aria-pressed="false">Agacharse · C</button>
+<button id="use" aria-keyshortcuts="E">E · Interactuar</button>
 <small>WASD · Mayús para correr · Clic para mirar · Esc libera el ratón</small></div></div>
 <div id="pad" hidden aria-label="Navegación táctil">
 <button aria-label="Girar a la izquierda" data-move="left">↶</button>
@@ -257,11 +270,11 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 <button id="zoomIn" aria-label="Acercar mapa"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19 M12 5V19"/></svg></button><button id="zoomOut" aria-label="Alejar mapa"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19"/></svg></button>
 </div>
 <div id="tour" hidden><small id="tourTime"></small><b id="tourTitle"></b><div id="tourData"></div><div><button id="tourPrev" aria-label="Anterior">←</button> <button id="tourPause">Pausar</button> <button id="tourNext" aria-label="Siguiente">→</button> <button id="tourEnd">Salir</button></div></div>
-<nav><b id="clock"></b><span id="summary"></span></nav>
+<nav><b id="clock"></b><button id="timeButton" popovertarget="timebar" aria-label="Duración del día y avanzar hasta"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2A10 10 0 1 0 12 22A10 10 0 0 0 12 2 M12 6V12L16 14"/></svg> <span id="timeBrief">24 min</span></button><span id="summary"></span></nav>
 <div id="help">Arrastra el mapa · Pellizca para acercar</div>
 <div id="message" hidden></div><div id="serverUpdate" role="status" aria-live="polite" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><div id="serverUpdateText"></div><small id="serverUpdateCount"></small><button id="serverUpdateNow">Actualizar ahora</button><button id="serverUpdateLater" aria-label="Cerrar aviso">×</button></div><div id="tools"><select id="destinations" aria-label="Ir a un lugar"><option value="" disabled selected>Explorar…</option><option value="field">Cultivos</option></select><button id="map"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5L9 3 15 6 21 4V19L15 21 9 18 3 20Z M9 3V18 M15 6V21"/></svg>Vista general</button></div><div id="timebar" popover aria-label="Duración del día">
 <div class="resHead"><strong>Ritmo del tiempo</strong><button popovertarget="timebar" popovertargetaction="hide" aria-label="Cerrar duración del día">×</button></div>
-<div class="line"><label for="duration"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2A10 10 0 1 0 12 22A10 10 0 0 0 12 2 M12 6V12L16 14"/></svg>Duración del día</label><output id="rate">24 min reales</output>
+<small id="timeRead" hidden>Solo el administrador puede cambiar el ritmo del pueblo.</small><div class="line"><label for="duration"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2A10 10 0 1 0 12 22A10 10 0 0 0 12 2 M12 6V12L16 14"/></svg>Duración del día</label><output id="rate">24 min reales</output>
 <select id="until" aria-label="Avanzar hasta"><option value="">Avanzar hasta…</option><option value="90">01:30 · Panadería</option><option value="240">04:00 · Mercado de madrugada</option><option value="300">05:00 · Amanecer</option><option value="360">06:00 · Trabajo</option><option value="720">12:00 · Almuerzo</option><option value="840">14:00 · Retomar trabajo</option><option value="1020">17:00 · Mercado</option><option value="1080">18:00 · Regreso</option><option value="1260">21:00 · Vida nocturna</option><option value="1380">23:00 · Café y música</option></select></div>
 <input id="duration" list="marks" type="range" min="0" max="10" step="1" value="2" aria-label="Velocidad del tiempo">
 <datalist id="marks"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option><option value="10"></option></datalist><div class="line"><small>60 min · Lento</small><small id="equiv"></small><small>1 s · Rápido</small></div>
@@ -279,7 +292,8 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 <label class="line">Cupos escolares<select id="seats"><option value="-1">Todos · 7 a 12</option><option>0</option><option>6</option><option>12</option><option>20</option></select></label></div>
 <div class="routeBox" id="serviceBlock"><b>Servicios municipales</b>
 <small id="crew"></small><small id="payroll"></small>
-<b>Aseo del pueblo</b><small id="waste"></small></div>
+<b>Aseo del pueblo</b><small id="waste"></small>
+<details><summary>Origen de los residuos</summary><small id="wasteOrigin"></small></details></div>
 <div class="routeBox" id="sportBlock"><b>Esparcimiento</b><small id="sportData"></small></div>
 <div class="routeBox" id="faithBlock"><b>Religión y vida vecinal</b><small id="faithData"></small></div>
 <h3>Por persona</h3><label class="line">Agente<select id="person"></select></label>
@@ -301,7 +315,7 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 <div id="familyPanel" hidden>
 <h2>Familias y cuidados</h2><small id="population"></small>
 <div class="line"><select id="familySelect" aria-label="Familia"></select><button id="visitHome">Visitar</button></div>
-<small id="familyMembers"></small><small id="pantry"></small><small id="familyCash"></small><details id="shopping" hidden><summary>Despensa y recibo familiar</summary><small id="pantryStock"></small><small id="receiptLines"></small></details>
+<small id="familyMembers"></small><small id="livestock" hidden></small><small id="pantry"></small><small id="familyCash"></small><details id="shopping" hidden><summary>Despensa y recibo familiar</summary><small id="pantryStock"></small><small id="receiptLines"></small></details>
 <small id="careDetail"></small><progress id="careProgress" aria-label="Cuidado cubierto"></progress>
 <h3>Economía del cuidado</h3><small id="careSummary"></small>
 <label class="line"><input id="careAid" type="checkbox">Apoyo público de 0,5 UM por hora completa</label><small id="careMoney"></small>
@@ -368,8 +382,8 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 <button id="fund">Emitir UM para este campesino</button>
 <small>El aporte crea dinero nuevo en el experimento.</small>
 </details></div>
-<h3>Editar cultivo</h3>
-<div class="grid"><button data-op="corn">Maíz</button><button data-op="banana">Plátano</button><button data-op="beans">Fríjol</button><button data-op="yam">Ñame</button><button data-op="rice">Arroz</button><button data-op="empty">Retirar cultivo</button></div>
+<h3>Editar cultivo</h3><small id="editHint" hidden></small>
+<div class="grid"><button data-op="corn">Maíz</button><button data-op="banana">Plátano</button><button data-op="beans">Fríjol</button><button data-op="yam">Ñame</button><button data-op="cassava" hidden>Yuca</button><button data-op="rice">Arroz</button><button data-op="empty">Retirar cultivo</button></div>
 <div class="grid"><button data-op="alert" id="alert">Crear alerta</button><button data-op="dry">Secar suelo</button></div><button data-op="urgent" style="width:100%;margin-top:6px">Marcar alerta urgente</button>
 <h3>Campesinos · BESA</h3>
 <div id="people"></div>
@@ -379,49 +393,69 @@ html[data-rol=lector] header #pause,html[data-rol=lector] header #speed{display:
 </div></aside></main>
 <script type="importmap">{
   "imports": {
-    "./movilidad.js": "./movilidad.js?v=calle2",
+    "./movilidad.js": "./movilidad.js?v=plaza1",
     "./carga.js": "./carga.js?v=calle2",
     "./trading.js": "./trading.js?v=trafico19",
-    "./gestos.js": "./gestos.js?v=calle2",
-    "./plantas.js": "./plantas.js?v=yuca1",
+    "./gestos.js": "./gestos.js?v=toques1",
+    "./dominadas.js": "./dominadas.js?v=toques1",
+    "./balon.js": "./balon.js?v=toques1",
+    "./recreo.js": "./recreo.js?v=toques1",
+    "./plantas.js": "./plantas.js?v=caribe3",
     "three": "./vendor/three.js",
-    "./vida.js": "./vida.js?v=metas8",
-    "./explore.js": "./explore.js?v=yuca1",
-    "./laboratory.js": "./laboratory.js?v=tesis3",
-    "./banderas.js": "./banderas.js?v=tesis3",
+    "./arranque.js": "./arranque.js?v=1",
+    "./actualizacion.js": "./actualizacion.js?v=arranque1",
+    "./tooltip.js": "./tooltip.js?v=abasto2",
+    "./granja.js": "./granja.js?v=abasto2",
+    "./talleres.js": "./talleres.js?v=abasto3",
+    "./vida.js": "./vida.js?v=caribe3",
+    "./explore.js": "./explore.js?v=caribe4",
+    "./laboratory.js": "./laboratory.js?v=caribe3",
+    "./banderas.js": "./banderas.js?v=abasto1",
     "./tactil.js": "./tactil.js?v=visor1",
     "./navigation.js": "./navigation.js?v=pie1",
-    "./territory.js": "./territory.js?v=calle2",
+    "./territory.js": "./territory.js?v=astas1",
+    "./equipamientos.js": "./equipamientos.js?v=astas1",
+    "./astas.js": "./astas.js?v=astas1",
     "./caminata.js": "./caminata.js?v=calle2",
     "./personajes.js": "./personajes.js?v=calle2",
     "./household-models.js": "./household-models.js?v=visor1",
     "./retratos.js": "./retratos.js?v=metas8",
     "./tiendas.js": "./tiendas.js?v=calle2",
     "./obras.js": "./obras.js?v=calle2",
-    "./colisiones.js": "./colisiones.js?v=calle2",
+    "./colisiones.js": "./colisiones.js?v=plaza1",
     "./noche.js": "./noche.js?v=calle2",
-    "./ambiente.js": "./ambiente.js?v=calle2",
-    "./escala.js": "./escala.js?v=calle2",
+    "./ambiente.js": "./ambiente.js?v=astas1",
+    "./escala.js": "./escala.js?v=jardin1",
     "./families.js": "./families.js?v=visor1",
-    "./horizonte.js": "./horizonte.js?v=visor1",
-    "./marchas.js": "./marchas.js?v=calle2",
-    "./multitud.js": "./multitud.js?v=calle2",
-    "./parcelas.js": "./parcelas.js?v=yuca1",
+    "./horizonte.js": "./horizonte.js?v=plaza1",
+    "./marchas.js": "./marchas.js?v=astas1",
+    "./frente.js": "./frente.js?v=aseo1",
+    "./filas.js": "./filas.js?v=aseo1",
+    "./residuos.js": "./residuos.js?v=aseo1",
+    "./acopio.js": "./acopio.js?v=aseo1",
+    "./herramientas.js": "./herramientas.js?v=aseo1",
+    "./multitud.js": "./multitud.js?v=arranque1",
+    "./parcelas.js": "./parcelas.js?v=arranque1",
     "./paso-libre.js": "./paso-libre.js?v=calle2",
     "./resolucion.js": "./resolucion.js?v=visor2",
     "./rotulos.js": "./rotulos.js?v=visor1",
     "./separacion.js": "./separacion.js?v=calle2",
-    "./superficies.js": "./superficies.js?v=yuca1",
+    "./superficies.js": "./superficies.js?v=caribe3",
     "./suelo.js": "./suelo.js?v=calle2",
     "./ruta-vial.js": "./ruta-vial.js?v=visor5",
-    "./transito.js": "./transito.js?v=calle2",
+    "./transito.js": "./transito.js?v=plaza1",
     "./archivo-3d.js": "./archivo-3d.js?v=calle2",
-    "./aseo.js": "./aseo.js?v=calle2",
+    "./aseo.js": "./aseo.js?v=aseo1",
     "./materiales.js": "./materiales.js?v=calle2",
     "./medidas.js": "./medidas.js?v=pie1",
-    "./oficios.js": "./oficios.js?v=calle2",
-    "./pisada.js": "./pisada.js?v=calle2",
-    "./plaza.js": "./plaza.js?v=calle2",
-    "./rodaje.js": "./rodaje.js?v=calle2"
+    "./oficios.js": "./oficios.js?v=aseo1",
+    "./ocupaciones.js": "./ocupaciones.js?v=abasto3",
+    "./utensilios.js": "./utensilios.js?v=abasto3",
+    "./pisada.js": "./pisada.js?v=toques1",
+    "./cantera.js": "./cantera.js?v=jardin1",
+    "./fuente.js": "./fuente.js?v=jardin1",
+    "./jardines.js": "./jardines.js?v=jardin1",
+    "./plaza.js": "./plaza.js?v=jardin1",
+    "./rodaje.js": "./rodaje.js?v=plaza1"
   }
-}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=yuca1');else await import('./campo.js?v=tip1')</script><script src="sesion.js"></script></html>
+}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=caribe3');else await import('./campo.js?v=caribe5')</script><script src="sesion.js?v=3"></script></html>

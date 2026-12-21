@@ -1,9 +1,8 @@
 *{box-sizing:border-box}
 :root{--ink:#153d35;--muted:#587068;--line:#dae4db;--accent:#087458}
 body{margin:0;background:#f4f5ef;color:var(--ink);font:15px/1.48 system-ui;font-variant-numeric:tabular-nums}
-header{background:#133f35;color:white}nav,main{max-width:1220px;margin:auto;padding:0 4vw}
-nav,.row,.actions,.filters,#tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-nav{min-height:64px;padding-block:12px;gap:24px}nav a{color:#eaf5e8;text-decoration:none}nav a:first-child{margin-right:auto}nav b{font: bold 24px Georgia}
+main{max-width:1220px;margin:auto;padding:0 4vw}
+.row,.actions,.filters,#tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 main{padding-block:32px}.row{justify-content:space-between}h1,h2,h3,p{margin:0 0 12px}h1{font:clamp(32px,5vw,50px)/1.1 Georgia;margin:6px 0 20px}h2{font:26px Georgia}h3{font-size:16px;margin-top:18px}small,label,th{font-size:12px;font-weight:650;color:var(--muted)}small{letter-spacing:1.4px}a{color:var(--accent)}
 button,select,input{font:inherit;background:white;padding:10px 12px;border:1px solid #c6d4c9;border-radius:8px;color:var(--ink);cursor:pointer;max-width:100%}
 button:hover,select:hover{border-color:var(--accent)}button:disabled{opacity:.6}button[aria-pressed=true],#download{background:var(--ink);color:white}

@@ -226,15 +226,8 @@ def seeds(w, a):
     from . import semillas, ferreteria
     from .agro import Agronomy
     for i, z in own_plots(w, a["home"]):
-        lacking = z.get("waitingSeed")
-        if not lacking:
+        if "waitingSeed" not in z or not semillas.complete(w, z, shop=True):
             continue
-        lacking -= semillas.obtain(w, z, lacking, shop=True)
-        if lacking > 1e-9:
-            z["waitingSeed"] = round(lacking, 4)
-            continue
-        z.pop("waitingSeed", None)
-        z.pop("seedKg", None)
         ferreteria.fertilize(w, z, semillas.holder(w, z))
         Agronomy().plant(z)
         event(w, "siembra", f"P{i + 1} sembrada con semilla comprada por H{a['home']}", a["id"], a["home"], i)

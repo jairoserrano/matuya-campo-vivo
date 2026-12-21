@@ -12,20 +12,36 @@
     if(!s)return
     document.documentElement.dataset.rol=s.rol
     const slot=document.getElementById('sesionSlot')
-    const box=slot||document.createElement('div')
-    if(!slot){
-      box.id='sesionBox'
-      box.style.cssText='position:fixed;right:10px;top:10px;z-index:9999;font:12px/1.4 system-ui;background:rgba(23,40,33,.9);color:#eef5e6;border-radius:8px;padding:4px 10px;display:flex;gap:9px;align-items:center'
+    if(!slot)return
+    const summary=document.createElement('summary')
+    summary.setAttribute('aria-label','Cuenta de '+s.usuario+' · '+s.rol)
+    const avatar=document.createElement('span')
+    avatar.className='mh-avatar'
+    avatar.textContent=s.usuario[0].toUpperCase()
+    const name=document.createElement('span')
+    name.className='mh-username'
+    name.textContent=s.usuario
+    summary.append(avatar,name)
+    const panel=document.createElement('div')
+    panel.className='mh-panel'
+    const user=document.createElement('div'),role=document.createElement('small')
+    user.className='mh-profile'
+    role.textContent=s.rol==='admin'?'Administrador':'Lector'
+    user.append(s.usuario,role)
+    panel.append(user)
+    function link(text,href){
+      const a=document.createElement('a')
+      a.textContent=text;a.href=href
+      if(location.pathname.endsWith('/'+href))a.setAttribute('aria-current','page')
+      panel.append(a)
     }
-    const link=(text,href)=>{const a=document.createElement('a');a.textContent=text;a.href=href;a.style.color='#cfe8a8';return a}
-    const who=document.createElement('span');who.textContent=`${s.usuario} · ${s.rol}`
-    box.replaceChildren(who)
-    box.append(link('Parámetros','parametros.html'))
-    if(s.rol==='admin')box.append(link('Administrar','admin.html'))
-    box.append(link('Mi cuenta','cuenta.html'))
-    const out=link('Salir','#')
-    out.onclick=e=>{e.preventDefault();native('logout',{method:'POST',headers:{'X-Campo':'1'}}).finally(()=>location.href='login.html')}
-    box.append(out)
-    if(!slot)document.body.append(box)
+    link('Mi cuenta','cuenta.html')
+    link('Parámetros','parametros.html')
+    if(s.rol==='admin')link('Administrar','admin.html')
+    const out=document.createElement('button')
+    out.type='button';out.textContent='Salir'
+    out.onclick=()=>native('logout',{method:'POST',headers:{'X-Campo':'1'}}).finally(()=>location.href='login.html')
+    panel.append(out)
+    slot.replaceChildren(summary,panel)
   })
 })()

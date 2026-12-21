@@ -30,11 +30,20 @@ def holder_home(w, z):
     return a["home"] if a else 0
 
 
+def validate(z):
+    """Una labor solo es válida en la versión y el uso que la originaron."""
+    if not z.get("cycle") or z.get("use") == "potrero" or z.get("prepared") != z.get("version"):
+        z.pop("prep", None)
+        z.pop("prepared", None)
+
+
 def mark(w):
     """A medianoche: las parcelas recién sembradas (edad 0 o 1: el día agrícola corre antes)
     piden preparación una vez por versión."""
-    for i, z in enumerate(w["plots"]):
-        if z.get("cycle") and z.get("age", 0) <= 1 and z.get("prepared") != z.get("version") and not z.get("prep"):
+    for z in w["plots"]:
+        validate(z)
+        if (z.get("cycle") and z.get("use") != "potrero" and z.get("age", 0) <= 1
+                and z.get("prepared") != z.get("version")):
             z["prep"] = WORK
             z["prepared"] = z.get("version")
             z["stage"] = ACTION
@@ -75,7 +84,9 @@ def observe(w):
     if not enabled(w):
         # Sin la opción nadie prepara: lo pendiente se da por hecho para no congelar parcelas.
         for z in w["plots"]:
-            z.pop("prep", None)
+            if z.pop("prep", None) and z.get("cycle"):
+                from .agro import Agronomy
+                Agronomy().stage(z)
         return
     workers = [a for a in w["farmers"] if a.get("action") == ACTION]
     if not workers:
@@ -101,6 +112,7 @@ def observe(w):
         from .emociones import productivity
         z["prep"] -= sum(productivity(w, a["uid"]) if "uid" in a else 1.0 for a in crew)
         if z["prep"] <= 0:
-            z["prep"] = 0
             z.pop("prep")
+            from .agro import Agronomy
+            Agronomy().stage(z)
             event(w, "siembra", f"P{i + 1} preparada: empieza el ciclo", crew[0]["id"], crew[0]["home"], i)

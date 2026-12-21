@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {units} from './medidas.js'
+import {requestAnatomy,anatomyReady} from './rostros.js'
 import {character} from './personajes.js'
 
 export function portraits(el,onPick,locate){
@@ -25,6 +27,7 @@ export function portraits(el,onPick,locate){
  scene.add(lineup)
  const disk=new T.CylinderGeometry(1,1,.025,48).rotateX(Math.PI/2)
  const colors=[0xbacdb4,0x3d9378].map(color=>new T.MeshStandardMaterial({color}))
+ let waiting=false
  let world,person,mode='sample',angle=.16,start,cut,shown=[]
  function paint(){
    if(!shown.length||!stage.clientWidth)return
@@ -44,14 +47,22 @@ export function portraits(el,onPick,locate){
  }
  const observer=new ResizeObserver(paint);observer.observe(stage);observer.observe(stage.parentNode)
  function draw(){
+   if(!anatomyReady()&&!waiting){
+     waiting=true
+     requestAnatomy().then(ready=>{if(ready&&person&&el.isConnected&&!el.hidden)draw()})
+   }
    const list=world.residents
    const bands=[[0,1],[2,5],[6,11],[12,17],[18,59,'F'],[18,59,'M'],[60,150,'F'],[60,150,'M']]
    shown=mode==='sample'?bands.map(([lo,hi,sex])=>[person,...list].find(p=>p.age>=lo&&p.age<=hi&&(!sex||p.sex===sex))).filter(Boolean)
      :mode==='home'?list.filter(r=>r.home===person.home).sort((a,b)=>b.age-a.age):[person]
    stage.style.minWidth=shown.length*112+'px'
+   lineup.traverse(o=>{if(o.geometry?.userData.privatePose)o.geometry.dispose()})
    lineup.clear();strip.replaceChildren()
    for(const p of shown){
-     const {root}=character(p,true)
+     const actor=character(p,true,true)
+     actor.animate(0,false)
+     const {root}=actor
+     root.scale.divideScalar(units(1.71))
      const selected=p.uid===person.uid
      const group=new T.Group(),base=new T.Mesh(disk,colors[+selected])
      base.position.z=-.014;base.scale.set(.37,.33,1)
@@ -67,7 +78,7 @@ export function portraits(el,onPick,locate){
    select.value=person.uid
    home.textContent='Hogar H'+person.home
    el.querySelector('strong').textContent=person.uid+' · '+person.category+' · '+person.age+(person.age===1?' año':' años')
-   el.querySelector('span').textContent=person.action||person.role
+   el.querySelector('span').textContent=[person.displayAction||person.action||person.role,person.serviceInfo].filter(Boolean).join(' · ')
    const link=el.querySelector('a')
    link.href='generaciones.html?uid='+person.uid+(cut?'&tick='+world.tick:'')+'#detail'
    go.onclick=()=>locate(person)

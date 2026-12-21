@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Red de vida · Matuya</title><link rel="icon" href="data:,"><link rel="stylesheet" href="analisis.css"><link rel="stylesheet" href="vida-red.css"><link rel="stylesheet" href="selectores.css?v=1">
+<link rel="stylesheet" href="cabecera.css?v=1">
 </head>
 <body>
-<header><div><a class="brand" href="campo.html">Matuya</a><span class="sub">Red de vida</span><a href="generaciones.html" id="course">Generaciones ↗</a><a class="back" href="analisis.html">Observatorio ↗</a><button id="save" disabled>Informe JSON ↓</button><button id="print">Imprimir</button></div></header>
+<header data-page="red"><a href="campo.html">Matuya</a><a href="generaciones.html" id="course" data-go="generaciones">Generaciones</a>
+<div data-tools><button id="save" class="mh-accent" disabled>Informe JSON ↓</button><button id="print">Imprimir</button></div></header>
+<script src="cabecera.js?v=2"></script>
 <main>
 <div class="line intro"><div><small>CUADERNO DE CAMPO · AGENTES BESA</small><h1 id="name">Historia individual</h1><p id="context"></p></div><div class="line"><button id="prev">← Día</button><label>Día <input type="number" id="day" min="1"></label><button id="next">Día →</button><button id="now">Ahora</button></div></div>
 <section class="controls">
@@ -27,4 +30,4 @@
 <button id="record">Guardar en este navegador</button> <span id="status" role="status"></span><p class="hint">Las notas son locales. Exporta el informe para conservarlas y compartirlas. Evita introducir datos personales reales.</p></section>
 <section><h2>Persona, hogar y pueblo</h2><div id="macro"></div></section></div>
 <details><summary>Alcance y reglas del registro</summary><p>Se guardan cambios de acción, motivo, emoción, hogar, saldo, asignación y avisos, tareas completadas, sucesos y controles horarios. El estado corresponde al instante indicado en cada fila. Los minutos intermedios y los pensamientos humanos quedan fuera del registro.</p><p>Los puntajes de parcela provienen de BESA. La agenda, los permisos y las responsabilidades familiares pueden limitar la elección antes de puntuar. Una emoción simultánea por sí sola no explica una acción. Las reglas y parámetros son hipótesis de simulación. <a href="fuentes.html">Consultar fuentes ↗</a></p></details>
-</div></main><script type="module" src="vida-red.js"></script><script src="sesion.js" defer></script></body></html>
+</div></main><script type="module" src="vida-red.js"></script><script src="sesion.js?v=3" defer></script></body></html>

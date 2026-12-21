@@ -3,7 +3,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Generaciones · Matuya</title><link rel="icon" href="data:,"><link rel="stylesheet" href="analisis.css">
 <style>
-header a{font-size:13px}header>div{padding-block:10px}
 .panel{display:grid;grid-template-columns:1fr 1.15fr;gap:15px;margin:14px 0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stats section{display:grid;gap:3px;padding:13px 18px}.stats strong{font:600 29px Georgia}
@@ -35,15 +34,22 @@ input{padding:8px;border-radius:7px;border:1px solid #ccd8cf;color:inherit;font:
     "three": "./vendor/three.js",
     "./personajes.js": "./personajes.js?v=calle2",
     "./retratos.js": "./retratos.js?v=senderos3",
-    "./gestos.js": "./gestos.js?v=calle2",
+    "./gestos.js": "./gestos.js?v=toques1",
+    "./dominadas.js": "./dominadas.js?v=toques1",
+    "./balon.js": "./balon.js?v=toques1",
+    "./recreo.js": "./recreo.js?v=toques1",
     "./medidas.js": "./medidas.js?v=calle2",
     "./oficios.js": "./oficios.js?v=calle2",
-    "./pisada.js": "./pisada.js?v=calle2"
+    "./ocupaciones.js": "./ocupaciones.js?v=abasto3",
+    "./utensilios.js": "./utensilios.js?v=abasto3",
+    "./pisada.js": "./pisada.js?v=toques1"
   }
 }</script><link rel="stylesheet" href="selectores.css?v=1">
+<link rel="stylesheet" href="cabecera.css?v=1">
 </head>
 <body>
-<header><div><a class="brand" href="campo.html">Matuya</a><span class="sub">Generaciones</span><a class="back" href="campo.html">Mapa en vivo</a><a href="vida-red.html">Red de vida</a><a href="analisis.html">Observatorio</a></div></header>
+<header data-page="generaciones"><a href="campo.html">Matuya</a></header>
+<script src="cabecera.js?v=2"></script>
 <main>
 <div class="line intro"><div><small>HABITANTES Y FAMILIAS</small><h1>Generaciones</h1></div><div class="line"><b id="clock"></b><button id="now">Actualizar al presente</button></div></div>
 <div id="archive"><label for="frame">Archivo del pueblo</label><select id="frame" aria-label="Momento del pueblo"></select><button id="older">← Anterior</button><button id="newer">Siguiente →</button><a id="map" hidden>Explorar este corte en 3D ↗</a></div>
@@ -60,4 +66,4 @@ input{padding:8px;border-radius:7px;border:1px solid #ccd8cf;color:inherit;font:
 <div id="details"><section id="detail"></section>
 <section style="margin-top:14px"><h2>Diálogos BESA</h2><p class="hint">Últimos 80 intercambios almacenados hasta este corte. Abre uno para revisar las condiciones.</p><div id="dialogues"></div></section><section style="margin-top:14px"><h2>Historia personal</h2><p class="hint" id="before"></p><div id="events"></div></section></div></div>
 <details><summary>Cómo interpretar estos datos</summary><p>El sexo y los cumpleaños de los residentes iniciales son datos sintéticos. La categoría, la etapa de vida y el parentesco se presentan por separado. El modelo distingue dos valores de sexo y no representa la identidad de género.</p><p>Desde la migración cada habitante tiene un agente BESA. Los cortes anteriores conservan las rutinas previstas de familiares sin agente propio. R identifica a quien comenzó en el hogar y se conserva al adquirir el código laboral C. Los valores de necesidades son índices sintéticos de 0 a 100. Solo la respuesta de cuidado atendido suma un minuto. Las escenas históricas son de solo lectura y corresponden a instantes guardados.</p></details>
-</div></main><script type="module" src="generaciones.js?v=pueblo5"></script><script src="sesion.js" defer></script></body></html>
+</div></main><script type="module" src="generaciones.js?v=pueblo5"></script><script src="sesion.js?v=3" defer></script></body></html>

@@ -14,12 +14,77 @@ const layers={
  mood:['Emociones','Rojo · estrés > 54   /   Oro · alegría > 63   /   Verde · resto'],
  health:['Salud','Rojo · reposo   /   Verde · sin reposo']
 }
-export function laboratory(boot,edit,show,look,canvas){
+const groups=[
+ ['Cultivos, agua y clima','sinMagia preparacion water climate clima fao56 gradosDia radiacion anegamiento contagio drought adjudicacion'],
+ ['Territorio y transporte','selva peligros roads viaLluvia closure vehicles mobility traffic avoidance infrastructure maintenance landscape'],
+ ['Comercio y economía','localMarket commerce enterprises credit creditoFormal interesInformal choques crisis cooperativas housingMarket mortgages'],
+ ['Personas y familias','demography households despensas relations convivencia fisiologia personality psychology habitos rhythms lifePlans socialLife migration'],
+ ['Trabajo y comunidad','collective initiatives workshops regionalSkills careers coordination council justicia elecciones culture costumbres vecindad locales regionViva']
+]
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function scenario(panel,reader){
+ const used=new Set(),sections=[]
+ const search=panel.querySelector('#findFlag')
+ for(const [title,keys] of [...groups,['Decisiones y observación',Object.keys(flags).join(' ')]]){
+   const options=keys.split(' ').filter(k=>flags[k]&&!used.has(k))
+   if(!options.length)continue
+   const section=document.createElement('details'),summary=document.createElement('summary')
+   const count=document.createElement('small')
+   summary.append(title,count);section.append(summary)
+   const items=options.map(k=>{
+     used.add(k)
+     const label=document.createElement('label'),input=document.createElement('input')
+     input.type='checkbox';input.id='flag-'+k;input.disabled=reader
+     label.append(input,flags[k]);section.append(label)
+     return {key:k,label,input,match:normalize(title+' '+flags[k]+' '+k)}
+   })
+   panel.querySelector('#labFlags').append(section)
+   section.open=!sections.length
+   sections.push({section,count,items})
+ }
+ const result=panel.querySelector('#flagResult')
+ search.oninput=()=>{
+   const query=normalize(search.value.trim())
+   let n=0
+   for(const group of sections){
+     if(!group.searching)group.wasOpen=group.section.open
+     group.searching=!!query
+     let visible=0
+     for(const item of group.items){
+       item.label.hidden=!item.match.includes(query)
+       if(!item.label.hidden)visible++
+     }
+     group.section.hidden=!visible
+     group.section.open=query?!!visible:group.wasOpen
+     n+=visible
+   }
+   result.textContent=query?n+' de '+used.size+' opciones':''
+ }
+ search.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&search.value){event.preventDefault();event.stopPropagation();search.value='';search.oninput()}
+ })
+ return state=>{
+   let total=0
+   for(const {count,items} of sections){
+     let on=0
+     for(const item of items){
+       const checked=!!state[item.key]
+       if(checked)on++
+       if(item.input.checked!==checked)item.input.checked=checked
+     }
+     const status=on+' de '+items.length
+     if(count.textContent!==status)count.textContent=status
+     total+=on
+   }
+   const overall=panel.querySelector('#flagCount'),text=total+' de '+used.size+' activas'
+   if(overall.textContent!==text)overall.textContent=text
+ }
+}
+export function laboratory(boot,edit,show,look,canvas,reader=false){
  if(!boot.lab)return {update(){},frame(){},visible:()=>true}
  const $=id=>document.getElementById(id)
- const box=document.createElement('aside'),btn=document.createElement('button')
- btn.textContent='Laboratorio';btn.id='labOpen';btn.setAttribute('aria-controls','labPanel')
- $('resourceButton').before(btn)
+ const box=document.createElement('aside'),btn=$('labOpen')
+ btn.hidden=false
  box.id='labPanel'; box.hidden=true
  document.querySelector('main').append(box)
  box.innerHTML=`
@@ -49,7 +114,11 @@ export function laboratory(boot,edit,show,look,canvas){
  <button id="riskStart">Provocar incidente</button>
  <a href="estudio.html?view=town">Ver evolución del pueblo</a></details>
  <details><summary>Población y territorio</summary><p id="lifeCounts"></p><button id="balance">Equilibrar residencias</button><button id="ages">Ajustar edades ECV</button><p>Solo en la copia inicial pausada. Cambios persistentes.</p></details>
- <details open><summary>Escenario</summary><div id="labFlags">${Object.entries(flags).map(([k,v])=>'<label><input type="checkbox" id="flag-'+k+'"> '+v+'</label>').join('')}</div></details>
+ <details open id="scenario"><summary>Escenario <small id="flagCount"></small></summary>
+ <input id="findFlag" type="search" placeholder="Buscar una opción" aria-label="Buscar en el escenario">
+ <small id="flagResult" role="status"></small>
+ <div id="labFlags"></div>
+ <p id="climateNote">El clima local se actualiza a medianoche. El clima de la tesis añade temperatura y radiación. El anegamiento utiliza el drenaje de FAO-56.</p></details>
  <details><summary>Agua y junta</summary>
  <select id="allocation"><option value="turns">Turnos por tramo</option><option value="emergency">Emergencia</option><option value="current">Regla original</option></select>
  <p id="service"></p><button id="vote">Convocar junta · obra de 18 UM</button></details>
@@ -57,6 +126,13 @@ export function laboratory(boot,edit,show,look,canvas){
  <p id="finances"></p><button id="leasePlot"></button><button id="extendHome"></button></details>
  <p><a href="parametros.html">Panel de control: todos los parámetros ↗</a></p>
  <details open><summary>Bitácora</summary><a href="history/decisiones.csv" download>Decisiones ↓</a> · <a href="history/laboratorio.csv" download>Hogares ↓</a><div id="labLog"></div></details></div>`
+ const updateScenario=scenario(box,reader)
+ if(reader){
+   const info=document.createElement('p')
+   info.className='readNotice'; info.textContent='Solo lectura · Puedes explorar las opciones sin modificar el pueblo.'
+   $('labDate').after(info)
+   for(const el of $('research').querySelectorAll('select,button,input:not(#findFlag)'))el.disabled=true
+ }
  const sheet=document.createElement('canvas')
  sheet.id='labMap';sheet.hidden=true
  canvas.after(sheet)
@@ -123,12 +199,12 @@ export function laboratory(boot,edit,show,look,canvas){
    const d=l.dynamics
    if(d){
     txt('lifeCounts',d.births+' nacimientos · '+d.deaths+' fallecimientos · '+d.weddings+' matrimonios · '+d.swaps.length+' intercambios de residencia · '+Object.keys(d.tensions).length+' conflictos')
-    $('balance').disabled=!w.paused||w.tick!==l.started||!!d.swaps.length
-    $('ages').disabled=!w.paused||w.tick!==l.started||d.calibrated
+    $('balance').disabled=reader||!w.paused||w.tick!==l.started||!!d.swaps.length
+    $('ages').disabled=reader||!w.paused||w.tick!==l.started||d.calibrated
    }
    $('labMode').value=l.mode;$('allocation').value=l.policy
    $('learningMode').value=l.learningMode||'A'
-   $('learningMode').disabled=!l.flags.ebdi
+   $('learningMode').disabled=reader||!l.flags.ebdi
    txt('learnNote',!l.flags.ebdi?'Activa Metas y emociones eBDI en Escenario.':'Cierre diario a las 18:00. El cambio afecta a todo el pueblo y conserva su memoria.'+(l.learningMode==='D'?' Para convocar una junta se requieren Liderazgo y Canales.':''))
    $('riskPanel').hidden=!l.risk
    if(l.risk){
@@ -138,17 +214,17 @@ export function laboratory(boot,edit,show,look,canvas){
      }
      txt('riskStatus',l.risk.active.map(e=>incidents[e.kind]+' · '+Math.round(100*e.level)+' % · '+(w.tick<e.until?(e.until-w.tick)+' min hasta recuperación':'en recuperación')).join('\n')||'Sin incidentes activos')
    }
-   for(const k in flags)$('flag-'+k).checked=l.flags[k]
+   updateScenario(l.flags)
    txt('caseStats',Object.keys(l.cases).length+' abiertas · '+l.mail.length+' en tránsito · '+(l.counts.verificada||0)+' verificadas · '+(l.counts.falsa||0)+' falsas')
    txt('inject','Simular falsa señal en P'+(i+1))
-   $('inject').disabled=z.alert||z.pest||z.crop==='empty'
+   $('inject').disabled=reader||z.alert||z.pest||z.crop==='empty'
    txt('service',l.withoutWater+' hogares sin servicio\n'+l.segments.map((s,j)=>'T'+(j+1)+' · Estado '+Math.round(s.condition*100)+'% · '+s.served+' riegos').join('\n')+(b?'\nJunta D'+b.day+' · '+b.state+' · '+b.yes+' sí / '+b.no+' no':''))
-   $('vote').disabled=b?.state==='convocada'
+   $('vote').disabled=reader||b?.state==='convocada'
    txt('finances','H'+h.id+' · '+h.channel+' · Reserva '+h.reserveDays+' días\nDeuda '+h.debt.toFixed(2)+' UM · Vencida '+h.overdue.toFixed(2)+' UM\nPor cobrar '+h.receivable.toFixed(2)+' UM\n'+l.buyers.map(x=>x.name+' · '+Math.round(x.cash)+' UM · '+x.days+' días').join('\n')+'\nP'+(i+1)+(z.tenant?' arrendada a C'+z.tenant:z.owner?' de C'+z.owner:' comunal'))
    txt('leasePlot','Arrendar P'+(i+1)+' a C'+f.id+' · 7 días · 6 UM')
-   $('leasePlot').disabled=!!z.tenant||!z.owner||z.owner===f.id||z.listed||f.cash<6
+   $('leasePlot').disabled=reader||!!z.tenant||!z.owner||z.owner===f.id||z.listed||f.cash<6
    txt('extendHome','Ampliar H'+h.id+' · 25 UM')
-   $('extendHome').disabled=h.level>1
+   $('extendHome').disabled=reader||h.level>1
    txt('labLog',l.events.slice(0,12).map(e=>'D'+e.day+' · '+Math.floor(e.minute/60)+'h'+String(e.minute%60).padStart(2,0)+' · '+e.text).join('\n'))
  }
  let last=-Infinity

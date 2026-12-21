@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {places} from './territory.js'
+import {pointedWork} from './vallas.js'
 const $=id=>document.getElementById(id)
 
 // El eje de la mirada tiene prioridad sobre la cercanía. Un adulto a un
@@ -42,7 +43,7 @@ export function interaction(physics,view,inspect,choose){
      document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return
    e.preventDefault();use()
  })
- return (camera,state,roots,plots)=>{
+ return (camera,state,roots,plots,zones=[])=>{
    if($('foot').hidden||!state)return
    const eye=camera.position,dir=camera.getWorldDirection(new T.Vector3())
    let best=Infinity,label='Acércate',fn=null
@@ -56,15 +57,24 @@ export function interaction(physics,view,inspect,choose){
      if(score>=best||house&&physics.occluded(eye,pos,'Vivienda H'+house))return
      best=score;fn=callback;label=name
    }
+   const panel=fn=>{if(document.body.classList.contains('expanded'))$('expand').click();fn()}
    if(state.lab){
      const person=pointedPerson(eye,dir,roots(),physics)
      if(person){
        label='Ver '+person.userData.uid
        fn=()=>inspect(person.userData.uid)
      }
+     const job=!fn&&!$('lifeTab').hidden&&pointedWork(eye,dir,zones,physics)
+     if(job){
+       label='Ver obra'
+       fn=()=>panel(()=>{
+         $('works').dataset.job=job
+         $('lifeTab').click()
+         $('works').scrollIntoView({block:'nearest'})
+       })
+     }
      if(!fn)for(const h of state.homes)test(new T.Vector3(h.x,h.y,.65),1,4.1,'Hogar H'+h.id,()=>inspect(null,h.id),h.id)
    }
-   const panel=fn=>{if(document.body.classList.contains('expanded'))$('expand').click();fn()}
    if(!fn)for(const p of places)test(new T.Vector3(p.x,p.y,1),1.78,5.6,p.name,()=>panel(()=>view.open(p,false)))
    if(!fn&&dir.z<-.08){
      const spot=eye.clone().addScaledVector(dir,-eye.z/dir.z)

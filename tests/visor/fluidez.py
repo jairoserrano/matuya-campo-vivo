@@ -55,6 +55,8 @@ def local_clock(name, source):
     # de estado queda disponible tanto en el original como en el fork.
     if b'\npoll()\n' in source:
         return source.replace(b'\npoll()\n', b'\nstate=boot;show()\n')
+    if b'\n   started=true\n   schedule()\n' in source:
+        return source.replace(b'\n   started=true\n   schedule()\n', b'\n   started=true\n', 1)
     if b'\nschedule()\n' not in source:
         raise ValueError('Revisar el sondeo de esta versión')
     return source.replace(b'\nschedule()\n', b'\n')

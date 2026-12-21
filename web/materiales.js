@@ -163,7 +163,7 @@ export const fragmentFinish=`
    diffuseColor.rgb*=1.+1.75*amount;
    if(surfaceUv.z>8.5){
      vec3 sky=vec3(.068,.177,.234)*(1.-.77*nightLevel);
-     diffuseColor.rgb+=sky*max(0.,materialTone-.38)*nearDetail;
+     diffuseColor.rgb+=reflections*sky*max(0.,materialTone-.38)*nearDetail;
    }else if(surfaceUv.z>4.5 && surfaceUv.z<6.5){
      float edge=smoothstep(.37,.5,abs(surfaceUv.x-.5));
      diffuseColor.rgb*=mix(vec3(.96,.91,.83),vec3(.64,.72,.46),edge*.76*nearDetail);

@@ -5,6 +5,7 @@ import * as T from 'three'
 import {anchor,crowd} from './multitud.js'
 import {signature} from './personajes.js'
 import {pace} from './pisada.js'
+import {approach,atCounter} from './filas.js'
 import {sightline} from './marchas.js'
 import {walkingSpace} from './paso-libre.js'
 import {separation} from './separacion.js'
@@ -15,6 +16,8 @@ import {nightScene} from './noche.js'
 import {inside} from './plantas.js'
 import {scaleDetail} from './escala.js'
 import {parcels} from './parcelas.js'
+import {resolution} from './resolucion.js'
+import {presentation} from './calidad.js'
 
 export function landscape3D(renderer,camera,controls,map,focus=null){
  const scene=new T.Scene(),floor=footing()
@@ -32,8 +35,12 @@ export function landscape3D(renderer,camera,controls,map,focus=null){
  const depth=sightline(scene)
  const ambience=environment(scene,grid,map,sun,light,renderer,null)
  const night=focus?nightScene(scene,grid.panes,document.createElement('select'),focus):null
- const figures=crowd(scene,sun,floor,night?.lights)
  const space=walkingSpace(grid.physics),passers=separation(grid.physics)
+ const figures=crowd(scene,sun,floor,night?.lights,grid.physics,passers)
+ const density=resolution(ratio=>renderer.setPixelRatio(ratio))
+ const quality=presentation(renderer,sun,ambience,figures,density)
+ const canvas=renderer.domElement
+ quality.resize(canvas.clientWidth,canvas.clientHeight)
  const models=new Map(),visible=[]
  const point=new T.Vector3(),matrix=new T.Matrix4(),frustum=new T.Frustum()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -49,11 +56,12 @@ export function landscape3D(renderer,camera,controls,map,focus=null){
  })),map,grid):null
  if(fields)for(const p of fields.plots)floor.plot(p.box,(x,y)=>inside(x,y,p.pts,0))
 
- function frame(i,minute,actors,crops){
+ function frame(i,minute,actors,crops,day){
    const adjacent=i===previous+1&&previous!==-1
    if(!adjacent)now=-1
    previous=i
-   ambience.light(minute/60)
+   grid.clock?.(minute)
+   ambience.light(minute/60,day)
    if(fields)fields.update({plots:crops.map(([crop,growth,dry])=>({crop,growth,dry}))},-1)
    for(const m of visible)m.root.visible=false
    visible.length=0
@@ -71,16 +79,22 @@ export function landscape3D(renderer,camera,controls,map,focus=null){
        [0,m.last[1],m.last[2]]:space.point(0,x,y)
      if(!a)continue
      if(!next){
+       m.approach=null
        m.phase=m.strength=m.shiftX=m.shiftY=m.root.rotation.z=0
        m.drawX=m.drawY=m.lastX=m.lastY=null
      }
      const path=m.path=[a],distance=Math.hypot(u-x,v-y)
      if(distance>.002&&distance<1.6){
+       if(next&&m.approach&&m.drawX!=null){
+         a[1]=m.drawX;a[2]=m.drawY
+         m.shiftX=m.shiftY=0
+       }
        const b=space.point(1,u,v,a)
        if(b&&!space.append(path,b))path.length=1
      }
      m.last=path.at(-1)
      m.u=u;m.v=v;m.index=i;m.person=p
+     m.service=p.service
      m.packet={space}
      m.resting=p.action==='Esperando auxilio'||p.reason==='Pausa de mediodía'
      m.working=p.action==='Atendiendo accidente'
@@ -106,12 +120,13 @@ export function landscape3D(renderer,camera,controls,map,focus=null){
          root.rotation.z+=Math.atan2(Math.sin(angle),Math.cos(angle))*(dt?1-Math.exp(-dt/54):1)
          break
        }
-       if(m.person.action==='Atendiendo el café'||m.person.action==='Sirviendo comidas')root.rotation.z=0
        root.position.set(x,y,0)
+       m.moving=path.length>1
+       if(m.service?.seat||m.approach)approach(m,dt,false)
        passers.place(m,dt,floor)
        root.position.z=floor.height(root.position.x,root.position.y)
        pace(m,dt,false)
-       m.moving=path.length>1
+       if(m.service)atCounter(m)
      }
    }
    if(tracked?.index===previous){
@@ -127,8 +142,8 @@ export function landscape3D(renderer,camera,controls,map,focus=null){
    view.scale=renderer.domElement.clientHeight/(2*Math.tan(camera.fov*Math.PI/360))
    const clock=reduced.matches?0:time
    ambience.frame(camera,target,clock,false)
-   detail(view,camera)
-   fields?.frame(view,camera,frustum,null,clock,true)
+   detail(view,camera,true,quality.value.reach)
+   fields?.frame(view,camera,frustum,null,clock,true,39,quality.value.foliage)
    for(const m of visible){
      const p=m.root.position
      const size=view.pixels(p)
@@ -154,5 +169,5 @@ export function landscape3D(renderer,camera,controls,map,focus=null){
    })
    for(const resource of resources)resource.dispose()
  }
- return {grid,night,frame,draw,dispose}
+ return {grid,night,frame,draw,dispose,quality}
 }

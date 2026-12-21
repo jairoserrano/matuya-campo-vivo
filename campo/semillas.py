@@ -41,15 +41,71 @@ def holder(w, z):
     return next((a for a in w["farmers"] if a["id"] == uid), None) if uid else None
 
 
+def clear_pending(z):
+    for key in ("waitingSeed", "seedKg", "seedCrop", "seedVersion"):
+        z.pop(key, None)
+
+
+def reconcile(z):
+    """Importar reservas antiguas y detectar pedidos que ya no son de esta siembra."""
+    if "waitingSeed" not in z:
+        return False
+    missing = z["waitingSeed"]
+    if (z.get("cycle") or z.get("use") == "potrero" or not 0 < missing <= need(z)
+            or z.get("seedCrop", z["crop"]) != z["crop"]
+            or z.get("seedVersion", z.get("version")) != z.get("version")):
+        return False
+    if "seedCrop" not in z:
+        # Las versiones anteriores redondeaban el faltante a cuatro decimales y
+        # omitían sumar las entregas parciales al campo seedKg.
+        kept = z.get("seedKg", 0.0)
+        if abs(kept + missing - need(z)) > 0.00005:
+            kept = need(z) - missing
+        z.update(seedKg=kept, seedCrop=z["crop"], seedVersion=z.get("version"),
+                 waitingSeed=need(z) - kept)
+    return True
+
+
+def cancel(w, z):
+    """Guardar una reserva interrumpida en la parcela, separada por cultivo.
+
+    No hay reembolso de una compra ya hecha. En una edición antigua dañada
+    puede faltar el cultivo de origen: no convertir esa reserva en otro producto.
+    """
+    if "waitingSeed" not in z and "seedKg" not in z:
+        return
+    reconcile(z)
+    kg = z.get("seedKg", 0.0)
+    crop = z.get("seedCrop")
+    if kg > EPS:
+        if crop:
+            bank = z.setdefault("savedSeed", {})
+            bank[crop] = bank.get(crop, 0.0) + kg
+        else:
+            z["unidentifiedSeedKg"] = z.get("unidentifiedSeedKg", 0.0) + kg
+        if "lab" in w:
+            i = w["plots"].index(z)
+            event(w, "reserva", f"P{i + 1} conserva {kg:.2f} kg de semilla ({crop or 'sin identificar'})",
+                  plot=i, amount=kg)
+    clear_pending(z)
+
+
 def obtain(w, z, kg, shop=None):
     """Busca `kg` de semilla del cultivo de la parcela. Devuelve lo conseguido.
 
     Con la opción `metasTesis` la compra en la tienda es una decisión (ObtainSeedsGoal):
-    sin `shop=True` solo se usa la despensa y el fondo de la comunidad."""
+    sin `shop=True` se usan las reservas de la parcela, la despensa y el fondo de la comunidad."""
     if shop is None:
         shop = not w.get("lab", {}).get("flags", {}).get("metasTesis", False)
     crop = z["crop"]
-    got = 0.0
+    bank = z.get("savedSeed", {})
+    got = min(bank.get(crop, 0.0), kg)
+    if got > 0:
+        bank[crop] -= got
+        if bank[crop] <= EPS:
+            del bank[crop]
+        if not bank:
+            z.pop("savedSeed")
     a = holder(w, z)
     if a is not None:
         pantry = w["homes"][a["home"] - 1].get("pantry", {})
@@ -58,7 +114,7 @@ def obtain(w, z, kg, shop=None):
             pantry[crop] -= take
             got += take
     groups = w.get("society", {}).get("groups", [])
-    if got < kg - EPS and z.get("community") is not None and z["community"] < len(groups):
+    if got < kg - EPS and z.get("community") is not None and 0 <= z["community"] < len(groups):
         stock = groups[z["community"]]["stock"]
         take = min(kg - got, stock.get(crop, 0.0))
         if take > EPS:
@@ -78,6 +134,11 @@ def obtain(w, z, kg, shop=None):
 
 def after_harvest(w, z, kg, agro):
     """Llamar después de `agro.harvest`. Aparta la semilla y devuelve los kg que quedan."""
+    return reserve(w, z, agro, kg)
+
+
+def reserve(w, z, agro, kg=0.0):
+    """La orden de siembra del editor no aporta una cosecha ficticia."""
     if not enabled(w):
         return kg
     want = need(z)
@@ -97,7 +158,7 @@ def after_harvest(w, z, kg, agro):
 
 
 def fallow(w, z, lacking, agro):
-    z["waitingSeed"] = round(lacking, 4)
+    z.update(waitingSeed=lacking, seedCrop=z["crop"], seedVersion=z.get("version"))
     z.update(cycle=0, age=0, biomass=0.0)
     agro.stage(z)
     a = holder(w, z)
@@ -105,20 +166,30 @@ def fallow(w, z, lacking, agro):
           a["id"] if a else 0, a["home"] if a else 0, w["plots"].index(z), amount=lacking)
 
 
+def complete(w, z, shop=None):
+    """Completar una única orden, desde la rutina o la decisión BESA."""
+    if not reconcile(z):
+        cancel(w, z)
+        return False
+    lacking = z["waitingSeed"]
+    got = obtain(w, z, lacking, shop=shop)
+    lacking -= got
+    if lacking > EPS:
+        z.update(waitingSeed=lacking, seedKg=z["seedKg"] + got)
+        return False
+    clear_pending(z)
+    return True
+
+
 def morning(w, agro):
     """Cada mañana, las parcelas sin semilla vuelven a buscarla."""
     if not enabled(w):
         return
     for z in w["plots"]:
-        lacking = z.get("waitingSeed")
-        if not lacking:
+        if "waitingSeed" not in z:
             continue
-        lacking -= obtain(w, z, lacking)
-        if lacking > EPS:
-            z["waitingSeed"] = round(lacking, 4)
+        if not complete(w, z):
             continue
-        z.pop("waitingSeed", None)
-        z.pop("seedKg", None)
         ferreteria.fertilize(w, z, holder(w, z))
         agro.plant(z)
         event(w, "siembra", f"P{w['plots'].index(z) + 1} sembrada con semilla conseguida",

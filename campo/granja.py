@@ -76,11 +76,13 @@ def pastures(w, h):
 
 def convert(w, h, i):
     """El hogar vuelve potrero una parcela suya. Si tenía cultivo, se pierde (decisión del hogar)."""
+    from . import agro, semillas
     z = w["plots"][i]
     lost = z.get("biomass", 0.0)
+    semillas.cancel(w, z)
+    agro.clear_cycle(z)
     z.update(use="potrero", crop="empty", cycle=0, age=0, biomass=0.0, growth=0, stage="Potrero",
              pest=False, alert=False, urgent=False, dry=False, version=z.get("version", 0) + 1)
-    z.pop("waitingSeed", None)
     event(w, "potrero", f"H{h['id']} convirtió P{i + 1} en potrero" + (f" · perdió {lost:.0f} kg en pie" if lost > 1 else ""),
           home=h["id"], plot=i, amount=lost)
 

@@ -98,8 +98,14 @@ def schedule(w, people):
             if a is None or not free(w, a) or "x" not in p:
                 continue
             if t < FACTORY[1]:
-                assign(a, LABEL[p["kind"]], p["x"], p["y"])
+                assign(a, LABEL[p["kind"]], p.get("workX", p["x"]), p.get("workY", p["y"]))
             elif p.get("ready", 0) > EPS and p["kind"] in CARGO and not done(w, "entrega", name):
+                if p["kind"] == "molino":
+                    # El otro molino pudo cubrir el pedido durante este trayecto.
+                    from . import fabricas, panaderia
+                    p["ready"] = fabricas.room(w, p) or panaderia.requested(w, p)
+                    if p["ready"] <= EPS:
+                        continue
                 action = f"Llevando {CARGO[p['kind']]} a la tienda"
                 assign(a, action, SHOP[0] + (p["side"] * 2 - 1) * 0.8, SHOP[1])
     if MILKING[0] <= t < MILKING[1] or HENS[0] <= t < HENS[1]:
@@ -156,11 +162,19 @@ def observe(w):
             p["worked"] = p.get("worked", 0) + 1 if p.get("workDay") == w["day"] else 1
             p["workDay"] = w["day"]
             continue
-        elif a["id"] in by_owner and action.startswith("Llevando") and DELIVERY[0] <= t < DELIVERY[1]:
+        elif (a["id"] in by_owner and action.startswith("Llevando") and
+              DELIVERY[0] <= t < DELIVERY[1] and
+              action == f"Llevando {CARGO.get(by_owner[a['id']][1]['kind'])} a la tienda"):
             name, p = by_owner[a["id"]]
             k = key(w, "entrega", name)
             if st["done"].get(k, 0) == 0:
                 from . import fabricas
+                if a.get("absent") or a.get("indoors") or a.get("stranded"):
+                    continue
+                if "x" in a and "y" in a:
+                    x = SHOP[0] + (p["side"] * 2 - 1) * 0.8
+                    if (a["x"] - x) ** 2 + (a["y"] - SHOP[1]) ** 2 > 1.5 ** 2:
+                        continue
                 fabricas.deliver(w, p, a)
         elif action.startswith("Llevando ") and " a P" in action:
             job = next((j for j in st["compost"] if j["action"] == action and j["home"] == a["home"]), None)
