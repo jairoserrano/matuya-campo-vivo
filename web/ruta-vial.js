@@ -1,3 +1,4 @@
+import {tempo} from './compas.js'
 // El servidor es la autoridad sobre la distancia recorrida. Al adelantar el
 // reloj se conservan los vértices intermedios, aunque lleguen en un solo lote.
 export function roadMotion(){
@@ -8,6 +9,7 @@ export function roadMotion(){
    const target=points.at(-1)
    if(!target)return
    const now=performance.now()
+   const {duration}=tempo(w,now)
    if(!last||reset||w.paused||w.jumpTo!=null||!Number.isFinite(w.tick)||tick>w.tick||w.tick-tick>32){
      queue.length=0
      distance=steer=0
@@ -25,7 +27,8 @@ export function roadMotion(){
      }
      let x=pose.x,y=pose.y,d=0
      for(const [u,v] of queue){d+=Math.hypot(x-u,y-v);x=u;y=v}
-     rate=d/Math.max(120,Math.min(1150,now-time))
+     // El mismo plazo que las personas: quien sube y el bus llegan a la vez.
+     rate=d/Math.max(120,duration||Math.min(1150,now-time))
    }
    last=target;time=now;tick=w.tick
  }

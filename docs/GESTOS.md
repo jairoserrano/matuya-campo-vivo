@@ -96,6 +96,14 @@ Quien está herido conserva el lugar donde cayó. El cambio es solo del dibujo: 
 
 El motor marca a cada persona adentro o afuera, sin nada en medio. A velocidad acelerada se veía como si alguien se borrara en plena calle. El visor completa ese tramo ([umbral.js](../web/umbral.js)): quien entra termina de caminar hasta la puerta de esa casa, de la escuela o del bus antes de dejar de verse, y quien sale parte de esa puerta. Dura menos de dos segundos y no cambia la hora, el lugar ni la decisión de nadie. Si la distancia es de más de once unidades no se dibuja, porque es un salto del reloj.
 
+## Carretillas
+
+La rueda va por delante y marca el camino; el cuerpo la sigue ([empuje.js](../web/empuje.js)). El giro es continuo: mira por dónde va a pasar la rueda, busca el ángulo libre más cercano junto a un muro y conserva el lado que eligió. La carretilla aparece y se va cuando el cuerpo llega a ese minuto, no cuando cambia el rótulo. Si la persona para a almorzar, beber, asearse o descansar sin haber entregado, la deja parada a su lado y la retoma. El encargo pendiente es el del motor; el dibujo no lo crea ni lo cierra.
+
+## Compás del dibujo
+
+Las entregas del servidor llegan a destiempo. Con el reloj a una hora por día, el mismo minuto tarda entre 1,7 y 3,1 segundos. [compas.js](../web/compas.js) mide cuánto dura un paso y guarda una reserva de algo más de media entrega, así nadie se queda quieto esperando la siguiente. Personas y vehículos usan el mismo plazo. A cambio, lo que se ve va entre una y dos entregas por detrás del reloj.
+
 ## Cómo se verificó
 
 ```sh

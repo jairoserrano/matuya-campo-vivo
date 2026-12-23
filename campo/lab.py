@@ -89,6 +89,7 @@ FLAGS = dict(
     aprendeSiembra=False,
     respuesta=False,
     busReal=False,
+    cedePaso=False,
 )
 
 
@@ -365,6 +366,7 @@ def bridge(w, data, engine):
         personal=flags["personality"],
         routing=flags["roads"],
         avoidance=flags["avoidance"] and flags["roads"],
+        patience=bool(flags.get("cedePaso")),
     )
     if data["avoidance"] and data.get("residents") and transito.active(w):
         data["incoming"] = transito.obstacles(w, upcoming=True)

@@ -147,6 +147,8 @@ public class Live {
         int district, id, goal = -1, visits, progress, focus = -1, revision;
         transient Paths.Route route;
         transient boolean placed;
+        // Pasos que encontró ocupados hace poco (celda, minuto en que lo olvida). Solo lo que vio.
+        transient long[][] shut;
         String passage,yieldTo;
         int waiting;
         boolean stranded; int alternatives; int runnerUp=-1;
@@ -256,7 +258,7 @@ public class Live {
         boolean exhaustive;
         Map<String,Ebdi.Agenda> agendas;
         long choiceSeed; double variability, emotionWeight;
-        boolean limited,personal,routing,avoidance;
+        boolean limited,personal,routing,avoidance,patience;
         double[][] walls,vehicles,incoming;
         Plot[] plots;
         long tick;

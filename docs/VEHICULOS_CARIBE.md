@@ -18,7 +18,7 @@ La [escala de calle](../web/medidas.js) equivale a 3,2 m por unidad gráfica. La
 | Moto | 0,788 m | 2,079 m | 1,290 m | 1,362 m | 0,681 m |
 | Mototaxi con cubierta | 1,088 m | 2,176 m | 2,368 m | 1,362 m | 0,681 m |
 
-Se conservaron el manillar, los estribos, los ejes y los pedales en sus posiciones de referencia. En la [mototaxi](../web/mototaxi.js) el conductor y el acompañante ocupan un asiento corrido, con apoyos independientes. La lona sigue un arco en ambas direcciones. Los soportes se fijan a la parrilla y a la parte delantera del bastidor, con espacio para codos y cascos. En un corte incompleto solo aparecen los ocupantes identificados.
+Se conservaron el manillar, los estribos, los ejes y los pedales en sus posiciones de referencia. En la [mototaxi](../web/mototaxi.js) el conductor y el acompañante ocupan un asiento corrido, con apoyos independientes. No lleva techo ni postes: es una moto corriente con respaldo y agarraderas para quien va atrás. En un corte incompleto solo aparecen los ocupantes identificados.
 
 ## Qué se comprueba al rodar y al aparcar
 

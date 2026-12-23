@@ -6,6 +6,7 @@ import {drawing,ruralMaterials,lawn,earth,tuft,timber,contact} from './piezas-ru
 import {wheelbarrow,milking,doorSize} from './medidas.js'
 import {random} from './plantas.js'
 import {herds} from './ganado.js'
+import {ahead,steer,carriers,REACH} from './empuje.js'
 import {cow,hen,coats} from './corral.js'
 import {workshops,workshop,stockLevel,barrow,tyreRadius} from './talleres.js'
 
@@ -133,7 +134,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
  const fixed=instances(root),moving=instances(root),carts=instances(root)
  const brushes=batch=>drawing((g,m,c,joint)=>batch.add(g,m,color.setHex(c),materials.get(g)||plain,joint))
  const dynamic=brushes(moving),cart=brushes(carts)
- const records=new Map(),near=[],loads=new Map()
+ const records=new Map(),near=[],cargo=carriers()
  let changed=true,revision=0,posed=-1,last=-1,time=0,previousCarts=false,layout=-1,night=false,previousQuality
  let pieces=[],posesChanged=false
  function outline(a){
@@ -178,8 +179,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
    revision++
    night=w.minute>=1080||w.minute<360
    root.visible=!!w.lab?.flags?.sinMagia
-   loads.clear()
-   if(!root.visible){changed=true;return}
+   if(!root.visible){cargo.clear();changed=true;return}
    if(!animalsReady){coats(materials);animalsReady=true}
    const plants=Object.entries(w.fabricas?.plants||{}).filter(([,p])=>Number.isFinite(p.x)&&Number.isFinite(p.y))
    const byField=new Map()
@@ -214,7 +214,8 @@ export function farmyard(scene,floor,{physics,coating,land}){
      r.sign?.removeFromParent();r.plaque?.removeFromParent();records.delete(key);changed=true
    }
    for(const f of w.farmers){
-     if(f.riding||f.indoors||f.absent)continue
+     const uid=f.uid||'C'+f.id
+     if(f.riding||f.indoors||f.absent){cargo.read(uid,null,false,w.tick);continue}
      // Solo el oficio iniciado modula el gesto. Una asignación en camino
      // aún no implica que el cuidador esté junto al animal.
      if(f.action==='Alimentando gallinas'||f.action==='Ordeñando'){
@@ -226,7 +227,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
        }
      }
      const action=f.action==='En camino'?f.assignment:f.action
-     if(action?.startsWith('Llevando '))loads.set(f.uid||'C'+f.id,action.split(' ')[1])
+     cargo.read(uid,action,f.action===action,w.tick)
    }
  }
  function settle(){
@@ -285,35 +286,56 @@ export function farmyard(scene,floor,{physics,coating,land}){
    }
    fixed.finish();changed=false;last=-1
  }
- function push(roots,view,freeze){
-   if(!loads.size&&!previousCarts)return
+ // El ancho barrido por una persona ya incluye 0,10 u de radio.
+ const free=(x,y,a)=>!physics.routes.crossing(x,y,x+REACH*Math.sin(a),y-REACH*Math.cos(a))
+ let pushes=0,turned=null
+ // La carretilla se queda donde la soltó, apoyada en sus patas y un poco al costado de las piernas.
+ function leave(actor,item,dt,view){
+   let wheel=actor.userData.barrow
+   // Puede ir a sentarse a una banca cercana. Si nunca se le vio empujar, queda delante.
+   const {x:u,y:v}=actor.position
+   if(!wheel||Math.hypot(u-wheel.x,v-wheel.y)>3)wheel=actor.userData.barrow={roll:0,x:u,y:v,angle:actor.rotation.z}
+   wheel.seen=pushes
+   const a=wheel.angle,cx=Math.cos(a),cy=Math.sin(a)
+   if(!wheel.aside)wheel.side=[1,-1].find(k=>free(wheel.x+.22*k*cx,wheel.y+.22*k*cy,a))||0
+   wheel.aside=Math.min(1,(wheel.aside||0)+dt/420)
+   const x=wheel.x+.22*wheel.side*wheel.aside*cx,y=wheel.y+.22*wheel.side*wheel.aside*cy
+   const ground=floor.height(x+wheelbarrow.axle*cy,y-wheelbarrow.axle*cx)
+   cart.origin(x,y,ground,a-Math.PI/2)
+   barrow(cart.part,item,wheel.roll,wheelbarrow.gripReach*actor.scale.y,
+     wheelbarrow.gripHeight*actor.scale.z*(1-wheel.aside)+wheelbarrow.restHeight*wheel.aside,view.pixels(actor.position)>54,true)
+ }
+ function push(roots,view,dt){
+   if(!cargo.size&&!previousCarts)return
+   pushes++
    carts.begin()
    for(const actor of roots){
-     const item=loads.get(actor.userData.uid)
-     if(!item||!actor.visible||actor.userData.indoors)continue
+     const {uid,model}=actor.userData,item=cargo.item(uid)
+     const state=item?cargo.state(uid,model?.cursor??Infinity):null
+     // multitud.js pone las manos en los mangos solo mientras se empuja de verdad.
+     actor.userData.hauling=state==='empuja'?item:null
+     if(!state||!actor.visible||actor.userData.indoors)continue
+     if(state==='parada'){leave(actor,item,dt,view);continue}
      const {x,y,z}=actor.position
-     const original=actor.rotation.z
-     let a=original
-     // El ancho barrido por una persona ya incluye 0,10 u de radio.
-     // Si el morro no cabe, girar juntos el porteador y la carretilla.
-     for(const offset of [0,.28,-.28,.55,-.55,.89,-.89,1.32,-1.32,1.65,-1.65,2.24,-2.24,Math.PI]){
-       const test=original+offset
-       if(!physics.routes.crossing(x,y,x+.49*Math.sin(test),y-.49*Math.cos(test))){
-         a=test;break
-       }
-     }
-     actor.rotation.z=a
-     const wheel=actor.userData.barrow??={x,y,angle:0}
-     if(!freeze)wheel.angle+=((x-wheel.x)*Math.sin(a)-(y-wheel.y)*Math.cos(a))/tyreRadius
-     wheel.x=x;wheel.y=y
-     const ground=floor.height(x+.463*Math.sin(a),y-.463*Math.cos(a))
+     // Quien vuelve a cargar, o a verse, no arrastra el giro de la vez anterior.
+     let wheel=actor.userData.barrow
+     if(wheel?.seen!==pushes-1)wheel=actor.userData.barrow={roll:0}
+     wheel.seen=pushes;wheel.aside=0
+     const px=wheel.x??x,py=wheel.y??y
+     // El cuerpo y la carretilla giran juntos. El giro de la marcha se descarta: con dos
+     // módulos corrigiendo el mismo ángulo la persona cabeceaba junto a cada esquina.
+     const a=actor.rotation.z=steer(wheel,x,y,model?ahead(model,REACH):null,free,dt,actor.rotation.z)
+     if(dt>0)wheel.roll+=((x-px)*Math.sin(a)-(y-py)*Math.cos(a))/tyreRadius
+     const ground=floor.height(x+wheelbarrow.axle*Math.sin(a),y-wheelbarrow.axle*Math.cos(a))
      cart.origin(x,y,ground,a-Math.PI/2)
-     barrow(cart.part,item,wheel.angle,wheelbarrow.gripReach*actor.scale.y,wheelbarrow.gripHeight*actor.scale.z+z-ground,view.pixels(actor.position)>54)
+     barrow(cart.part,item,wheel.roll,wheelbarrow.gripReach*actor.scale.y,wheelbarrow.gripHeight*actor.scale.z+z-ground,view.pixels(actor.position)>54)
    }
-   carts.finish();previousCarts=!!loads.size
+   carts.finish();previousCarts=!!cargo.size
  }
  function frame(roots,view,camera,frustum,ms,freeze,moved,quality=1){
    if(!root.visible)return
+   const dt=freeze||turned==null?0:Math.min(100,Math.max(0,ms-turned))
+   turned=ms
    settle()
    if(changed||moved||quality!==previousQuality)select(view,camera,frustum,quality)
    previousQuality=quality
@@ -338,7 +360,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
      }
      moving.finish()
    }
-   push(roots,view,freeze)
+   push(roots,view,dt)
  }
  const closeups=[tuft,contact].map(g=>({material:materials.get(g)}))
  return {draw,frame,closeups}

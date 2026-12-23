@@ -293,7 +293,8 @@ export function crowd(scene,sun,floor,lights,physics,passers){
    const carry=p.action==='En camino'&&p.assignment?.startsWith('Llevando ')&&!riding
    // El efecto de cosechar no confirma que la próxima siembra ya haya empezado.
    const watching=m.watch&&recreation(p.action)
-   const action=carry?p.assignment:watching?(p.action==='En la cancha'&&!m.moving?'Torneo de fútbol':null):p.action
+   const hauling=m.root.userData.hauling
+   const action=hauling?'Llevando '+hauling:hauling===null&&(carry||p.action?.startsWith('Llevando '))?'En camino':carry?p.assignment:watching?(p.action==='En la cancha'&&!m.moving?'Torneo de fútbol':null):p.action
    const approaching=m.cleanup&&!m.cleanup.settled
    rig.animate(clock,m.moving,p.gait==='Corriendo',m.seated,m.working,riding,
      approaching?null:action,m.phase||0,m.strength,m.crank||0,floor,m.confined)

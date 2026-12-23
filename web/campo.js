@@ -227,7 +227,7 @@ function farmer(f){
  if(boot.lab)card.lastChild.insertAdjacentHTML('beforebegin','<a style="font-size:12px;color:#086548" href="vida-red.html?id='+id+(cut?'&day='+boot.day+'&minute='+boot.minute:'')+'">Vida ↗</a>')
  $('people').append(card)
  tag.style.whiteSpace='nowrap'
- const a={...model,tag,card,heading:card.querySelector('b'),note:card.querySelector('small')}
+ const a=root.userData.model={...model,tag,card,heading:card.querySelector('b'),note:card.querySelector('small')}
  agents.set(id,a);return a
 }
 let state,selected=4,previous=''

@@ -10,7 +10,7 @@ from medir import PROBE, chromium, prepare
 
 def expose(filename, source):
     if filename == "granja.js":
-        return source.replace(b"return {draw,frame}", b"return {draw,frame,records,root}")
+        return source.replace(b"return {draw,frame,closeups}", b"return {draw,frame,closeups,records,root}")
     return source
 
 

@@ -226,7 +226,7 @@ export function transit(scene,physics,floor){
    motion.set(w,[[car.x,car.y]],car.end<car.start?Math.PI:0,!g.visible||g.userData.start!==car.start)
    g.userData.start=car.start
    g.visible=true
-   targets.push({g,motion,offset:Math.PI/2,collider:{name:'Mototaxi',kind:'Moto',a:.17,b:.34,top:.74}})
+   targets.push({g,motion,offset:Math.PI/2,collider:{name:'Mototaxi',kind:'Moto',a:.17,b:.34,top:.63}})
  }
  function warning(r){
    const id='warning'+r.uid

@@ -8,7 +8,7 @@ export const doorSize=Object.freeze({
  width:units(1),height:units(2.12),handle:units(1.02),workWidth:units(1.12)
 })
 export const wheelbarrow=Object.freeze({
- radius:units(.185),halfGrip:units(.238),gripReach:.137,gripHeight:.533
+ radius:units(.185),halfGrip:units(.238),gripReach:.137,gripHeight:.533,axle:.463,reach:.49,restHeight:.232
 })
 // Del centro de la res al puesto del cuidador y del flanco al balde.
 // Las cuatro tetillas y la postura comparten la misma referencia del suelo.

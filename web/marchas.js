@@ -1,6 +1,7 @@
 // Reloj exclusivo del visor. La red trae muestras irregulares y entre 8 y 32
 // posiciones recientes. El inicio y el fin siguen los pasos del servidor.
 import {arrival,farewell} from './umbral.js'
+import {tempo} from './compas.js'
 let batch
 const limit=(n,min,max)=>Math.max(min,Math.min(n,max))
 
@@ -33,13 +34,11 @@ export function sample(w,now=performance.now(),space=null){
  const prev=batch
  if(prev&&prev.space===space&&prev.revision===revision&&w.tick===prev.tick&&!w.paused&&!prev.paused&&w.jumpTo==null&&!prev.jump)return
  const tick=w.tick, gap=prev?tick-prev.tick:0
- const interval=prev?now-prev.time:0
- const reset=!prev||w.paused||prev.paused||prev.jump||w.jumpTo!=null||
-   gap<=0||gap>32||interval<0||interval>3500
  // Una reserva breve absorbe la variación de red. Nunca extrapolar después
  // de la última muestra ni acumular una cola de varios segundos.
- const cadence=reset?0:prev.cadence?prev.cadence*.68+interval*.32:interval
- const duration=reset?0:limit(cadence*1.1,100,1800)
+ const clock=tempo(w,now)
+ const reset=!prev||gap<=0||clock.reset
+ const duration=reset?0:clock.duration
  // Aunque la entrega llegue tarde, cruzar una puerta se dibuja si el reloj avanzó poco.
  const doorway=duration||(prev&&gap>0&&gap<=3&&!w.paused&&!prev.paused&&w.jumpTo==null&&!prev.jump?900:0)
  const frames=duration?(w.steps||[]).filter(([t])=>t>prev.tick&&t<=tick):[]
@@ -51,7 +50,7 @@ export function sample(w,now=performance.now(),space=null){
  if(duration)for(const p of w.traffic?.parked||[])if(p.kind==='Moto')parked.add(p.uid)
  batch={tick,space,revision,mounts,rides,switches:[],rows:w.traffic?.parked||[],
    before:duration?prev.rows:[],pace:w.speed,previous:prev?.tick,frameMs:reset?0:prev.frameMs,
-   fast:w.speed>8&&w.speed<144,paused:w.paused,jump:w.jumpTo!=null,time:now,duration,doorway,cadence,frames,parked}
+   fast:w.speed>8&&w.speed<144,paused:w.paused,jump:w.jumpTo!=null,time:now,duration,doorway,frames,parked}
 }
 
 // Un reloj de presentación por respuesta, compartido por todos los peatones.

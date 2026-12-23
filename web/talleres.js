@@ -210,7 +210,7 @@ const loads={bloques:0x969082,compost:0x553a24,harina:linen,aceite:0xe69e22,abon
 export const tyreRadius=wheelbarrow.radius
 // Desplazamiento desde los pies del porteador. El centro del eje y el
 // ángulo de la rueda se calculan a partir del avance real de la persona.
-export function barrow(p,item,angle,grip,height,detail){
+export function barrow(p,item,angle,grip,height,detail,standing=false){
  const color=loads[item]||0x97836c
  p(contact,0xffffff,.31,0,.004,.54,.32,1)
  p(block,iron,.32,0,.177,.241,.173,.031)
@@ -220,6 +220,7 @@ export function barrow(p,item,angle,grip,height,detail){
  if(!detail){p(block,color,.312,0,.252,.214,.164,.048);return}
  for(let i=0;i<4;i++)p(block,steel,.463,0,tyreRadius,.092,.008,.007,0,angle+i*Math.PI/4)
  for(const s of [-1,1]){
+   if(standing)p(block,iron,.22,s*.068,.083,.016,.014,.166)
    const reach=.39-grip
    p(block,wood,.39-reach*.5,s*wheelbarrow.halfGrip,(height+.169)/2,Math.hypot(reach,height-.169),.019,.022,0,Math.atan2(height-.169,reach))
    p(block,iron,grip,s*wheelbarrow.halfGrip,height,.068,.022,.021,0,.14)

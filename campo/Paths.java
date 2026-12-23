@@ -101,6 +101,12 @@ final class Paths {
     // No se cambia el turno de la flota ni se reserva una calle futura para los trabajadores.
     final byte[] incoming=new byte[N*N];
     boolean traffic;
+    // Opción cedePaso (D): cuánto se espera a quien ocupa el paso, cuánto rodeo se acepta sin
+    // esperar y cuánto tiempo se recuerda un paso que estaba ocupado.
+    static final int WAIT=2,SLACK=4,RECALL=20;
+    boolean patience;
+    long now;
+    long[][] shut;
     int bypass=-1;
     static boolean exterior(Live.Resident r){
         return !r.bus&&!"Durmiendo".equals(r.action)&&!"En la escuela".equals(r.action);
@@ -146,7 +152,7 @@ final class Paths {
         }
     }
     void begin(Live.World w){
-        traffic=w.avoidance;
+        traffic=w.avoidance;patience=w.patience;now=w.tick;
         if(!traffic){
             if(w.residents!=null)for(Live.Resident r:w.residents)r.mapX=r.mapY=null;
             return;
@@ -268,6 +274,7 @@ final class Paths {
         if(!"espera".equals(m.passage))m.waiting=0;
     }
     boolean occupied(int cell){
+        if(shut!=null)for(long[] s:shut)if(s[0]==cell&&s[1]>now)return true;
         return bypass>=0 && owner[cell]!=null && cell!=bypass &&
             Math.abs(cell%N-bypass%N)<=3 && Math.abs(cell/N-bypass/N)<=3;
     }
@@ -329,6 +336,27 @@ final class Paths {
         }finally{mode=before;}
     }
     boolean slow(Live.Mind m){return modal&&kind[at(m.x,m.y)]==TRACK;}
+    // Otro camino desde aquí, sin los pasos que esta persona encontró ocupados hace poco.
+    Route around(Live.Mind m,int start,int end){
+        bypass=start;shut=patience?m.shut:null;
+        try{
+            Route r=plan(start,end);
+            if(r.nodes!=null||shut==null)return r;
+            shut=null;
+            return plan(start,end);
+        }finally{bypass=-1;shut=null;}
+    }
+    // Paciencia distinta entre personas: de frente en un paso estrecho retrocede una sola.
+    static int limit(Live.Mind m){return WAIT+Math.floorMod(m.uid.hashCode(),3);}
+    static boolean backward(int from,int next,int other){
+        return (next%N-from%N)*(other%N-from%N)+(next/N-from/N)*(other/N-from/N)<0;
+    }
+    void recall(Live.Mind m,int cell){
+        List<long[]> rows=new ArrayList<>();
+        if(m.shut!=null)for(long[] s:m.shut)if(s[1]>now&&s[0]!=cell)rows.add(s);
+        rows.add(new long[]{cell,now+RECALL});
+        m.shut=rows.toArray(new long[0][]);
+    }
     static class Route { Paths graph; int end,step; int[] nodes; String mode; }
     Route plan(int start,int end){
         Route r=new Route();r.graph=this;r.end=end;r.nodes=path(start,end);r.mode=mode;
@@ -369,9 +397,19 @@ final class Paths {
                     m.passage="puesto";
                     return false;
                 }
-                Route detour;
-                bypass=start;
-                try{detour=plan(start,end);}finally{bypass=-1;}
+                Route detour=around(m,start,end);
+                // Rodear a alguien de costado cuesta un paso y se hace enseguida. Para dar media vuelta
+                // o irse por otra calle, esperar primero a que pase. Si no se mueve, tomar el rodeo y
+                // recordar que ahí no había paso.
+                if(patience&&detour.nodes!=null&&(detour.nodes.length-(r.nodes.length-r.step)>SLACK
+                        ||detour.nodes.length>0&&backward(start,next,detour.nodes[0]))){
+                    if(m.waiting<limit(m)){
+                        m.waiting++;m.passage="espera";
+                        return true;
+                    }
+                    recall(m,next);
+                    detour=around(m,start,end);
+                }
                 if(detour.nodes==null&&m.focus<0){
                     // Acceso ocupado: buscar una plaza vecina conectada, sin cruzar muros.
                     int best=Integer.MAX_VALUE;

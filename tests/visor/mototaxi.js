@@ -1,6 +1,6 @@
 // Contactos sobre las matrices asentadas en el cuadro de tamaño fijo.
 // El pasajero no puede heredar el manillar y los pedales del conductor.
-import {Vector3,Line3,Matrix4,Box3,Raycaster} from 'three'
+import {Vector3,Matrix4,Box3,Raycaster} from 'three'
 import {taxiFrame,taxiOccupant,taxi,disposeTaxi} from '../../web/mototaxi.js'
 import {metresPerUnit,cycleScale,passengerSeat} from '../../web/medidas.js'
 import {shirtEnvelope} from './contactos.js'
@@ -22,27 +22,16 @@ export function taxiTest(){
  const frame=taxiFrame()
  frame.updateMatrixWorld()
  const named=name=>frame.children.filter(o=>o.name===name)
- const rods=[...named('montante'),...named('montante delantero')].map(o=>
-   new Line3(position(o,0,0,-.5),position(o,0,0,.5)))
- const stats={poses:0,grip:0,foot:0,post:Infinity,roof:Infinity,shirt:Infinity}
- const v=new Vector3(),inv=new Matrix4()
+ const stats={poses:0,grip:0,foot:0,crew:0,frame:0,shirt:Infinity}
+ const inv=new Matrix4()
  const bounds=new Box3().setFromObject(frame)
  for(const p of [bounds.min,bounds.max])
    assert(Math.abs(p.x)*scale<=.17*metresPerUnit&&Math.abs(p.y)*scale<=.34*metresPerUnit&&
-     p.z*scale<=.74*metresPerUnit&&p.z>=-.00001,'El techo o algún apoyo rebasa la mototaxi')
- const cover=frame.children.find(o=>o.geometry?.name==='Lona y respaldo de mototaxi')
- const ray=new Raycaster(new Vector3(),new Vector3(0,0,1))
- let roofError=0
- for(let j=-5;j<=5;j++)for(let k=-4;k<=4;k++){
-   const x=.054*j,y=.035+.104*k
-   ray.ray.origin.set(x,y,.81)
-   const hit=ray.intersectObject(cover)[0]
-   const expected=1.284-.52*x*x-.032*(y-.035)**2
-   assert(hit,'Hueco en la lona de la mototaxi')
-   roofError=Math.max(roofError,scale*Math.abs(hit.point.z-expected))
- }
- assert(roofError<.003,'La lona no respeta la altura interior')
- ray.ray.direction.z=-1
+     p.z>=-.00001,'Algún apoyo rebasa la mototaxi')
+ // Sin techo: ninguna pieza llega al hombro de quienes van sentados.
+ stats.frame=bounds.max.z
+ assert(stats.frame<.80,'La mototaxi no lleva techo ni postes: '+stats.frame)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,0,-1))
  for(const y of [0,passengerSeat.y]){
    ray.ray.origin.set(0,y,.65)
    const hit=ray.intersectObject(frame.getObjectByName('Sillín'))[0]
@@ -50,7 +39,7 @@ export function taxiTest(){
  }
  for(const passenger of [false,true]){
    const grips=named(passenger?'asidero':'puño'),pegs=named(passenger?'estribo trasero':'estribo')
-   assert(grips.length===2&&pegs.length===2&&rods.length===4,'Faltan apoyos de mototaxi')
+   assert(grips.length===2&&pegs.length===2&&!named('montante').length,'Faltan apoyos de mototaxi')
    for(let j=1;j<=72;j++){
      const {root,feet,arms,body}=taxiOccupant(person(j),passenger)
      const helmet=root.getObjectByName('casco')
@@ -65,23 +54,16 @@ export function taxiTest(){
        stats.foot=Math.max(stats.foot,scale*sole.distanceTo(peg))
        stats.grip=Math.max(stats.grip,scale*hand.distanceTo(position(grips[i])))
        vertices(arms[i],p=>{
-         for(const rod of rods){
-           rod.closestPointToPoint(p,true,v)
-           stats.post=Math.min(stats.post,scale*(v.distanceTo(p)-.012))
-         }
          stats.shirt=Math.min(stats.shirt,scale*distance(p.applyMatrix4(inv)))
        })
      }
-     vertices(helmet,p=>{
-       const height=1.284-.52*p.x*p.x-.032*(p.y-.035)**2
-       stats.roof=Math.min(stats.roof,scale*(height-p.z))
-     })
+     vertices(helmet,p=>{stats.crew=Math.max(stats.crew,p.z*cycleScale('Moto'))})
      stats.poses++
      disposeTaxi(root)
    }
  }
- stats.roof-=roofError
- assert(stats.grip<.001&&stats.foot<.001&&stats.shirt>0&&stats.post>.01&&stats.roof>.03,
+ // El choque con el visitante llega hasta los cascos (transito.js), no hasta una lona.
+ assert(stats.grip<.001&&stats.foot<.001&&stats.shirt>0&&stats.crew>.6&&stats.crew<=.63,
    'Intersección o apoyo fuera de lugar '+JSON.stringify(stats))
  const g=taxi([person(2),person(4)])
  const count=()=>{

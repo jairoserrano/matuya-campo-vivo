@@ -166,3 +166,86 @@ class Steps(unittest.TestCase):
         r, = self.resident(1, energy=.001, vehicles=[[0, 0, 0, 0]])
         self.assertAlmostEqual(r["energy"], .001 + .16 - .012)
         self.assertEqual(r["passage"], "cede")
+
+
+class Patience(unittest.TestCase):
+    """Opción `cedePaso`: esperar a que pase quien viene, en vez de dar media vuelta."""
+
+    def setUp(self):
+        self.engine = Bridge()
+        self.addCleanup(self.engine.close)
+
+    # Una cerca en x=0 con portillos de una sola celda.
+    @staticmethod
+    def fence(*gates, reach=20):
+        edges = [-reach, *sorted(gates), reach]
+        rows = []
+        for i, (a, b) in enumerate(zip(edges, edges[1:])):
+            low = a if i == 0 else a + .5
+            high = b if i == len(edges) - 2 else b - .5
+            rows.append([0, (low + high) / 2, 0, (high - low) / 2])
+        return rows
+
+    def walk(self, people, walls, patience, count=90, leaves=None):
+        """Recorre hasta que llega C1. Devuelve minutos, devoluciones y avisos de C1."""
+        farmers = [dict(uid="C" + str(i), id=i, x=x, y=y, assignment="Reunión", destX=u, destY=v)
+                   for i, (x, y, u, v) in enumerate(people, 1)]
+        back, last, codes = 0, None, []
+        for tick in range(1, count + 1):
+            old = farmers[0]["x"], farmers[0]["y"]
+            if leaves and tick >= leaves[0]:
+                farmers[1].update(destX=leaves[1], destY=leaves[2])
+            farmers = self.engine.exchange(dict(
+                farmers=farmers, plots=[dict(crop="empty")], tick=tick, minute=500 + tick,
+                routing=True, avoidance=True, patience=patience,
+                **(dict(walls=walls) if tick == 1 else {})))
+            a = farmers[0]
+            step = a["x"] - old[0], a["y"] - old[1]
+            codes.append(a.get("passage"))
+            if step != (0, 0):
+                back += bool(last and step[0] * last[0] + step[1] * last[1] < 0)
+                last = step
+            if a["action"] == "Reunión":
+                return tick, back, codes
+        return None, back, codes
+
+    def test_wait_for_someone_who_is_leaving_the_gate(self):
+        # C2 está en el portillo cuando llega C1 y sale dos minutos después. El otro queda lejos.
+        people = [(-2, 0, 4, 0), (0, 0, 0, 0)]
+        leaves = (5, 0.5, 4)
+        slow, _, _ = self.walk(people, self.fence(0, 14), False, leaves=leaves)
+        self.assertGreater(slow or 999, 30, "sin la opción se va por el otro portillo")
+        self.engine.close()
+        self.engine = Bridge()
+        self.addCleanup(self.engine.close)
+        tick, back, codes = self.walk(people, self.fence(0, 14), True, leaves=leaves)
+        self.assertIn("espera", codes)
+        self.assertEqual(back, 0)
+        self.assertLess(tick, 25)
+        self.assertLess(tick, slow or 999)
+
+    def test_two_occupied_gates_do_not_bounce_forever(self):
+        # Hay alguien quieto en los dos portillos cercanos. El tercero está libre.
+        people = [(-2, 1, 4, 1), (0, 0, 0, 0), (0, 6, 0, 6)]
+        tick, back, codes = self.walk(people, self.fence(-14, 0, 6), True, 140)
+        self.assertIsNotNone(tick, "no llegó")
+        self.assertLessEqual(back, 3)
+
+    def test_patience_has_a_limit(self):
+        # Quien está quieto en el portillo no detiene a nadie todo el día.
+        people = [(-2, 0, 4, 0), (0, 0, 0, 0)]
+        tick, back, codes = self.walk(people, self.fence(0, 8), True)
+        self.assertIsNotNone(tick, "no llegó")
+        self.assertTrue(1 <= codes.count("espera") <= 6, codes)
+
+    def test_short_way_around_is_taken_at_once(self):
+        # En campo abierto se rodea a la otra persona sin esperar, como siempre.
+        _, _, codes = self.walk([(-2, 0, 2, 0), (0, 0, 0, 0)], [], True)
+        self.assertIn("desvío", codes)
+        self.assertNotIn("espera", codes)
+
+    def test_off_keeps_the_previous_routes(self):
+        people = [(-2, 1, 4, 1), (0, 0, 0, 0), (0, 6, 0, 6)]
+        tick, back, codes = self.walk(people, self.fence(-14, 0, 6), False, 140)
+        self.assertNotIn("espera", codes)
+        self.assertGreater(back, 3, "la oscilación que corrige la opción")
