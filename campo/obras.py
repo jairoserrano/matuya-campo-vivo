@@ -137,6 +137,8 @@ def prepare(w):
                     continue
                 stock["materiales"] -= UNITS
                 w["shop"]["cash"] += KIT / 100
+                # Si los bloques estaban en consignación, la tienda le paga al productor.
+                ferreteria.consigned(w, "materiales", UNITS)
             else:
                 w["society"]["groups"][h["side"]]["cash"] += KIT / 100
             p["fund"] -= KIT

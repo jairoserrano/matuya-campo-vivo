@@ -245,7 +245,9 @@ Con la opción, cuando la ferretería no tiene lo pedido:
    están bajo la meta de fertilidad.
 
 Las fábricas dejan bloques y compost en consignación: la tienda los recibe aunque no tenga caja y
-le paga al productor cuando los vende. Todo valor nuevo es (D).
+le paga al productor cuando los vende, también si los compra una obra familiar. Hasta el día 1242 de
+producción esas obras no le pagaban a la bloquera (1.407 bloques, unas 394 UM): cada mañana lo vendido
+sin pagar pasa a `shop["porPagar"]` y la tienda lo abona con la caja que tenga. Todo valor nuevo es (D).
 
 ## Lo que sigue: otras cosas que hoy aparecen sin que nadie las provea
 

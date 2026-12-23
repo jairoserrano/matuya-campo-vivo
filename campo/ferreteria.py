@@ -76,6 +76,7 @@ def restock(w):
         return
     from . import abasto
     abasto.deliveries(w)  # encargos pagados por adelantado: llegan en el camión de hoy
+    settle(w)
     s = w["shop"]
     stock = state(w)
     rows = demand(w)
@@ -157,13 +158,51 @@ def consigned(w, item, qty):
         lot = lots[0]
         n = min(qty, lot["qty"])
         value = n * lot["price"]
-        w["shop"]["cash"] -= value
         if lot["owner"] in people:
+            w["shop"]["cash"] -= value
             people[lot["owner"]]["cash"] += value
         lot["qty"] -= n
         qty -= n
         if lot["qty"] <= EPS:
             lots.pop(0)
+
+
+def settle(w):
+    """Cada mañana: lo consignado que ya no está en la tienda se vendió sin pagarle al productor.
+
+    Pasa de la consignación a `porPagar` y la tienda lo abona con la caja que tenga."""
+    from . import abasto
+    if not abasto.enabled(w):
+        return
+    s = w["shop"]
+    stock = state(w)
+    owed = s.setdefault("porPagar", [])
+    for item, lots in s.get("consigna", {}).items():
+        gone = sum(x["qty"] for x in lots) - stock.get(item, 0.0)
+        while gone > EPS and lots:
+            lot = lots[0]
+            n = min(gone, lot["qty"])
+            row = next((r for r in owed if r["owner"] == lot["owner"] and r["item"] == item), None)
+            if row is None:
+                row = dict(owner=lot["owner"], item=item, amount=0.0, since=w["day"])
+                owed.append(row)
+            row["amount"] += n * lot["price"]
+            lot["qty"] -= n
+            gone -= n
+            if lot["qty"] <= EPS:
+                lots.pop(0)
+    people = {a["id"]: a for a in w["farmers"]}
+    for row in list(owed):
+        a = people.get(row["owner"])
+        paid = min(row["amount"], max(0.0, s["cash"])) if a else 0.0
+        if paid > EPS:
+            s["cash"] -= paid
+            a["cash"] += paid
+            row["amount"] -= paid
+            event(w, "abasto", f"La tienda abona {paid:.2f} UM a C{a['id']} por {row['item']} en consignación"
+                  f" · debe {row['amount']:.2f}", a["id"], a["home"], amount=paid)
+        if row["amount"] <= EPS:
+            owed.remove(row)
 
 
 def members(w, h):

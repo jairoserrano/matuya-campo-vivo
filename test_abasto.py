@@ -121,6 +121,42 @@ class Consignacion(unittest.TestCase):
         self.assertAlmostEqual(w["shop"]["cash"], 2 * (ferreteria.ITEMS["compost"]["price"] - fabricas.COMPOST_BAG_PRICE))
 
 
+    def test_sold_without_paying_becomes_a_debt_paid_as_cash_allows(self):
+        w = world(shop_cash=3.0)
+        w["shop"]["consigna"] = dict(materiales=[dict(owner=2, qty=50.0, price=0.28, day=5)])
+        ferreteria.state(w)["materiales"] = 20.0  # 30 se vendieron sin pagarle a la bloquera
+        before = money(w)
+        ferreteria.settle(w)
+        self.assertAlmostEqual(sum(x["qty"] for x in w["shop"]["consigna"]["materiales"]), 20)
+        self.assertAlmostEqual(w["shop"]["porPagar"][0]["amount"], 30 * 0.28 - 3)
+        self.assertAlmostEqual(w["farmers"][1]["cash"], 8.0)
+        self.assertAlmostEqual(money(w), before)
+        w["shop"]["cash"] = 10.0
+        ferreteria.settle(w)
+        self.assertEqual(w["shop"]["porPagar"], [])
+        self.assertAlmostEqual(w["farmers"][1]["cash"], 5.0 + 30 * 0.28)
+        ferreteria.settle(w)  # no se cobra dos veces
+        self.assertAlmostEqual(w["farmers"][1]["cash"], 5.0 + 30 * 0.28)
+
+
+class Obra(unittest.TestCase):
+    def test_family_works_pay_the_block_producer(self):
+        from campo import obras
+        from test_obras import setup
+        w = setup()
+        w["lab"]["flags"].update(sinMagia=True, abasto=True)
+        w["shop"] = dict(cash=0.0, stock={}, hardware=dict(materiales=10.0),
+                         consigna=dict(materiales=[dict(owner=2, qty=10.0, price=fabricas.BLOCK_PRICE, day=1)]))
+        maker = next(a for a in w["farmers"] if a["id"] == 2)
+        before = maker["cash"]
+        obras.prepare(w)
+        due = obras.UNITS * fabricas.BLOCK_PRICE
+        self.assertAlmostEqual(w["shop"]["hardware"]["materiales"], 10 - obras.UNITS)
+        self.assertAlmostEqual(w["shop"]["consigna"]["materiales"][0]["qty"], 10 - obras.UNITS)
+        self.assertAlmostEqual(maker["cash"], before + due)
+        self.assertAlmostEqual(w["shop"]["cash"], obras.KIT / 100 - due)
+
+
 class Bandera(unittest.TestCase):
     def test_flag_registered_off(self):
         from campo import lab
