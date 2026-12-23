@@ -622,6 +622,7 @@ class World:
             families.schedule(w)
             if w["lab"]["flags"]["demography"]:
                 lab.dynamics.population(w)
+                lab.salud.day(w)
             lab.bonds.midnight(w)
         self.society.prepare(w)
         if "land" in w:
@@ -702,6 +703,7 @@ class World:
                 if "lab" in w:
                     lab.indices.harvest(w, z, kg)
                 w["yieldKg"] += kg
+                gathered = (z["crop"], kg)
                 yields = w["yieldByCrop"]
                 yields[z["crop"]] = yields.get(z["crop"], 0) + kg
                 w["harvests"] += 1
@@ -729,6 +731,8 @@ class World:
             self.society.work(w, a, z, communal)
             if "land" in w:
                 land.work(w, a, z)
+            if effect == "harvest" and "lab" in w:
+                lab.siembra.decide(w, i, *gathered)
             msg = dict(
                 harvest="cosechó",
                 water="regó",

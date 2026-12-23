@@ -484,6 +484,18 @@ def application(world, clock, monitor=None, cuentas=None):
             headers["Content-Encoding"]="gzip"
         return Response(raw,mimetype="application/json",headers=headers)
 
+    @app.get("/porque")
+    def porque():
+        from campo.porque import explain
+        with world.lock:
+            if "lab" not in world.state:
+                return jsonify(error="Sin datos"), 404
+            try:
+                data = explain(world.state, request.args.get("uid", ""))
+            except KeyError:
+                return jsonify(error="Persona ausente"), 404
+            return jsonify(data), 200, {"Cache-Control": "private, no-store"}
+
     @app.get("/dialogues")
     @app.get("/milestones")
     def milestones():

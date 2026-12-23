@@ -15,11 +15,11 @@ const layers={
  health:['Salud','Rojo · reposo   /   Verde · sin reposo']
 }
 const groups=[
- ['Cultivos, agua y clima','sinMagia preparacion water climate clima fao56 gradosDia radiacion anegamiento contagio drought adjudicacion'],
- ['Territorio y transporte','selva peligros roads viaLluvia closure vehicles mobility traffic avoidance infrastructure maintenance landscape'],
- ['Comercio y economía','localMarket commerce enterprises credit creditoFormal interesInformal choques crisis cooperativas housingMarket mortgages'],
- ['Personas y familias','demography households despensas relations convivencia fisiologia personality psychology habitos rhythms lifePlans socialLife migration'],
- ['Trabajo y comunidad','collective initiatives workshops regionalSkills careers coordination council justicia elecciones culture costumbres vecindad locales regionViva']
+ ['Cultivos, agua y clima','sinMagia preparacion water climate clima fao56 gradosDia radiacion anegamiento contagio drought adjudicacion aprendeSiembra'],
+ ['Territorio y transporte','selva peligros viajes roads viaLluvia closure vehicles mobility traffic avoidance infrastructure maintenance landscape'],
+ ['Comercio y economía','localMarket commerce enterprises credit creditoFormal interesInformal plaza tendero choques crisis cooperativas housingMarket mortgages'],
+ ['Personas y familias','demography households despensas relations convivencia fisiologia personality psychology habitos saludReal rhythms lifePlans socialLife migration'],
+ ['Trabajo y comunidad','collective initiatives workshops regionalSkills careers coordination respuesta council justicia elecciones culture costumbres vecindad locales regionViva']
 ]
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 function scenario(panel,reader){

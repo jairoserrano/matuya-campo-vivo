@@ -470,7 +470,13 @@ def population(w):
             if a["home"] == h["id"] and d["partners"].get(str(a["id"])) in h["members"]
         ]
         if h.get("dueDay", day + 1) <= day:
-            birth(w, h)
+            from . import salud
+            if salud.birth(w, h):
+                birth(w, h)
+            else:
+                h.pop("dueDay", None)
+                h.pop("expectedParents", None)
+                h["lastBirth"] = day
         if (
             len(pair) == 2
             and "dueDay" not in h

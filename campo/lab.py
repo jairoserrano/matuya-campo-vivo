@@ -5,7 +5,7 @@ from . import incertidumbre as risk
 from . import dynamics, perception, livelihoods, commons, households, initiatives
 from .evidence import event, profile, climate
 
-from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto
+from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto, plaza, tendero, viajes, salud, siembra, respuesta
 
 FLAGS = dict(
     ebdi=True,
@@ -82,6 +82,12 @@ FLAGS = dict(
     biomasaTesis=False,
     yuca=False,
     abasto=False,
+    plaza=False,
+    tendero=False,
+    viajes=False,
+    saludReal=False,
+    aprendeSiembra=False,
+    respuesta=False,
 )
 
 
@@ -229,6 +235,8 @@ def before(w):
     ebdi.update(w)
     emociones.prepare(w)
     commons.day(w, people)
+    if w["minute"] == 0:
+        respuesta.tanks(w)
     households.day(w, people)
     if w["minute"] == 330:
         initiatives.morning(w, people)
@@ -259,6 +267,9 @@ def schedule(w):
     pueblo.prepare(w)
     ritmos.prepare(w,people)
     selva.schedule(w, people)
+    salud.schedule(w, people)
+    respuesta.schedule(w, people)
+    plaza.schedule(w, people)
     faenas.schedule(w, people)
     abasto.schedule(w, people)
     preparacion.schedule(w, people)
@@ -308,6 +319,11 @@ def after(w, accounts):
         totals["waiting"] = sum(a.get("passage") == "espera" for a in outside)
     ritmos.observe(w)
     selva.observe(w)
+    viajes.observe(w)
+    salud.observe(w)
+    respuesta.observe(w)
+    plaza.observe(w)
+    tendero.observe(w)
     faenas.observe(w)
     abasto.observe(w)
     preparacion.observe(w)

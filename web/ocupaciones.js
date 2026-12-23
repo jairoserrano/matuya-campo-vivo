@@ -24,12 +24,12 @@ groups(active,[
  ['despensa',['Organizando la despensa']],
  ['escoba',['Barriendo']],
  ['diálogo',['Conversando','En reunión','Compartiendo saberes','En familia','Visita vecinal',
-             'Compartiendo en la plaza','En encuentro vecinal','Encuentro de saberes','Pidiendo ayuda a un vecino']],
- ['asamblea',['En junta','Organizando comunidad','Minga de Semillas','Minga de Agua','Minga de Energía','Convocando minga']],
+             'Compartiendo en la plaza','En encuentro vecinal','Encuentro de saberes','Pidiendo ayuda a un vecino','Preguntando por comida a un vecino']],
+ ['asamblea',['En junta','Organizando comunidad','Minga de Semillas','Minga de Agua','Minga de Energía','Convocando minga','Protestando frente a la alcaldía']],
  ['encuentro',['Acompañando comunidad','En encuentro religioso']],
  ['saludo',['Buscando compañía']],
  ['carpintería',['Construyendo','Reparando vivienda','Autoconstrucción','Reparación concertada',
-                 'Reparación por encargo','Conservando la vivienda']],
+                 'Reparación por encargo','Conservando la vivienda','Trabajando en el convite']],
  ['mecánica',['Reparando equipos']],
  ['electricidad',['Reparando red']],
  ['reciclaje',['Clasificando residuos','Recogiendo residuos']],
@@ -40,8 +40,8 @@ groups(active,[
  ['ritmo',['Escuchando música']],
  ['fiesta',['Fiesta del pueblo']],
  ['público',['Torneo de fútbol']],
- ['venta',['Atendiendo tienda','Vendiendo en la madrugada','Administrando mercado','Comercio']],
- ['compra',['Mercando temprano']],
+ ['venta',['Atendiendo tienda','Vendiendo en la madrugada','Administrando mercado','Comercio','Vendiendo en la plaza']],
+ ['compra',['Mercando temprano','Regateando en un puesto','Buscando comida en la plaza','Recogiendo agua del carrotanque']],
  // Una meta en la ferretería no acredita la entrega. Solo la segunda
  // etapa de abasto ("Llevando …") justifica mostrar una carretilla cargada.
  ['pedido',['Comprando herramienta','Pagando agua de riego','Comprando semilla',
@@ -54,21 +54,21 @@ groups(active,[
  ['café',['Atendiendo el café']],
  ['bandeja',['Sirviendo comidas']],
  ['consulta',['Atendiendo consulta','Orientando en salud']],
- ['paciente',['En consulta']],
+ ['paciente',['En consulta','En consulta en el puesto','En la fila del puesto']],
  ['ayuda',['Atendiendo accidente','Asistiendo pacientes','Apoyando cuidados','Dando primeros auxilios','Ayudando a un herido']],
  ['acompañamiento',['Acompañando a un herido','Esperando ayuda para cargar']],
  ['socorro',['Pidiendo ayuda','Pidiendo ayuda a gritos','Avisando en el puesto de salud']],
  ['espera médica',['Esperando al personal de salud']],
  ['desvelo',['Desvelo']],
  ['porte',['Cargando a un herido al puesto']],
- ['caja',['Transportando mercancía','Abasteciendo tienda']]
+ ['caja',['Transportando mercancía','Abasteciendo tienda','Recogiendo el puesto']]
 ])
 
 // Intervienen otros módulos. No añadir un segundo objeto en oficios.js.
 groups(other,[
  ['agua',['Regando']],
  ['lupa',['Inspeccionando','Revisando']],
- ['azada',['Preparando terreno','Volteando compost','Tumbando monte','Manteniendo vía','En la huerta']],
+ ['azada',['Preparando terreno','Volteando compost','Tumbando monte','Manteniendo vía','En la huerta','Pagando comida con trabajo']],
  ['cosecha',['Cosechando']],
  ['siembra',['Sembrando']],
  ['juego',['En la cancha','Explorando','Juego compartido']],

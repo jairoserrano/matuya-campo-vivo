@@ -1,6 +1,6 @@
 """Recuerdos personales e información social. Actualizaciones por sustitución."""
 
-from . import aprendizaje
+from . import aprendizaje, viajes
 from .evidence import event
 
 
@@ -113,7 +113,7 @@ def alternative(w, a, p, d):
     ):
         return d
     if (
-        w["tick"] - d["tick"] < 30
+        w["tick"] - d["tick"] < viajes.patience(w, a, d)
         or w["minute"] > 1060
         or aprendizaje.mode(w) != d.get("learningMode")
     ):
@@ -129,7 +129,7 @@ def alternative(w, a, p, d):
     event(
         w,
         "replanificación",
-        "Sin avance en 30 minutos · " + d["selected"] + " → " + updated["selected"],
+        f"Sin avance en {w['tick'] - d['tick']} minutos · " + d["selected"] + " → " + updated["selected"],
         a["id"],
         a["home"],
     )

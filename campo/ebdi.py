@@ -6,7 +6,7 @@ from .metas import GOALS
 from . import aprendizaje as learn, criterios, obras, metasbdi
 from .incertidumbre import knob
 from .evidence import event
-from . import inmuebles, biografia, ferreteria, emociones
+from . import inmuebles, biografia, ferreteria, emociones, viajes
 
 # Las actividades exclusivas permiten confirmar la llegada y separar el viaje.
 TASKS = {
@@ -203,6 +203,7 @@ def agenda(w, a, p):
     metasbdi.offers(w, a, p, offer)
     learn.offer(w, a, options)
     obras.propose(w, a, options, TASKS[obras.JOB])
+    options = viajes.reachable(w, a, options)
     biografia.recall(w,a,p,options)
     joy, safe, hope = p["axes"]
     fuzzy = emociones.active(w, "difuso")
@@ -214,7 +215,7 @@ def agenda(w, a, p):
 
 
 def schedule(w, people):
-    if not enabled(w) or not 960 <= w["minute"] < 1080:
+    if not enabled(w) or not (viajes.EARLIEST if viajes.enabled(w) else 960) <= w["minute"] < 1080:
         return
     book = w["lab"]["socialBook"]["people"]
     for a in people.values():
@@ -251,7 +252,7 @@ def schedule(w, people):
 
 
 def proposals(w, residents=()):
-    if not enabled(w) or not 960 <= w["minute"] < 1020:
+    if not enabled(w) or not (viajes.EARLIEST if viajes.enabled(w) else 960) <= w["minute"] < 1020:
         return {}
     # Una solicitud presencial programada ocupa el turno antes del selector.
     from math import hypot
@@ -274,7 +275,7 @@ def proposals(w, residents=()):
         if p.get("intention", {}).get("day") == w["day"]:
             continue
         if (
-            w["minute"] < 960 + a["id"] % 30
+            w["minute"] < viajes.start(w, a) + a["id"] % 30
             or a.get("goal", -1) >= 0
             or a["uid"] in caring
             or a.get("houseTask")
@@ -325,7 +326,7 @@ def confirm(w, a, p):
         or d.get("done")
         or d.get("blocked")
         or d["day"] != w["day"]
-        or not 960 <= w["minute"] < 1080
+        or not (viajes.EARLIEST if viajes.enabled(w) else 960) <= w["minute"] < 1080
     ):
         return
     key = d["selected"]

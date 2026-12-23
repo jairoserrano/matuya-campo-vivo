@@ -33,6 +33,7 @@
 [Almacenamiento, deduplicación y recuperación](campo/ALMACENAMIENTO.md)
 
 [Sin magia: banco de alimentos, faltantes, cuenta externa, ferretería, granja y fábricas campesinas](campo/SIN_MAGIA.md)
+[Seis cambios de realismo: plaza, tendero, viajes, salud, gobierno que responde y siembra aprendida](docs/VIDA.md)
 
 [Diez frentes de la simulación · mantenimiento, empleo y decisiones públicas](campo/CIRCUITO.md)
 

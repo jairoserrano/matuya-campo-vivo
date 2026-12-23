@@ -46,7 +46,7 @@ export function workshopMenu(select){
  }
 }
 
-export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walking}){
+export function hover(canvas,{extra,camera,state,plots,roots,view,physics,tracked,walking}){
  const tip=document.createElement('div')
  tip.id='hoverTip';tip.setAttribute('role','tooltip');tip.hidden=true
  tip.style.cssText='position:fixed;z-index:30;pointer-events:none;max-width:300px;padding:7px 10px;border-radius:8px;background:rgba(18,38,33,.94);color:#f4efe2;font:12.5px/1.4 system-ui,sans-serif;white-space:pre-line;box-shadow:0 4px 14px rgba(0,0,0,.35)'
@@ -63,7 +63,7 @@ export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walk
    const h=f?w.homes?.[f.home-1]:w.homes?.find(h=>h.relatives?.some(r=>r.uid===uid))
    const person=f||h?.relatives.find(r=>r.uid===uid)
    if(!person)return ''
-   return (f?'C'+f.id:uid)+(h?' · '+h.name:'')+(person.age!=null?' · '+person.age+' años':'')+'\n'+(person.action||'Sin acción')+(person.cash!=null?'\n'+n(person.cash,1)+' UM':'')
+   return (f?'C'+f.id:uid)+(h?' · '+h.name:'')+(person.age!=null?' · '+person.age+' años':'')+'\n'+(person.action||'Sin acción')+(person.cash!=null?'\n'+n(person.cash,1)+' UM':'')+'\nClic: ¿por qué hizo esto?'
  }
  function plant(w,p){
    const [name,what,unit]=PLANT[p.kind]||[p.kind,'','']
@@ -77,7 +77,7 @@ export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walk
    const stored=['abono','compost','materiales','herramientas'].filter(k=>b[k]>0).map(k=>n(b[k],1)+' '+k).join(', ')
    const a=h.animals||{}
    const animals=[a.vacas?a.vacas+' vacas':'',a.gallinas?a.gallinas+' gallinas':''].filter(Boolean).join(', ')
-   return 'Casa '+h.name+' · '+(SIDE[h.side]||'')+'\n'+(h.members?.length||0)+' personas · vivienda '+n(h.condition)+' %'+(h.tools!=null?' · '+h.tools+' herramientas':'')+(animals?'\n'+animals:'')+(stored?'\nGuardado: '+stored:'')
+   return 'Casa '+h.name+' · '+(SIDE[h.side]||'')+'\n'+(h.members?.length||0)+' personas · vivienda '+n(h.condition)+' %'+(h.tools!=null?' · '+h.tools+' herramientas':'')+(animals?'\n'+animals:'')+(stored?'\nGuardado: '+stored:'')+(extra?.house(w,h)||'')
  }
  function plot(w,i){
    const z=w.plots[i]
@@ -97,6 +97,8 @@ export function hover(canvas,{camera,state,plots,roots,view,physics,tracked,walk
    if(uid)return person(w,uid)
    if(!ray.ray.intersectPlane(ground,point))return ''
    const near=(x,y,r)=>Math.hypot(point.x-x,point.y-y)<r
+   const scene=extra?.describe(w,point.x,point.y)
+   if(scene)return scene
    for(const p of Object.values(factories(w)||{}))if(located(p)&&near(p.x,p.y,1.1))return plant(w,p)
    for(const h of w.homes||[]){
      if(w.lab?.flags?.sinMagia&&h.animals?.gallinas&&near(h.x+.9,h.y+1.1,.65))return 'Gallinero de '+h.name+'\n'+h.animals.gallinas+' gallinas · huevos para la casa'

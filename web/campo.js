@@ -41,6 +41,8 @@ import {serverUpdates} from './actualizacion.js'
 import {herds} from './ganado.js'
 import {farmyard} from './granja.js'
 import {hover,workshopMenu} from './tooltip.js'
+import {scenes} from './escenas.js'
+import {reasons} from './porque.js'
 import {loading,warmShaders} from './arranque.js'
 const $=id=>document.getElementById(id)
 const canvas=$('worldCanvas'),scene=new T.Scene()
@@ -183,6 +185,7 @@ porch.position.set(-7.62,4.05,1.39);if(!boot.town)scene.add(porch)
 await startup.stage('Preparando el horizonte…')
 const ambience=await startup.build(environmentSteps(scene,grid,boot,sun,hemi,renderer,$('sky')))
 const yard=farmyard(scene,floor,grid)
+const daily=scenes(scene,floor)
 function lighting(hour,day){
  ambience.light(hour,day)
  const change=T.MathUtils.smoothstep
@@ -403,6 +406,7 @@ function updatePeople(w){
  const bins=drawWaste.update(w,furniture)
  grid.physics.displays(furniture.concat(bins))
  yard.draw(w,herd)
+ daily.update(w)
  trucks.update(w)
  sample(w,performance.now(),sidewalks)
  residents.update(w)
@@ -613,6 +617,9 @@ function locate(p){
    $('message').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('message').hidden=true,3500)
  }
 }
+// Tocar a alguien abre sus razones. En un corte histórico solo hay retrato.
+const why=reasons((uid)=>inspect(uid))
+const ask=(uid,house)=>cut||!uid?inspect(uid,house):why.open(uid)
 function inspect(uid,house){
  if(!boot.lab||!state)return
  if(document.pointerLockElement)document.exitPointerLock()
@@ -769,7 +776,7 @@ canvas.addEventListener('pointerup',e=>{
  if($('cameraMode').value==='walk')return
  if(boot.lab){
    const uid=hitPerson(ray.ray,humanRoots(),view,grid.physics,tracked)
-   if(uid){inspect(uid);return}
+   if(uid){ask(uid);return}
  }
  if(view.hit(ray.ray))return
  const index=hitPlot(ray.ray,plots)
@@ -784,8 +791,10 @@ canvas.addEventListener('dblclick',e=>{
 })
 let roots=[]
 const humanRoots=()=>roots
-const contextual=interaction(grid.physics,view,inspect,choose)
-hover(canvas,{camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
+const contextual=interaction(grid.physics,view,ask,choose)
+hover(canvas,{extra:daily,camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
+$('followWhy').onclick=()=>tracked&&why.open(tracked.person.uid||'C'+tracked.person.id)
+$('followWhy').hidden=!!cut
 const factoryDestinations=workshopMenu($('destinations'))
 const tourFrame=visit(canvas,controls,()=>state,release,!cut&&boot.town&&boot.shop)
 // Primera entrada de cada cuenta: la visita guiada arranca sola, una vez.

@@ -359,6 +359,9 @@ def food(w, a, p):
         return "served"
     if not w["lab"]["flags"].get("commerce"):
         return "disabled"
+    from . import tendero
+    if not tendero.is_open(w):
+        return "empty"
     s = w["shop"]
     market = p["site"] == "mercado"
     qty = 0.45 if market else panaderia.KG

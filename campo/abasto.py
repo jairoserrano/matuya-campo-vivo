@@ -217,6 +217,7 @@ def observe(w):
         if e["leg"] == 1:
             e["leg"] = 2
             e["action"] = None
+            pick_up(w, a, e["place"])
             continue
         h = w["homes"][e["home"] - 1]
         bodega(h)[e["item"]] += e["qty"]
@@ -225,6 +226,17 @@ def observe(w):
               amount=e["qty"])
         if e["item"] in ("abono", "compost"):
             spread(w, h, a)
+
+
+def pick_up(w, a, place="tienda"):
+    """Juntar mandados (opción `viajes`): en una ida se recoge todo lo que la casa tiene en ese lugar."""
+    from . import viajes
+    if not enabled(w) or not viajes.enabled(w):
+        return
+    for e in state(w)["errands"]:
+        if e["home"] == a["home"] and e["leg"] == 1 and e["place"] == place and e["day"] <= w["day"]:
+            e.update(leg=2, action=None)
+            viajes.paces(w)["combined"] += 1
 
 
 def spread(w, h, a):

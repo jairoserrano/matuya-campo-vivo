@@ -3,7 +3,7 @@
 from math import hypot
 from .evidence import profile, stream, event
 from .trading import wallet, pay
-from . import externo, selva
+from . import externo, selva, tendero, salud
 
 JOBS = {"Comercio": (-6, 8), "Transporte": (21.5, 0), "Taller": (-22, -10)}
 FESTS = [
@@ -104,6 +104,7 @@ def day(w, people):
                 )
             if (
                 flags["households"]
+                and not salud.enabled(w)  # con `saludReal` cada enfermedad tiene causa
                 and not a["absent"]
                 and not p["ill"] > d
                 and stream(w, "health", d, a["id"]).random()
@@ -218,6 +219,7 @@ def day(w, people):
                 and not a.get("contract")
                 and not a["absent"]
                 and p["ill"] <= d
+                and not tendero.discouraged(w, p)
                 and not (
                     flags.get("socialLife")
                     and a["uid"] in l["socialBook"]["staff"].values()
@@ -395,7 +397,9 @@ def account(w):
             l["healthDays"] += 1
         if act in JOBS:
             p["shift"] += 1
-            if p["shift"] == 90:
+            if p["shift"] == 1 and not tendero.hires(w, a, act):
+                p.update(plan="", planned=0)  # no hay trabajo: se devuelve
+            elif p["shift"] == 90:
                 amount = round(3 + p["skill"], 2)
                 if externo.enabled(w):
                     # Sin magia: paga la tienda con su caja; si no alcanza, queda impago.

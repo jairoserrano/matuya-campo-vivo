@@ -145,6 +145,9 @@ class Exchange:
     def cash(self):
         """Caja disponible para comprar mercancía (con sinMagia, por encima de la reserva)."""
         from .circulacion import spendable
+        from .tendero import is_open
+        if not is_open(self.w):
+            return 0.0
         return spendable(self.w, self.s["cash"])
 
     def trade(self, kind, party, k, amount, price, incoming):

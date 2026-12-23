@@ -245,7 +245,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 <select id="follow" aria-label="Seguir habitante" hidden><option value="">Seguir a…</option>
 <option value="carrera">Niños corriendo</option><option value="ninas">Niñas</option><option value="ninos">Niños</option>
 <option value="mayores">Abuelas y abuelos</option><option value="mujeres">Mujeres</option><option value="hombres">Hombres</option></select></div>
-<div id="followText" hidden><strong id="followName"></strong> <a id="followBio">Ficha ↗</a>
+<div id="followText" hidden><strong id="followName"></strong> <a id="followBio">Ficha ↗</a> <button id="followWhy">¿Por qué?</button>
 <a href="paseo.html">Repetición diurna</a><button id="nextPerson">Siguiente</button><button id="stopFollow">Soltar</button></div>
 <div id="foot" hidden><div id="stick" aria-label="Caminar"><span></span></div><div id="reticle"></div><output id="contact" hidden></output><div id="footActions">
 <button id="jump" aria-keyshortcuts="Space">Saltar · Espacio</button>
@@ -404,13 +404,13 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "three": "./vendor/three.js",
     "./arranque.js": "./arranque.js?v=1",
     "./actualizacion.js": "./actualizacion.js?v=arranque1",
-    "./tooltip.js": "./tooltip.js?v=abasto2",
+    "./tooltip.js": "./tooltip.js?v=vida1",
     "./granja.js": "./granja.js?v=abasto2",
     "./talleres.js": "./talleres.js?v=abasto3",
     "./vida.js": "./vida.js?v=caribe3",
     "./explore.js": "./explore.js?v=caribe4",
-    "./laboratory.js": "./laboratory.js?v=caribe3",
-    "./banderas.js": "./banderas.js?v=abasto1",
+    "./laboratory.js": "./laboratory.js?v=vida1",
+    "./banderas.js": "./banderas.js?v=vida1",
     "./tactil.js": "./tactil.js?v=visor1",
     "./navigation.js": "./navigation.js?v=pie1",
     "./territory.js": "./territory.js?v=astas1",
@@ -449,7 +449,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./materiales.js": "./materiales.js?v=calle2",
     "./medidas.js": "./medidas.js?v=pie1",
     "./oficios.js": "./oficios.js?v=aseo1",
-    "./ocupaciones.js": "./ocupaciones.js?v=abasto3",
+    "./ocupaciones.js": "./ocupaciones.js?v=vida1",
     "./utensilios.js": "./utensilios.js?v=abasto3",
     "./pisada.js": "./pisada.js?v=toques1",
     "./cantera.js": "./cantera.js?v=jardin1",
@@ -458,4 +458,4 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./plaza.js": "./plaza.js?v=jardin1",
     "./rodaje.js": "./rodaje.js?v=plaza1"
   }
-}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=caribe3');else await import('./campo.js?v=caribe5')</script><script src="sesion.js?v=3"></script></html>
+}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=caribe3');else await import('./campo.js?v=vida1')</script><script src="sesion.js?v=3"></script></html>

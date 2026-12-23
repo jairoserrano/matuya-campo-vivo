@@ -21,6 +21,7 @@ Adaptaciones de Matuya (D):
 """
 
 from .evidence import stream
+from . import salud
 
 HEALTH_START = 100.0  # tesis (PeasantFamilyProfile.yml, health: 100)
 HEALTH_LOSS = 5.0  # puntos por día sin mínimo vital (tesis, decreaseHealth)
@@ -101,7 +102,7 @@ def day(w):
         f = home_factor(w, h)
         if unmet:
             h["health"] = max(0.0, h["health"] - HEALTH_LOSS)
-        elif h["health"] < 100:
+        elif h["health"] < 100 and not salud.grave(w, h["id"]):
             r = stream(w, "salud", h["id"], w["day"])
             h["health"] = min(100.0, h["health"] + r.uniform(0, HEALTH_RECOVERY) * f)
         n = max(1, plots.get(h["id"], 0))

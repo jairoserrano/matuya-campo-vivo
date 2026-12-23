@@ -415,6 +415,9 @@ def petitions(w):
     term = g["termStart"] or 0
     open_topics = {p["topic"] for p in g["petitions"] if p["day"] >= term}
     open_topics |= {p["topic"] for p in g.setdefault("assemblies", [])}
+    if w["lab"]["flags"].get("respuesta"):
+        # Una asamblea que no aprobó el tema no se repite antes de dos semanas (D).
+        open_topics |= {c["topic"] for c in g.get("decided", []) if c["result"] != "aprobada" and day - c["day"] < 14}
     for t, homes in sorted(counts.items()):
         if len(homes) >= N_PETITION and t not in open_topics:
             # CR-6: la junta convoca una asamblea para el día siguiente; allí se vota.

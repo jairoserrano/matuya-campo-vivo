@@ -262,6 +262,9 @@ def close(w, by, s, r, kind):
             elif level == "grave":
                 p["ill"] = max(p["ill"], w["day"] + 21)
                 p["injury"] = dict(until=w["day"] + 60, capacity=0.5)
+        if level == "grave" and p is not None and kind in ("Atención completada", "Sin atención"):
+            from . import salud
+            salud.injured(w, a, kind == "Atención completada")
     if kind == "Atención completada":
         st["byLevel"][level]["medical"] += 1
     if kind == "Sin atención":
