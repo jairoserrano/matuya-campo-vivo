@@ -51,6 +51,7 @@ GIFT_DAYS = 1.0  # días de comida que se regalan de una vez (D)
 VISITS = 3  # casas a las que se pregunta en una salida (D)
 PAUSE_MAX = 8  # días máximos sin volver a intentar vender (D)
 MEMORY = 30  # días que se recuerda quién vendía (D)
+EMPTY_DAYS = 3  # días sin volver a una puerta donde no había comida (D)
 SIGHT = 7.0  # distancia a la que se distingue un puesto (D)
 REACH = 1.3  # distancia para tratar con alguien (D)
 WAGE_HOUR = 0.5  # UM por hora de jornal: 4 UM por ocho horas (land.WAGE)
@@ -144,11 +145,14 @@ def opening(w):
         if not h.get("food") or not family(w, h["id"]):
             continue
         m = memory(h)
+        if base_stock(h) < viajes.low_days(w, LOW_DAYS) * need(h):
+            tendero.household(w, h)
         extra = spare(w, h)
         if extra >= MIN_LOAD:
             if fair and m["next"] <= w["day"] and not tendero.selling(w, h["id"]):
                 sellers.append(h)
-        elif base_stock(h) < viajes.low_days(w, LOW_DAYS) * need(h) and not any(t["home"] == h["id"] and t["purpose"] == "casa" for t in st["trips"]):
+        elif base_stock(h) < viajes.low_days(w, LOW_DAYS) * need(h) and not tendero.feeds(w, h) and not any(
+                t["home"] == h["id"] and t["purpose"] == "casa" for t in st["trips"]):
             st["trips"].append(trip(h["id"], "plaza" if fair else "puerta"))
     tendero.morning(w)
     # Los puestos son dieciséis y se turnan: quien no alcanza sitio vuelve a intentarlo otro día.
@@ -187,8 +191,6 @@ def worker(w, row, people):
     if a and faenas.free(w, a):
         return a
     if a and (row.get("basket") or row["leg"] not in ("ir", "plaza", "puerta")):
-        return None
-    if row.get("purpose") == "surtir":
         return None
     a = next((x for x in people.values() if x["home"] == row["home"] and x.get("age", 30) >= 15
               and faenas.free(w, x)), None)
@@ -254,15 +256,20 @@ def stall_of(w, home):
 
 def next_door(w, r, a):
     """A quién preguntarle: primero a quien se vio vender, luego a personas conocidas. Nadie más."""
+    from . import tendero
     h = w["homes"][r["home"] - 1]
     m = memory(h)
     m["sellers"] = {k: d for k, d in m["sellers"].items() if w["day"] - d <= MEMORY}
+    m["nothing"] = {k: d for k, d in m.get("nothing", {}).items() if w["day"] - d < EMPTY_DAYS}
     where = {f["id"]: f["home"] for f in w["farmers"]}
     known = [int(k) for k in sorted(m["sellers"], key=lambda k: (-m["sellers"][k], int(k)))]
     friends = sorted((u for u in profile(w, a)["contacts"] if u in where),
                      key=lambda u: (-w["lab"].get("trust", {}).get(f"{a['id']}-{u}", 0.0), u))
     for home in [*known, *(where[u] for u in friends)]:
-        if home != r["home"] and home not in r["seen"]:
+        # Quien surte una tienda busca a quien cosecha, no a otra tienda.
+        if r["purpose"] == "surtir" and tendero.selling(w, home):
+            continue
+        if home != r["home"] and home not in r["seen"] and str(home) not in m["nothing"]:
             if len(r["seen"]) < VISITS and w["minute"] < DOOR:
                 r["target"] = home
                 return
@@ -555,6 +562,8 @@ def door(w, r, a):
         note(w, "nobodyHome")
     else:
         store = tendero.selling(w, home)
+        if sum(store["stock"].values()) <= EPS if store else spare(w, g) <= EPS:
+            memory(w["homes"][r["home"] - 1]).setdefault("nothing", {})[str(home)] = w["day"]
         if store:
             deal(w, r, a, host, store["stock"], lambda k: store_price(w, store, k), wants(w, r))
         elif spare(w, g) > EPS:
@@ -564,7 +573,9 @@ def door(w, r, a):
                 deal(w, r, a, host, g["pantry"], lambda k: ask_price(w, g, k), wanted)
         else:
             memory(w["homes"][r["home"] - 1])["sellers"].pop(str(home), None)
-    if r["bought"] > need(w["homes"][r["home"] - 1]) or wants(w, r) <= 0.5:
+    # Para la casa basta con lo de un día; la tienda sigue preguntando hasta llenar la carga.
+    enough = r["purpose"] == "casa" and r["bought"] > need(w["homes"][r["home"] - 1])
+    if enough or wants(w, r) <= 0.5:
         r["leg"] = "casa"
 
 

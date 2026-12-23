@@ -313,6 +313,45 @@ def purse(w, home):
     return [store] if store else []
 
 
+def restocks(w, s):
+    """¿Sale hoy a surtir? Hace falta un dueño, plata en la caja y espacio en los estantes."""
+    return bool(person(w, s["owner"])) and sum(s["stock"].values()) <= STORE_STOCK / 2 and s["cash"] >= 10
+
+
+def household(w, h):
+    """La familia del tendero come de su propia tienda y le paga a la caja el precio de plaza.
+
+    Toma lo de pocos días y deja lo demás en los estantes. No cuenta como venta: una tienda que solo le
+    vende a su dueño también cierra.
+    """
+    from . import plaza, viajes
+    from .trading import pay, wallet
+    store = selling(w, h["id"])
+    if not store:
+        return
+    people = plaza.family(w, h["id"])
+    wanted = max(0.0, viajes.low_days(w, plaza.LOW_DAYS) * plaza.need(h) - plaza.base_stock(h))
+    for k in sorted((k for k in BASE if store["stock"].get(k, 0.0) > EPS), key=lambda k: plaza.local(w, k)):
+        price = plaza.local(w, k)
+        q = min(wanted, store["stock"][k], wallet(people) / price) if price > 0 else 0.0
+        if q > EPS:
+            pay(people, q * price)
+            store["cash"] += q * price
+            store["stock"][k] -= q
+            h["pantry"][k] = h["pantry"].get(k, 0.0) + q
+            wanted -= q
+
+
+def feeds(w, h):
+    """Un solo viaje alcanza para la tienda y la casa si la familia puede pagar su parte."""
+    from . import plaza
+    from .trading import wallet
+    store = selling(w, h["id"])
+    prices = [plaza.local(w, k) for k in BASE if plaza.local(w, k) > 0]
+    return bool(store and prices and restocks(w, store)
+                and wallet(plaza.family(w, h["id"])) >= plaza.need(h) * min(prices))
+
+
 def wants(w, r):
     store = selling(w, r["home"])
     if not store:
@@ -325,6 +364,8 @@ def receive(w, r):
     stock = store["stock"] if store else w["homes"][r["home"] - 1]["pantry"]
     for k, q in r["basket"].items():
         stock[k] = stock.get(k, 0.0) + q
+    if store:
+        household(w, w["homes"][r["home"] - 1])
 
 
 def signs(w):
@@ -392,11 +433,10 @@ def morning(w):
         return
     trips = plaza.state(w)["trips"]
     for s in state(w)["stores"]:
-        a = person(w, s["owner"])
-        if not a or sum(s["stock"].values()) > STORE_STOCK / 2 or s["cash"] < 10:
+        if not restocks(w, s):
             continue
         if any(t["home"] == s["home"] and t["purpose"] == "surtir" for t in trips):
             continue
         r = plaza.trip(s["home"], "plaza" if plaza.market_day(w) else "puerta", "surtir")
-        r["who"] = a["id"]
+        r["who"] = person(w, s["owner"])["id"]
         trips.append(r)

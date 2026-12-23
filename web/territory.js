@@ -2,6 +2,7 @@ import {fountainSpace} from './surtidores.js'
 import {buildNow} from './arranque.js'
 import {finishId as surface} from './materiales.js'
 import {lamppost,marketStalls,parkBench,sportsGround,ruralYard} from './plaza.js'
+import {parkBenches,schoolBenches} from './asientos.js'
 import {bouquet,flowerBed} from './jardines.js'
 import {carpentry,dwellingStyle} from './carpinteria.js'
 import {civicBuildings} from './equipamientos.js'
@@ -589,10 +590,9 @@ export function* territorySteps(scene,world,floor=null){
        tree(x+dx,y,1.34+rng()*.27)
        beds.push(flowerBed(craft,rng,x+dx,y+Math.sign(y)*.95,garden,flowers))
      }
-     // Bancos dentro del jardín, lejos del puesto del café.
-     parkBench(craft,x,Math.sign(y)*2.34,Math.sign(y),garden)
-
    }
+   // Bancos dentro del jardín, lejos del puesto del café.
+   for(const b of parkBenches)parkBench(craft,b.x,b.y,b.side,garden,b.width)
    fountainSpace(physics)
  }else{
  for(const sign of [-1,1]){
@@ -699,7 +699,7 @@ export function* territorySteps(scene,world,floor=null){
  block(white,-16,9.73,1.87,1.13,.12,1.08)
  for(const k of [0,1])block(0x217f74,-16,9.64,1.87,k?.24:.78,.08,k?.78:.24)
  const masts=flagSites(cx+hallRoof/2,hallFloor,civicFloor)
- for(const dx of [-1,1])parkBench(craft,17+dx,9,1,civicFloor,1.35,-dx*.277)
+ for(const b of schoolBenches)parkBench(craft,b.x,b.y,b.side,civicFloor,b.width,b.column)
  solid='Cancha'
  sportsGround(craft,carver,floor,baseLevel)
  solid='Templo'

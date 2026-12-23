@@ -16,6 +16,7 @@ import {skirtMaterial} from './faldas.js'
 import {workSpace} from './frente.js'
 import {rowStep} from './faena.js'
 import {approach,atCounter} from './filas.js'
+import {settle} from './asientos.js'
 import {rescue,carriedPatient} from './rescate.js'
 import {practice,recreation,hasBall} from './recreo.js'
 import {ballStep,radius as ballRadius} from './balon.js'
@@ -38,7 +39,7 @@ export function step(m,now,space,dt,floor,stopped){
  m.root.userData.absent=m.absent
  if(m.absent){m.rowOffset=null;return}
  if(m.row||m.rowOffset||m.rowStep||m.rowAngle!=null)rowStep(m,dt,stopped,space)
- if(m.service?.seat||m.cleanup||m.approach)approach(m,dt,stopped)
+ if(m.service?.seat||m.cleanup||m.rest||m.approach)approach(m,dt,stopped)
  space.place(m,stopped?0:dt,floor)
  m.root.userData.bike=m.bike
  pos.z=m.bike?
@@ -51,6 +52,7 @@ export function step(m,now,space,dt,floor,stopped){
    pace(m,dt,stopped)
  }
  if(m.service)atCounter(m)
+ if(m.rest)settle(m,dt,stopped)
  if(m.cleanup)m.cleanup.settled=!m.moving&&Math.hypot(pos.x-m.cleanup.x,pos.y-m.cleanup.y)<.081
 }
 
@@ -159,7 +161,7 @@ export function crowd(scene,sun,floor,lights,physics,passers){
    // Cuando se libera la cara y el esqueleto, conservar el mismo vuelo
    // y la misma zancada. A unos píxeles de diámetro basta la esfera del lote.
    const play=near&&hasBall(m)?ballStep(m.juggle??={},m.root,clock,m.moving,n,floor):null
-   const hip=play?.485:riding?ratio*hipOnBike(riding,scale.z)/scale.z:seated?.057:pelvisHeight(cycle,stride,running)
+   const hip=play?.485:riding?ratio*hipOnBike(riding,scale.z)/scale.z:seated?m.bench+.057:pelvisHeight(cycle,stride,running)
    const lift=hip-.503
    // Mantener la zancada y los brazos en la banda extendida, sin enviar
    // 64 caras por cada segmento que ocupa uno o dos píxeles.
@@ -208,7 +210,7 @@ export function crowd(scene,sun,floor,lights,physics,passers){
      }else if(play){
        jugglingFoot(target,side<0?play.turn:(play.turn+.5)%1,play.stride)
      }else if(seated){
-       target.y=-.371;target.z=.043;target.pitch=0
+       target.y=m.bench?-.235:-.371;target.z=.043;target.pitch=0
      }else ankleAt(target,side<0?cycle:(cycle+.5)%1,stride,strength,running)
      bendLeg(leg,knee,foot,hip,target.y,target.z,target.pitch)
      piece(legSmall,skirt?skin:pants,x,0,hip,1,1,1,leg.rotation.x,knee)
@@ -259,6 +261,7 @@ export function crowd(scene,sun,floor,lights,physics,passers){
    rig.root.userData.juggle=hasBall(m)?m.juggle??={}:null
    rig.root.userData.service=m.service
    rig.root.userData.cleanup=m.cleanup
+   rig.root.userData.bench=m.bench||0
    rig.root.position.copy(m.root.position)
    rig.root.quaternion.copy(m.root.quaternion)
    if(m.bike?.pitch)rig.root.rotateX(m.bike.pitch)
@@ -284,7 +287,8 @@ export function crowd(scene,sun,floor,lights,physics,passers){
  function collect(m,size,tracked){
    size*=m.root.scale.z
    m.size=size
-   m.seated=!!m.person.riding||m.person.action===carriedPatient||!m.moving&&(m.resting||atRest(m.person.action))
+   m.seated=!!m.person.riding||m.person.action===carriedPatient||!m.moving&&(m.rest?m.rest.settled:!m.standing&&(m.resting||atRest(m.person.action)))
+   m.bench=m.seated&&m.rest?.height?m.rest.height*m.rest.blend/m.root.scale.z:0
    m.focused=m===tracked||!!selected&&m.root.userData.uid===selected
    const weight=(m.person.riding?1.55:1)*(m.rig?(m.rig.medium?1.03:1.065):1)
    m.priority=m===tracked?Infinity:m.focused?Number.MAX_VALUE:size*weight

@@ -49,6 +49,7 @@ QUEUE = (-16.0, 8.5)  # puerta del puesto (auxilio.POST)
 STAFF = ("Atendiendo consulta", "Asistiendo pacientes")  # oficios.JOBS: Medicina y Enfermería
 DOSE = 1.5  # UM por tratamiento comprado fuera (D)
 STOCK_GOAL = 30  # tratamientos que el puesto intenta tener (D)
+KIT_SHARE = 0.5  # parte del fondo de la junta que puede ir a medicinas; el resto es para arreglos (D)
 CONTROL_DAYS = 45  # días entre controles de embarazo y de secuelas (D)
 BIRTH_RISK = 0.12  # complicación del parto sin controles (D)
 CONTROL_CUT = 0.02  # lo que baja cada control, hasta cuatro (D)
@@ -364,6 +365,8 @@ def attend(w, u, v, a, medic):
             st["stock"] -= 1
             treat(w, u)
             text = "recibió tratamiento"
+        elif kit_dose(w, u, v["home"]):
+            text = "recibió tratamiento del botiquín de la junta"
         else:
             text = prescribe(w, u, v["home"])
     else:
@@ -384,6 +387,9 @@ def prescribe(w, u, home):
     """Sin dosis en el puesto la familia la encarga afuera y la paga."""
     from .trading import pay, wallet
     family = [a for a in w["farmers"] if a["home"] == home]
+    b = board(w)
+    if b and home in b["homes"]:
+        b["told"] = b.get("told", 0) + 1  # la familia lo cuenta en la junta: así se entera de que faltan dosis
     if wallet(family) < DOSE:
         event(w, "faltante", f"{u} sin tratamiento: no hay en el puesto ni con qué comprarlo", home=home, amount=1)
         return "sin tratamiento"
@@ -394,13 +400,57 @@ def prescribe(w, u, home):
     return "la familia encargó la medicina"
 
 
+def board(w):
+    """La junta que quedó del convite del puesto, si la hay."""
+    from . import respuesta
+    return respuesta.state(w)["boards"].get("Centro de salud") if respuesta.enabled(w) else None
+
+
+def kit_dose(w, u, home):
+    """Botiquín de la junta: se paga la dosis y el fondo se recupera. A un hogar de la junta sin plata se le da."""
+    from .trading import pay, wallet
+    st, b = state(w), board(w)
+    if not b or st.get("kit", 0) < 1:
+        return False
+    family = [a for a in w["farmers"] if a["home"] == home]
+    if wallet(family) >= DOSE:
+        pay(family, DOSE)
+        b["fund"] += DOSE
+    elif home not in b["homes"]:
+        return False
+    st["kit"] -= 1
+    treat(w, u)
+    note(w, "kit")
+    return True
+
+
+def restock_kit(w):
+    """La junta compra tantas dosis como veces le contaron que faltaron, hasta donde alcance su fondo."""
+    st, b = state(w), board(w)
+    if not b or st["stock"] >= 1:
+        return
+    n = min(b.get("told", 0), int(b["fund"] * KIT_SHARE / DOSE))
+    if n > 0:
+        b["fund"] -= n * DOSE
+        b["told"] -= n
+        externo.salida(w, "medicinas", n * DOSE)
+        st["kit"] = st.get("kit", 0) + n
+        event(w, "salud", f"La junta del puesto compró {n} tratamientos para el botiquín", amount=n * DOSE)
+
+
 def supply(w):
     """06:00: llegan los encargos de ayer y el puesto repone con la partida de salud."""
     st = state(w)
     for o in [o for o in st["orders"] if o["day"] < w["day"]]:
         treat(w, o["uid"])
         st["orders"].remove(o)
+    buy_public(w)
+    restock_kit(w)
+
+
+def buy_public(w):
     from . import gobierno
+    st = state(w)
     gov = w["society"]["state"]
     n = STOCK_GOAL - int(st["stock"])
     if n <= 0 or not gov.get("enabled"):

@@ -236,6 +236,90 @@ class Tendero(unittest.TestCase):
         self.assertIsNone(tendero.selling(w, 1))
         self.assertAlmostEqual(money(w), um)
 
+    def store(self, cash=300.0, **stock):
+        w = self.shop()
+        s = dict(home=1, owner="C1", cash=cash, stock=stock, markup=0.15, since=w["day"], lastSale=w["day"], sales=0.0)
+        tendero.state(w)["stores"].append(s)
+        return w, s
+
+    def test_the_owners_family_eats_from_the_store_and_pays_it(self):
+        w, s = self.store(yam=60.0)
+        kg, um = food(w), money(w)
+        plaza.opening(w)
+        self.assertAlmostEqual(w["homes"][0]["pantry"]["yam"], 5 * plaza.LOW_DAYS)
+        self.assertAlmostEqual(s["stock"]["yam"], 60 - 5 * plaza.LOW_DAYS)  # lo demás queda para vender
+        self.assertGreater(s["cash"], 300)
+        self.assertEqual(s["sales"], 0)  # comer de lo propio no es una venta que mantenga abierta la tienda
+        self.assertAlmostEqual(food(w), kg)
+        self.assertAlmostEqual(money(w), um)
+
+    def test_one_trip_serves_the_store_and_the_house(self):
+        w, s = self.store()
+        kg, um = food(w), money(w)
+        plaza.opening(w)
+        self.assertEqual([r["purpose"] for r in plaza.state(w)["trips"]], ["surtir"])
+        morning(w)
+        self.assertGreater(w["homes"][0]["pantry"]["yam"], 5)
+        self.assertGreater(s["stock"]["yam"], 5)
+        self.assertAlmostEqual(food(w), kg)
+        self.assertAlmostEqual(money(w), um)
+
+    def test_a_family_that_cannot_pay_its_store_still_goes_out(self):
+        w, s = self.store()
+        w["farmers"][0]["cash"] = 0.0
+        plaza.opening(w)
+        self.assertEqual({r["purpose"] for r in plaza.state(w)["trips"]}, {"surtir", "casa"})
+
+    def test_another_adult_restocks_when_the_owner_cannot(self):
+        w, s = self.store()
+        w["farmers"].append(person(3, 1))
+        plaza.profile(w, w["farmers"][2]).update(social=.5, solidarity=.2, ambition=.5, trust=.6, contacts=[])
+        w["farmers"][0]["careDuty"] = dict(home=1)
+        plaza.opening(w)
+        r = plaza.state(w)["trips"][0]
+        people = {a["id"]: a for a in w["farmers"]}
+        self.assertEqual(plaza.worker(w, r, people)["id"], 3)
+        r.update(who=1, basket=dict(yam=4.0))  # con la carga encima, nadie más puede seguir el viaje
+        self.assertIsNone(plaza.worker(w, r, people))
+
+    def test_the_store_keeps_asking_until_it_is_stocked(self):
+        w, s = self.store()
+        r = plaza.trip(1, "puerta", "surtir")
+        r.update(who=1, target=2)
+        w["homes"][1]["pantry"]["yam"] = 25.0  # le sobran 15: más que la comida de un día, menos que un viaje
+        for a in w["farmers"]:
+            a.update(x=20.0, y=0.0)
+        plaza.door(w, r, w["farmers"][0])
+        self.assertGreater(r["bought"], plaza.need(w["homes"][0]))
+        self.assertEqual(r["leg"], "puerta")
+
+    def test_a_store_does_not_restock_at_another_store(self):
+        w, s = self.store()
+        tendero.state(w)["stores"].append(dict(s, home=2, owner="C2", stock={}))
+        plaza.memory(w["homes"][0])["sellers"] = {"2": w["day"]}
+        w["minute"] = 600
+        for purpose, target in (("surtir", None), ("casa", 2)):
+            r = plaza.trip(1, "puerta", purpose)
+            plaza.next_door(w, r, w["farmers"][0])
+            self.assertEqual(r["target"], target)
+
+    def test_nobody_returns_the_next_day_to_an_empty_store(self):
+        w, s = self.store()
+        s.update(home=2, owner="C2")
+        w["minute"] = 600
+        m = plaza.memory(w["homes"][0])
+        m["sellers"] = {"2": w["day"]}
+        for a in w["farmers"]:
+            a.update(x=20.0, y=0.0)
+        r = plaza.trip(1, "puerta")
+        r["target"] = 2
+        plaza.door(w, r, w["farmers"][0])
+        for days, target in ((1, None), (plaza.EMPTY_DAYS, 2)):
+            w["day"] = 10 + days
+            r = plaza.trip(1, "puerta")
+            plaza.next_door(w, r, w["farmers"][0])
+            self.assertEqual(r["target"], target)
+
 
 if __name__ == "__main__":
     unittest.main()

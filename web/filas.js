@@ -118,7 +118,7 @@ export function seating(w,duties,previous){
 // al mostrador a pie. El reloj de marcha y las colisiones son los mismos
 // que en la calle. Los cortes estáticos presentan la postura final.
 export function approach(m,dt,stopped){
- const s=m.service,seat=s?.seat??m.cleanup,pos=m.root.position
+ const s=m.service,seat=s?.seat??m.cleanup??m.rest,pos=m.root.position
  if(s)s.settled=false
  if(m.indoor||m.unplaced||m.person.riding||m.interrupted||m.path?.length>1||m.moving||m.row){
    m.approach=null

@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from campo import salud
+from campo import respuesta, salud
 from test_plaza import world, person, money
 
 
@@ -117,6 +117,61 @@ class Puesto(unittest.TestCase):
         salud.state(w)["stock"] = 1
         self.run_day(w)
         self.assertTrue(c["treated"])
+
+    def board(self, fund=0.0, homes=(1,)):
+        """Un puesto que arregló un convite tiene junta de usuarios."""
+        w = clinic()
+        w["lab"]["flags"].update(respuesta=True, gobierno=True)
+        b = dict(homes=list(homes), fund=fund, since=w["day"])
+        respuesta.state(w)["boards"]["Centro de salud"] = b
+        return w, b
+
+    def consult(self, w):
+        ill(w)
+        salud.state(w)["visits"]["C1"] = dict(who=1, home=1, kind="diarrea", severity=.5, arrived=w["tick"], minutes=0)
+        v = salud.state(w)["visits"]["C1"]
+        salud.attend(w, "C1", v, w["farmers"][0], w["farmers"][1])
+
+    def test_members_told_there_is_no_medicine_make_the_board_buy(self):
+        w, b = self.board(fund=6.0)
+        salud.supply(w)
+        self.assertEqual(b["fund"], 6.0)  # nadie le ha contado nada a la junta
+        self.consult(w)
+        self.assertEqual(b["told"], 1)
+        salud.supply(w)
+        self.assertEqual(salud.state(w)["kit"], 1)
+        self.assertAlmostEqual(b["fund"], 6.0 - salud.DOSE)
+        self.assertEqual(b["told"], 0)
+
+    def test_an_outsider_does_not_tell_the_board(self):
+        w, b = self.board(fund=6.0, homes=(2,))
+        self.consult(w)
+        self.assertFalse(b.get("told"))
+
+    def test_the_kit_treats_today_and_the_fund_recovers(self):
+        w, b = self.board()
+        salud.state(w)["kit"] = 1
+        cash = w["farmers"][0]["cash"]
+        self.consult(w)
+        self.assertEqual(salud.state(w)["kit"], 0)
+        self.assertEqual(salud.state(w)["cases"]["C1"]["treated"], w["day"])
+        self.assertAlmostEqual(b["fund"], salud.DOSE)
+        self.assertAlmostEqual(cash - w["farmers"][0]["cash"], salud.DOSE)
+
+    def test_a_member_without_money_gets_the_dose_and_an_outsider_does_not(self):
+        for homes, left in (((1,), 0), ((2,), 1)):
+            w, b = self.board(homes=homes)
+            salud.state(w)["kit"] = 1
+            w["farmers"][0]["cash"] = 0.0
+            self.consult(w)
+            self.assertEqual(salud.state(w)["kit"], left)
+            self.assertEqual(b["fund"], 0)
+
+    def test_public_doses_go_first(self):
+        w, b = self.board()
+        salud.state(w).update(stock=1, kit=1)
+        self.consult(w)
+        self.assertEqual((salud.state(w)["stock"], salud.state(w)["kit"]), (0, 1))
 
     def test_public_stock_needs_budget(self):
         w = clinic(budget=9.0)

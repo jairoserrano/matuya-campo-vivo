@@ -29,6 +29,24 @@ Lo que se midió en el pueblo antes de encenderlos (días 1242 a 1247):
 - Una persona avanza media cuadrícula por minuto. Desde una vereda alejada tarda más de una hora en llegar a
   la tienda, y a los 30 minutos cambiaba de plan.
 
+## Ajustes después de verlos funcionar
+
+Al seguir los viajes uno por uno aparecieron fallas de conducta. Se corrigió lo que hacía la gente, no las
+cantidades.
+
+- **Tiendas de barrio.** Quien tenía tienda hacía dos viajes, uno para la casa y otro para el negocio, y casi
+  nunca alcanzaba al segundo. Ahora la familia toma de sus estantes lo de pocos días y le paga a la caja el
+  precio de plaza; eso no cuenta como venta. Si quien atiende está cuidando a un niño, sale otra persona
+  adulta de la casa. El viaje sigue de puerta en puerta hasta completar la carga.
+- **A quién se le pregunta.** Los tenderos iban a surtirse a otras tiendas, también vacías. Ahora buscan a
+  quien cosecha. Y nadie vuelve durante tres días a una puerta donde no encontró comida.
+- **Botiquín de la junta.** Si el puesto se arregló con un convite, su junta de usuarios compra dosis cuando
+  sus hogares le cuentan que no había. Usa hasta la mitad de su fondo. Quien recibe la dosis la paga y el
+  fondo se recupera; a un hogar de la junta sin plata se le da. Las dosis públicas se gastan primero.
+
+El fiado y el trueque no se tocaron. Aparecen solo cuando la familia no puede pagar de contado, y hoy todas
+pueden.
+
 ## Qué ver en el mapa
 
 - Puestos con toldo en la plaza. El montón de cada producto baja a medida que se vende.

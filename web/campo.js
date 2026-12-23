@@ -43,6 +43,7 @@ import {farmyard} from './granja.js'
 import {hover,workshopMenu} from './tooltip.js'
 import {scenes} from './escenas.js'
 import {reasons} from './porque.js'
+import {seats} from './asientos.js'
 import {loading,warmShaders} from './arranque.js'
 const $=id=>document.getElementById(id)
 const canvas=$('worldCanvas'),scene=new T.Scene()
@@ -115,6 +116,7 @@ const drawWaste=sanitation(scene,floor,grid.physics)
 const drawShops=shopfronts(scene,grid)
 const detail=scaleDetail(grid,sun)
 const sidewalks=walkingSpace(grid.physics)
+const resting=seats({streets:grid.land?.streets,town:boot.town,floor,routes:grid.physics.routes,space:sidewalks})
 const passers=separation(grid.physics)
 let readyCounters
 const arrivals={}
@@ -446,6 +448,9 @@ function updatePeople(w){
    a.resting=!!waiting||f.reason==='Pausa de mediodía'
    a.gathering=boot.town&&f.action==='En encuentro vecinal'
    a.eating=f.action==='Almorzando'
+   const rest=resting.find(f,f.uid||'C'+f.id,f.reason==='Pausa de mediodía')
+   a.standing=rest==='pie'
+   a.rest=rest&&!a.standing?rest:null
    const cow=f.action==='Ordeñando'&&herd.get(w.homes?.[f.home-1]?.pasture)?.[0]
    a.milking=cow?cow.udder:null
    a.service=service(f)
@@ -470,6 +475,7 @@ function updatePeople(w){
    if(a.card.firstChild.title!==title)a.card.firstChild.title=title
  })
  walkers.push(...movingWalkers)
+ resting.forget(new Set(w.farmers.map(f=>f.uid||'C'+f.id)))
  roots=[...Array.from(agents.values(),a=>a.root),...residents.roots()]
  if(overviewMode){
    const summary=Object.entries(w.yieldByCrop).map(([kind,kg])=>names[kind]+' '+Math.round(kg).toLocaleString('es-CO')+' kg').join(' · ')

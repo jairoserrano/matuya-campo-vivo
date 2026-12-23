@@ -380,13 +380,15 @@ export function fieldPose({root,body,head,legs,knees,feet,arms,elbows,elder,chil
    const factor=riding?cycleScale(riding):0
    const passenger=riding==='Moto'&&action==='Pasajero'
    const seat=riding?factor*hipOnBike(riding,root.scale.z)/root.scale.z:crouch?.307:0
-   const hip=seat||(.057*sit+(1-sit)*pelvisHeight(cycle,stride,running))
+   // En una banca la cadera queda sobre los listones y las rodillas se doblan.
+   const bench=seat?0:(root.userData.bench||0)
+   const hip=seat||((.057+bench)*sit+(1-sit)*pelvisHeight(cycle,stride,running))
    const swing=Math.cos(cycle*TAU)*strength
    const idle=seat||work||pushing?0:(1-strength)*(1-sit)
    body.scale.z=.938+(!riding&&!work&&!crouch?.006*calm*(1-strength):0)
    const upright=elder?.092:.015+strength*(running?.15:.046)
    body.rotation.x=passenger?.17:riding?Math.min(.736,.51*factor/root.scale.y):crouch?.43:pushing?.209:work?(usesHands(action)?.09:.28):
-     upright*(1-sit)+(sleep?.31:.19)*sit+.65*sit*(1-sit)
+     upright*(1-sit)+(sleep?.31:bench?.045:.19)*sit+.65*sit*(1-sit)
    body.rotation.z=seat?0:(pushing?.038:.102)*swing
    body.rotation.y=seat?0:.024*Math.sin(cycle*TAU)*strength+(.006*calm+restLean)*idle
    if(riding)pelvis(body,hip)
@@ -405,7 +407,7 @@ export function fieldPose({root,body,head,legs,knees,feet,arms,elbows,elder,chil
        ride(i,hip,riding,crank,factor,passenger)
        continue
      }else if(sit){
-       y=(child?-.316:-.371)*sit+k*restStep*idle;z=ankle
+       y=(bench?-.235:child?-.316:-.371)*sit+k*restStep*idle;z=ankle
      }else if(crouch){
        y=i?-.297:.23;z=ankle
      }else{
@@ -423,7 +425,7 @@ export function fieldPose({root,body,head,legs,knees,feet,arms,elbows,elder,chil
      // Al relajarse, los antebrazos descansan a los lados de las rodillas.
      for(let i=0;i<2;i++){
        const k=i?1:-1
-       grasp(i,k*.145,-.086-.143*sit,hip+.018+.122*sit)
+       grasp(i,k*(bench?.1:.145),-.086-(bench?.07:.143)*sit,hip+.018+(bench?.052:.122)*sit)
      }
    }
    if(caneStick){

@@ -79,12 +79,18 @@ Las categorías proceden de las tablas de [oficios](../campo/oficios.py), [turno
 | Recuperándose de una caída, Esperando traslado, Esperando auxilio, Inconsciente | Reposo. En carretera se admite la posición del aviso. La inconsciencia usa los ojos cerrados. |
 | Comiendo, Desayunando, Almorzando, Cenando, Bebiendo agua | Plato y cuchara o vaso si el cuerpo es visible. |
 | Aseándose, Desvelo | Secarse las manos con una tela o cubrir un bostezo. |
-| Descansando, En reposo, Recuperándose, Descanso voluntario, Pausa fisiológica, Siesta, Durmiendo | Descanso según el apoyo disponible. El sueño visible incluye cierre de ojos. |
+| Descansando, En reposo, Recuperándose, Descanso voluntario, Pausa fisiológica, Siesta, Durmiendo | Descanso según el apoyo disponible. El sueño visible incluye cierre de ojos. Al aire libre se busca una banca, la orilla de un jardín o el pasto. |
 | Pidiendo alimento, Buscando contacto | Movimiento leve de la cabeza del bebé, siempre vestido. |
 | Libre, En espera, Tiempo libre | Postura neutra con respiración y mirada. |
 | Cuidando, Cocinando, Despertando, Fuera del pueblo | Se conserva el estado de interior o ausencia. Los modelos de calle no deben fabricar otra ubicación. |
 
 La visibilidad sigue los datos de la partida. [replay.py](../campo/replay.py) omite las coordenadas de campesinos en interiores y utiliza la posición de mapa de los familiares. Esto explica que pueda haber muchas personas durmiendo o en clase sin cuerpos visibles en la calle. «En la huerta» tiene una excepción de presentación junto al hogar. Para un episodio que carece de las coordenadas, apoyos, ocupantes o insumos pertinentes se conserva la información disponible. Una postura individual de ayuda no garantiza el contacto exacto de varios cuerpos separados por las posiciones discretas de la simulación.
+
+## Dónde se sienta la gente
+
+Quien descansa o almuerza afuera camina hasta dos pasos y medio para sentarse ([asientos.js](../web/asientos.js)). Prefiere una banca del parque o de la escuela, después la orilla de un jardín, de frente a la plaza, y después el pasto junto a la vía. Nadie se sienta en la calzada: si no hay dónde, espera de pie. Quien ya está en su patio o en su parcela se sienta allí mismo. Dos personas no comparten puesto. En tiempo libre se usa la plaza si está al lado.
+
+Quien está herido conserva el lugar donde cayó. El cambio es solo del dibujo: el motor mantiene la posición y la hora de cada persona.
 
 ## Cómo se verificó
 

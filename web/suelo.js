@@ -64,7 +64,12 @@ export function footing(){
    const k=key(cell(x),cell(y))
    return .002+level(fixed.get(k),x,y,base?base(x,y):-.13)
  }
- return {tile,plot,ramp,terrain,height,trailGaps}
+ // Pasto sin pavimento, camino, patio ni parcela encima.
+ function grass(x,y){
+   const z=base?base(x,y):-.13
+   return level(fixed.get(key(cell(x),cell(y))),x,y,z)===z
+ }
+ return {tile,plot,ramp,terrain,height,grass,trailGaps}
 }
 
 // Una traza de pisadas es desgaste, no un escalón. Solo cambia cuando el
