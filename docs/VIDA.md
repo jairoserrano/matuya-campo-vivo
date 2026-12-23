@@ -53,7 +53,8 @@ pueden.
 - «Tienda de barrio» sobre la casa que abrió una, y «Tienda cerrada» si la principal quebró.
 - Carrotanque, obras con porcentaje de avance y bloques que se gastan, y gente protestando en la alcaldía.
 - Fila en el puesto de salud. El rótulo de cada casa dice quién está enfermo y cuántos días lleva sin agua.
-- Al tocar a una persona se abre **¿Por qué hizo esto?**: qué quería, qué sabía y qué descartó
+- Al tocar a una persona la cámara la acompaña y se abre **¿Por qué hizo esto?**: qué quería, qué sabía y qué descartó.
+  En una pantalla angosta queda en el botón **¿Por qué?** para no taparla
   (`campo/porque.py`, ruta `/porque?uid=`). Solo usa lo que esa persona sabe.
 
 ## Límites conocidos

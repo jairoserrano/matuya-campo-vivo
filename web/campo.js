@@ -632,7 +632,7 @@ function locate(p){
    $('message').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('message').hidden=true,3500)
  }
 }
-// Tocar a alguien abre sus razones. En un corte histórico solo hay retrato.
+// Tocar a alguien abre sus razones y la cámara la acompaña. En un corte histórico solo hay retrato.
 const why=reasons((uid)=>inspect(uid))
 const ask=(uid,house)=>cut||!uid?inspect(uid,house):why.open(uid)
 function inspect(uid,house){
@@ -651,16 +651,53 @@ function inspect(uid,house){
 }
 
 let tracked=null,restSince=0
+// A quién se pulsó. La cámara la acompaña aunque entre a una casa o suba a un vehículo.
+let chosen=null,chosenAt=-Infinity,aim=null,ride=null
 const follow=$('follow'),caption=$('followText')
 follow.hidden=!boot.lab
 function release(){
  figures.select()
  tracked=null;view.untrack()
+ chosen=aim=ride=null;$('nextPerson').hidden=false
  follow.value='';caption.hidden=true
  document.body.classList.remove('tracking')
 }
+const uidOf=p=>p.uid||'C'+p.id
+const personOf=uid=>{
+ const f=state.farmers.find(p=>uidOf(p)===uid)
+ if(f)return f
+ for(const h of state.homes||[]){const r=h.relatives.find(r=>r.uid===uid);if(r)return r}
+}
+const modelOf=uid=>{
+ for(const a of agents.values())if(uidOf(a.person)===uid)return a
+ for(const m of residents.models())if(m.person.uid===uid)return m
+}
+function accompany(uid){
+ release()
+ chosen=uid;chosenAt=performance.now()
+ figures.select(uid)
+ caption.hidden=false;$('nextPerson').hidden=true
+ document.body.classList.add('tracking')
+ $('actors').checked=true
+ $('isolate').checked=false
+ describe();escort()
+}
+// En cada cuadro: la persona si se ve, su vehículo si viaja, o la puerta por donde entró.
+function escort(){
+ if(!chosen)return
+ const m=modelOf(chosen),u=m?.root.userData
+ tracked=m?.root.parent&&!u.indoors&&!u.absent?m:null
+ const next=tracked?.root||ride
+ if(next){
+   if(aim!==next){aim=next;view.accompany(next)}
+ }else if(aim&&!aim.still){
+   aim={still:true,position:aim.position.clone(),scale:{z:aim.scale.z}}
+   view.accompany(aim)
+ }
+}
 function followPerson(group,next=false){
  if(!group||!state)return release()
+ chosen=aim=ride=null;$('nextPerson').hidden=false
  restSince=0
  const choices=[...residents.models(),...agents.values()].filter(m=>{
    const r=m.person
@@ -693,7 +730,21 @@ function followPerson(group,next=false){
  view.track(tracked.root)
  describe()
 }
+function introduce(p,service,inside){
+ $('followName').textContent=[p.uid,p.role,p.age!=null&&p.age+' años',!inside&&p.gait,serviceTitle(service,p.action),inside&&'adentro',p.passage].filter(Boolean).join(' · ')
+ $('followBio').hidden=false
+ $('followBio').href='generaciones.html?uid='+p.uid+(cut?'&tick='+state.tick:'')
+}
 function describe(){
+ if(chosen){
+   const p=personOf(chosen)
+   // Quien muere o se va del pueblo deja de seguirse.
+   if(!p)return release()
+   const m=modelOf(chosen)
+   ride=trucks.vehicleOf(p)
+   introduce({...p,uid:chosen},m?.service,!ride&&!(m?.root.parent&&!m.root.userData.indoors))
+   return
+ }
  if(!follow.value)return
  if(!tracked||tracked.person.indoors||!tracked.root.parent){
    followPerson(follow.value)
@@ -704,16 +755,14 @@ function describe(){
    if(!restSince)restSince=performance.now()
    if(performance.now()-restSince>5500){followPerson(follow.value);return}
  }else restSince=0
- $('followName').textContent=[p.uid,p.role,p.age+' años',p.gait,serviceTitle(tracked.service,p.action),p.passage].filter(Boolean).join(' · ')
- $('followBio').hidden=false
- $('followBio').href='generaciones.html?uid='+p.uid+(cut?'&tick='+state.tick:'')
+ introduce(p,tracked.service)
 }
 follow.onchange=()=>followPerson(follow.value)
 $('nextPerson').onclick=()=>followPerson(follow.value,true)
 $('stopFollow').onclick=release
 for(const id of ['cameraMode','destinations','sector','parcel','actors'])$(id).addEventListener('change',release,true)
 $('map').addEventListener('click',release,true)
-window.addEventListener('keydown',e=>{if(tracked&&['Escape','w','a','s','d'].includes(e.key)&&!dialog.open)release()})
+window.addEventListener('keydown',e=>{if((tracked||chosen)&&['Escape','w','a','s','d'].includes(e.key)&&!dialog.open)release()})
 
 let requested=new URLSearchParams(location.search).get('seguir')
 let destination=new URLSearchParams(location.search).get('uid')
@@ -789,16 +838,23 @@ canvas.addEventListener('pointerup',e=>{
  const box=canvas.getBoundingClientRect(),ray=new T.Raycaster()
  ray.setFromCamera({x:(e.clientX-box.left)*2/box.width-1,y:1-(e.clientY-box.top)*2/box.height},camera)
  if($('cameraMode').value==='walk')return
+ // El segundo toque de un doble clic no debe soltar a quien se acaba de escoger.
+ if(performance.now()-chosenAt<450)return
  if(boot.lab){
    const uid=hitPerson(ray.ray,humanRoots(),view,grid.physics,tracked)
-   if(uid){ask(uid);return}
+   if(uid){
+     if(!cut)accompany(uid)
+     // En una pantalla angosta el panel taparía a la persona: queda en el botón «¿Por qué?».
+     if(cut||innerWidth>810)ask(uid)
+     return
+   }
  }
  if(view.hit(ray.ray))return
  const index=hitPlot(ray.ray,plots)
  if(index>=0)choose(index)
 })
 canvas.addEventListener('dblclick',e=>{
- if($('cameraMode').value==='walk')return
+ if($('cameraMode').value==='walk'||performance.now()-chosenAt<900)return
  const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster()
  ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera)
  const point=ray.ray.intersectPlane(new T.Plane(vec(0,0,1),0),vec())
@@ -808,7 +864,7 @@ let roots=[]
 const humanRoots=()=>roots
 const contextual=interaction(grid.physics,view,ask,choose)
 hover(canvas,{extra:daily,camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
-$('followWhy').onclick=()=>tracked&&why.open(tracked.person.uid||'C'+tracked.person.id)
+$('followWhy').onclick=()=>{const uid=chosen||tracked&&uidOf(tracked.person);if(uid)why.open(uid)}
 $('followWhy').hidden=!!cut
 const factoryDestinations=workshopMenu($('destinations'))
 const tourFrame=visit(canvas,controls,()=>state,release,!cut&&boot.town&&boot.shop)
@@ -863,6 +919,7 @@ renderer.setAnimationLoop(now=>{
  }
  if(!$('foot').hidden&&(!stopped||invalidate))grid.physics.people($('actors').checked?humanRoots():[])
  tourFrame(dt)
+ escort()
  const changed=view.frame(now,dt)||graphics.changed()
  // Con el reloj parado la cámara, los paneles y la visita siguen respondiendo.
  // No repetir el mismo dibujo si está en pausa o en un corte del archivo.

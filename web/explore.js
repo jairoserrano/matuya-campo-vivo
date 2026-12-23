@@ -1,3 +1,4 @@
+import {companion} from './acompanar.js'
 import {navigation} from './navigation.js'
 import * as T from 'three'
 import {places} from './territory.js'
@@ -254,22 +255,24 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
    pathsLayer.style.display=paths?'block':'none'
    if(paths){clear();visit(1);update(society)}
  }
- let tracking=null
+ const chase=companion(controls,()=>camera)
+ controls.addEventListener('start',chase.yield)
  function track(g){
-   flight=null;onMap=false;nav.set('orbit');tracking=g
-   const p=g.position
-   controls.target.set(p.x,p.y,p.z+.56*g.scale.z)
-   camera.position.set(p.x+.52,p.y-1.77,p.z+1.02)
+   flight=null;onMap=false;nav.set('orbit')
+   chase.follow(g,{here:vec(.52,-1.77,1.02-.56*g.scale.z)})
    controls.update()
  }
- function untrack(){tracking=null}
+ // Acompañar a quien se pulsó, o a la puerta o el vehículo donde está.
+ function accompany(g){
+   const distant=nav.snapshot().mode!=='orbit'
+   flight=null;onMap=false;nav.set('orbit')
+   chase.follow(g,{distant,instant:matchMedia('(prefers-reduced-motion: reduce)').matches})
+ }
+ const untrack=chase.stop
  const worldMatrix=new T.Matrix4(),projection=new T.Matrix4()
  let wasSelected,wasIsolated,labelsVisible,hadPaths
  function frame(now,dt){
-   if(tracking){
-     const p=tracking.position,delta=p.clone().setZ(p.z+.56*tracking.scale.z).sub(controls.target)
-     controls.target.add(delta);camera.position.add(delta)
-   }
+   const tracking=chase.frame(now)
    if(flight){
      const f=flight,u=clamp((now-f.start)/580,0,1),t=u*u*(3-2*u)
      controls.target.lerpVectors(f.at,f.target,t)
@@ -334,6 +337,6 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
    $('centerDot').setAttribute('cx',t.x);$('centerDot').setAttribute('cy',-t.y)
    return true
  }
- return {get width(){return width},get height(){return height},space,mini,track,untrack,open,recover:nav.recover,face:nav.face,resize,focus,hit,frame,update,centered,textVisible,pixels,
+ return {get width(){return width},get height(){return height},space,mini,track,accompany,untrack,open,recover:nav.recover,face:nav.face,resize,focus,hit,frame,update,centered,textVisible,pixels,
    snapshot:nav.snapshot,restore(s){onMap=false;flight=null;nav.restore(s)}}
 }

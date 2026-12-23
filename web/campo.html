@@ -355,7 +355,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 </div><h3>Movimientos</h3><small id="history"></small>
 <small>UM = unidades monetarias simuladas. Los totales se acumulan desde la activación del modelo social.</small>
 </div>
-<div id="farmPanel"><details id="tip"><summary>Cómo explorar el mapa</summary>En Estratégica arrastra para moverte y gira con dos dedos o el botón derecho. Mantén ⌘ en Mac o Ctrl y gira la rueda para acercar o alejar la zona bajo el puntero. También puedes mantener la tecla y arrastrar hacia arriba o abajo. En 3D libre arrastra para girar y desplaza con dos dedos. En A pie arrastra para mirar y usa las flechas o WASD. Pellizca para acercar. Vista general vuelve a Estratégica. Con trackpad desliza dos dedos para mover el mapa y pellizca para acercar. En Enfoque y capas puedes invertir el deslizamiento o elegir Ratón para usar la rueda como zoom. Pulsa un edificio o su nombre para abrirlo. ⇄ muestra intercambios, ⬡ activa hexágonos y ⛶ amplía el mapa.</details><small id="weather"><span id="rain"></span> <span id="evaporation"></span> <span id="harvest"></span></small>
+<div id="farmPanel"><details id="tip"><summary>Cómo explorar el mapa</summary>Pulsa a una persona para acompañarla con la cámara; suéltala con Esc. En Estratégica arrastra para moverte y gira con dos dedos o el botón derecho. Mantén ⌘ en Mac o Ctrl y gira la rueda para acercar o alejar la zona bajo el puntero. También puedes mantener la tecla y arrastrar hacia arriba o abajo. En 3D libre arrastra para girar y desplaza con dos dedos. En A pie arrastra para mirar y usa las flechas o WASD. Pellizca para acercar. Vista general vuelve a Estratégica. Con trackpad desliza dos dedos para mover el mapa y pellizca para acercar. En Enfoque y capas puedes invertir el deslizamiento o elegir Ratón para usar la rueda como zoom. Pulsa un edificio o su nombre para abrirlo. ⇄ muestra intercambios, ⬡ activa hexágonos y ⛶ amplía el mapa.</details><small id="weather"><span id="rain"></span> <span id="evaporation"></span> <span id="harvest"></span></small>
 <div class="line"><h2 id="title">Parcela</h2><button id="zoom"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4 M16 16L21 21 M8 11H14 M11 8V14"/></svg>Acercar</button></div>
 <div id="details">
  <div class="cropLine"><strong id="cropTitle"></strong> <span id="community"></span></div>
@@ -394,7 +394,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 <script type="importmap">{
   "imports": {
     "./movilidad.js": "./movilidad.js?v=buses1",
-    "./carga.js": "./carga.js?v=buses1",
+    "./carga.js": "./carga.js?v=seguir1",
     "./trading.js": "./trading.js?v=buses1",
     "./gestos.js": "./gestos.js?v=toques1",
     "./dominadas.js": "./dominadas.js?v=toques1",
@@ -408,7 +408,8 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./granja.js": "./granja.js?v=marcha1",
     "./talleres.js": "./talleres.js?v=marcha1",
     "./vida.js": "./vida.js?v=caribe3",
-    "./explore.js": "./explore.js?v=caribe4",
+    "./acompanar.js": "./acompanar.js?v=seguir1",
+    "./explore.js": "./explore.js?v=seguir1",
     "./laboratory.js": "./laboratory.js?v=marcha1",
     "./banderas.js": "./banderas.js?v=marcha1",
     "./tactil.js": "./tactil.js?v=visor1",
@@ -429,10 +430,10 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./escala.js": "./escala.js?v=jardin1",
     "./families.js": "./families.js?v=visor1",
     "./horizonte.js": "./horizonte.js?v=plaza1",
-    "./marchas.js": "./marchas.js?v=marcha1",
+    "./marchas.js": "./marchas.js?v=arranque1",
     "./mototaxi.js": "./mototaxi.js?v=marcha1",
     "./empuje.js": "./empuje.js?v=marcha1",
-    "./compas.js": "./compas.js?v=marcha1",
+    "./compas.js": "./compas.js?v=arranque1",
     "./frente.js": "./frente.js?v=aseo1",
     "./filas.js": "./filas.js?v=asientos1",
     "./residuos.js": "./residuos.js?v=aseo1",
@@ -449,7 +450,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./superficies.js": "./superficies.js?v=caribe3",
     "./suelo.js": "./suelo.js?v=asientos1",
     "./ruta-vial.js": "./ruta-vial.js?v=marcha1",
-    "./transito.js": "./transito.js?v=marcha1",
+    "./transito.js": "./transito.js?v=seguir1",
     "./archivo-3d.js": "./archivo-3d.js?v=calle2",
     "./aseo.js": "./aseo.js?v=aseo1",
     "./materiales.js": "./materiales.js?v=calle2",
@@ -464,4 +465,4 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./plaza.js": "./plaza.js?v=jardin1",
     "./rodaje.js": "./rodaje.js?v=plaza1"
   }
-}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=caribe3');else await import('./campo.js?v=marcha1')</script><script src="sesion.js?v=3"></script></html>
+}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=caribe3');else await import('./campo.js?v=seguir1')</script><script src="sesion.js?v=3"></script></html>

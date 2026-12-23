@@ -306,5 +306,10 @@ export function transit(scene,physics,floor){
      positions.push({...collider,x:p.x,y:p.y,top:collider.top+p.z,angle:g.rotation.z})
    }
  }
- return {update,frame,detail,get bus(){return bus?.at},get standing(){return standing}}
+ // El mototaxi que lleva a esa persona, conduciendo o de pasajera.
+ const taxiOf=uid=>{
+   for(const [id,g] of pool)if(g.visible&&id.startsWith('taxi')&&id.slice(4).split('-').includes(uid))return g
+   return null
+ }
+ return {update,frame,detail,taxiOf,get bus(){return bus?.at},get standing(){return standing}}
 }

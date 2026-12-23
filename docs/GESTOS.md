@@ -104,6 +104,12 @@ La rueda va por delante y marca el camino; el cuerpo la sigue ([empuje.js](../we
 
 Las entregas del servidor llegan a destiempo. Con el reloj a una hora por día, el mismo minuto tarda entre 1,7 y 3,1 segundos. [compas.js](../web/compas.js) mide cuánto dura un paso y guarda una reserva de algo más de media entrega, así nadie se queda quieto esperando la siguiente. Personas y vehículos usan el mismo plazo. A cambio, lo que se ve va entre una y dos entregas por detrás del reloj.
 
+Quien abre la página o vuelve a la pestaña llega a mitad de un minuto. Esa primera espera es un pedazo y no sirve para saber cuánto dura el minuto entero: el piso es la velocidad del reloj. El dibujo empieza por los últimos minutos que ya trae la respuesta, así el pueblo aparece andando y no espera quieto la segunda entrega.
+
+## Acompañar a alguien
+
+Al pulsar a una persona la cámara vuela hasta ella y la acompaña ([acompanar.js](../web/acompanar.js)). Si ya se estaba cerca, se respetan el ángulo y la distancia. Se puede girar y acercar sin perderla. Cuando entra a una casa, la cámara espera en la puerta y la retoma al salir. Cuando viaja en bus, colectivo o mototaxi, sigue el vehículo. Se deja de seguir con **Soltar**, con Escape o al ir a otro lugar del mapa. En un corte histórico se abre el retrato, como antes.
+
 ## Cómo se verificó
 
 ```sh

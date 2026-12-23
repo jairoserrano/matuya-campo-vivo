@@ -37,19 +37,23 @@ export function sample(w,now=performance.now(),space=null){
  // Una reserva breve absorbe la variación de red. Nunca extrapolar después
  // de la última muestra ni acumular una cola de varios segundos.
  const clock=tempo(w,now)
- const reset=!prev||gap<=0||clock.reset
+ // Sin entrega anterior se parte de los minutos que ya trae la respuesta.
+ const opening=prev?.tick===tick?0:clock.opening
+ const reset=!opening&&(!prev||gap<=0||clock.reset)
  const duration=reset?0:clock.duration
+ const previous=opening?tick-opening:prev?.tick
  // Aunque la entrega llegue tarde, cruzar una puerta se dibuja si el reloj avanzó poco.
- const doorway=duration||(prev&&gap>0&&gap<=3&&!w.paused&&!prev.paused&&w.jumpTo==null&&!prev.jump?900:0)
- const frames=duration?(w.steps||[]).filter(([t])=>t>prev.tick&&t<=tick):[]
+ const doorway=opening?0:duration||(prev&&gap>0&&gap<=3&&!w.paused&&!prev.paused&&w.jumpTo==null&&!prev.jump?900:0)
+ const frames=duration?(w.steps||[]).filter(([t])=>t>previous&&t<=tick):[]
+ const seed=opening?w.steps.find(([t])=>t===previous)?.[1]:null
  const parked=new Set()
  // Cada cambio contiene la lista de quienes están montados en ese minuto.
  // Las grabaciones antiguas conservan su contrato de dos coordenadas.
- const mounts=duration&&w.mounts?.length?w.mounts:null
+ const mounts=duration&&!opening&&w.mounts?.length?w.mounts:null
  const rides=planRides(mounts,prev?.tick)
- if(duration)for(const p of w.traffic?.parked||[])if(p.kind==='Moto')parked.add(p.uid)
+ if(duration&&!opening)for(const p of w.traffic?.parked||[])if(p.kind==='Moto')parked.add(p.uid)
  batch={tick,space,revision,mounts,rides,switches:[],rows:w.traffic?.parked||[],
-   before:duration?prev.rows:[],pace:w.speed,previous:prev?.tick,frameMs:reset?0:prev.frameMs,
+   before:duration&&!opening?prev.rows:[],pace:w.speed,previous,seed,frameMs:reset||opening?0:prev.frameMs,
    fast:w.speed>8&&w.speed<144,paused:w.paused,jump:w.jumpTo!=null,time:now,duration,doorway,frames,parked}
 }
 
@@ -305,6 +309,25 @@ function pendingStops(m,uid){
  return stops
 }
 
+// Poner a la persona donde estaba unos minutos antes, como si esa entrega se hubiera visto.
+function begin(m,person){
+ const p=batch.seed[person.uid]
+ if(!p)return
+ const at=[batch.previous,p[0],p[1]]
+ const spot=batch.space?batch.space.point(...at):at
+ if(!spot)return
+ m.raw=at
+ m.tick=m.cursor=batch.previous
+ m.person=person
+ m.ready=true
+ m.garden=m.absent=m.unplaced=false
+ m.path=m.interrupted=m.transfer=m.rowOffset=m.approach=null
+ m.drawX=m.drawY=null
+ m.shiftX=m.shiftY=0
+ m.baseX=m.endX=spot[1];m.baseY=m.endY=spot[2]
+ m.root.position.set(spot[1],spot[2],.05)
+}
+
 export function trace(model,person,x,y,garden=false,door=null){
  const outside=(!person.indoors||garden)&&person.action!=='Ambulancia en camino'
  if(model.packet===batch&&model.person?.uid===person.uid&&model.ready===outside&&model.garden===garden&&
@@ -316,6 +339,7 @@ export function trace(model,person,x,y,garden=false,door=null){
    }else model.person=person
    return
  }
+ if(batch.seed&&model.packet!==batch&&outside&&!garden)begin(model,person)
  const from=model.raw
  const enters=outside&&!model.ready&&!model.unplaced&&!person.absent&&!person.riding&&batch.space&&batch.doorway&&
    (door||model.tick===batch.previous&&from)

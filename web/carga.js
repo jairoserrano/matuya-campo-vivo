@@ -114,5 +114,13 @@ export function freight(scene,physics,floor){
    const at=/colectivo$|ruta escolar$/.test(action)?bus.at:/ Bus$/.test(action)?roads.bus:null
    return at?[at.x,at.y]:null
  }
- return {update,frame,doorOf,detail:roads.detail,cargoMaterial:partMat}
+ // El vehículo en que va alguien, para que la cámara siga el viaje.
+ const cabins=new Map()
+ const vehicleOf=person=>{
+   const a=person.action||'',at=/colectivo$|ruta escolar$/.test(a)?bus.at:/ Bus$/.test(a)?roads.bus:null
+   if(!at)return / Mototaxi$/.test(a)?roads.taxiOf(person.uid):null
+   if(!cabins.has(at))cabins.set(at,{position:at,scale:{z:1.6}})
+   return cabins.get(at)
+ }
+ return {update,frame,doorOf,vehicleOf,detail:roads.detail,cargoMaterial:partMat}
 }
