@@ -269,8 +269,9 @@ export function transit(scene,physics,floor){
        emergency(w,r)
      }
    }
-   if(line&&!bus)bus=colectivo(scene,floor,'Bus público',0x279174)
-   bus?.update({bus:line,paused:w.paused,tick:w.tick})
+   const stand=w.buses?.Bus
+   if((line||stand)&&!bus)bus=colectivo(scene,floor,'Bus público',0x279174)
+   bus?.update({bus:line,paused:w.paused,jumpTo:w.jumpTo,tick:w.tick},stand)
    const active=new Set(targets.map(t=>t.g))
    for(const [id,g] of pool)if(!active.has(g)){
      g.visible=false
@@ -305,5 +306,5 @@ export function transit(scene,physics,floor){
      positions.push({...collider,x:p.x,y:p.y,top:collider.top+p.z,angle:g.rotation.z})
    }
  }
- return {update,frame,detail,get standing(){return standing}}
+ return {update,frame,detail,get bus(){return bus?.at},get standing(){return standing}}
 }

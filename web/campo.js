@@ -18,6 +18,7 @@ import {interaction} from './caminata.js'
 import {signature} from './personajes.js'
 import {portraits} from './retratos.js'
 import {places} from './territory.js'
+import {homeDoor} from './umbral.js'
 import {householdModels} from './household-models.js'
 import {laboratory,flags as scenarioNames} from './laboratory.js'
 import {titles} from './estates.js'
@@ -203,7 +204,7 @@ const palette=['#0c87b3','#cb4162','#663fb4','#e58113','#105848','#b73098','#373
 const tint=id=>palette[(id-1)%palette.length]
 await startup.stage('Preparando los habitantes…')
 const figures=crowd(scene,sun,floor,drawNight.lights,grid.physics,passers)
-const residents=householdModels(scene,figures)
+const residents=householdModels(scene,figures,a=>trucks.doorOf(a))
 const agents=new Map()
 // Reservar primero el cuerpo de quienes circulan sobre ruedas. El orden
 // de las fichas, la selección y las decisiones del motor no cambia.
@@ -436,12 +437,20 @@ function updatePeople(w){
    else if((a.vx||0)**2+(a.vy||0)**2>.04**2)movingWalkers.push(a)
    else walkers.push(a)
    const garden=f.action==='En la huerta'?w.homes?.[f.home-1]:null
-   trace(a,f,garden?garden.x+.54:f.x,garden?garden.y-1.16:f.y,!!garden)
+   let door=null
+   if(a.wasIndoors!==f.indoors){
+     // Puede ser la casa de una vecina a la que ayuda, no siempre la propia.
+     const h=w.homes?.find(h=>Math.abs(h.x-f.x)<2&&Math.abs(h.y-f.y)<2)
+     door=trucks.doorOf(f.indoors?f.action:a.lastAction)||(h?homeDoor(h):null)
+   }
+   a.lastAction=f.action;a.wasIndoors=f.indoors
+   trace(a,f,garden?garden.x+.54:f.x,garden?garden.y-1.16:f.y,!!garden,door)
    const next=vec(f.x,f.y,.05)
    a.walking=!!a.target&&a.target.distanceTo(next)>.025
    if(a.walking&&!a.path)a.root.rotation.z=Math.atan2(next.x-a.target.x,a.target.y-next.y)
    a.target=next
-   a.indoor=f.indoors&&!garden
+   if(a.leaving)a.person={...f,indoors:false,riding:null,action:'Entrando'}
+   a.indoor=f.indoors&&!garden&&!a.leaving
    a.root.userData.indoors=a.indoor||a.unplaced||f.action==='Ambulancia en camino'
    a.inside=overviewMode||f.indoors
    a.root.userData.patient=!!waiting

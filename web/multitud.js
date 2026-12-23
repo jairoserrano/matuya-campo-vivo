@@ -17,6 +17,7 @@ import {workSpace} from './frente.js'
 import {rowStep} from './faena.js'
 import {approach,atCounter} from './filas.js'
 import {settle} from './asientos.js'
+import {cross} from './umbral.js'
 import {rescue,carriedPatient} from './rescate.js'
 import {practice,recreation,hasBall} from './recreo.js'
 import {ballStep,radius as ballRadius} from './balon.js'
@@ -30,6 +31,21 @@ export function anchor(person){
 }
 
 export function step(m,now,space,dt,floor,stopped){
+ if(m.leaving){
+   m.root.userData.absent=false
+   m.root.userData.bike=null
+   if(cross(m,m.leaving,now,dt,floor,stopped))pace(m,dt,false)
+   else{m.leaving=null;m.indoor=m.root.userData.indoors=true}
+   return
+ }
+ if(m.arriving){
+   if(cross(m,m.arriving,now,dt,floor,stopped)){
+     m.root.userData.absent=false
+     pace(m,dt,false)
+     return
+   }
+   m.arriving=null
+ }
  const pos=m.root.position
  pos.x=m.baseX;pos.y=m.baseY
  if(m.transfer?.projected){

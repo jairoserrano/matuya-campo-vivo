@@ -1,3 +1,4 @@
+import {busPilot} from './paraderos.js'
 import {chassis,glass,trim,wipers} from './chapa.js'
 import {cycleScale,cycleSize as dim,hipOnBike} from './medidas.js'
 import {roadMotion} from './ruta-vial.js'
@@ -93,16 +94,28 @@ export function colectivo(scene,floor,name='Colectivo escolar',yellow=0xf4b22b){
  g.scale.set(.88,.66,.70)
  const motion=roadMotion()
  g.name=name;g.visible=false;g.userData.precompile=true;scene.add(g)
- let trip
+ const pilot=busPilot()
+ let trip,ending=false
  return {
-   update(w){
+   get at(){return g.visible?g.position:null},
+   // Con `row` el motor dice dónde está estacionado. Sin ella solo existe durante el viaje,
+   // pero termina de llegar a su paradero antes de ocultarse.
+   update(w,row){
      const old=trip
      trip=w.bus
+     if(row){
+       const {points,angle,reset}=pilot(w,trip,row,motion.pose)
+       if(points.length)motion.set(w,points,angle,!!reset)
+       ending=false;g.visible=true
+       return
+     }
      if(trip)motion.set(w,[[trip.x,trip.y]],trip.back?Math.PI:0,!old||old.back!==trip.back||old.start!==trip.start)
-     g.visible=!!trip
+     ending=!trip&&g.visible&&!w.paused&&w.jumpTo==null&&(ending||!motion.idle)
+     g.visible=!!trip||ending
    },
    frame(dt,positions){
-     if(!trip)return
+     if(!g.visible)return
+     if(ending&&motion.idle){ending=g.visible=false;return}
      const p=motion.frame(dt)
      const contacts=g.userData.place(p,motion,floor)
      positions.push({...p,name:g.name,a:1.31,b:.37,top:1.01+g.position.z,contacts})

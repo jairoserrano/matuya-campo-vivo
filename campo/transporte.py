@@ -18,6 +18,8 @@ def pose(w, index):
     ]
     t = w["minute"]
     start, end = 900 + 10 * index, 1050 + 10 * (1 - index)
+    # Minutos que faltan para entrar o que pasaron desde que salió: el mapa lo dibuja por la carretera.
+    wait = max(0, start - t, t - end - 100)
     if t < start:
         status, progress = "En bodega", 0
     elif t < 1010:
@@ -39,6 +41,7 @@ def pose(w, index):
                 y=y + (b - y) * left / length,
                 angle=atan2(b - y, a - x),
                 status=status,
+                wait=wait,
             )
         left -= length
 

@@ -56,7 +56,7 @@ export function roadMotion(){
    return pose
  }
  // Los saltos de archivo, reinicios y cambios de vehículo no son rodadura.
- return {set,frame,get last(){return last},get distance(){return distance},get steer(){return steer}}
+ return {set,frame,pose,get idle(){return !queue.length},get last(){return last},get distance(){return distance},get steer(){return steer}}
 }
 
 // Camino de la bodega a la plaza de campo/transporte.py. La vía vertical

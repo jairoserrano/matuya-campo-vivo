@@ -99,6 +99,12 @@ export function hover(canvas,{extra,camera,state,plots,roots,view,physics,tracke
    const near=(x,y,r)=>Math.hypot(point.x-x,point.y-y)<r
    const scene=extra?.describe(w,point.x,point.y)
    if(scene)return scene
+   for(const [kind,b] of Object.entries(w.buses||{})){
+     const trip=kind==='Bus'?w.traffic?.cars?.find(c=>c.kind==='Bus'):w.bus
+     const at=trip||b,people=trip?.passengers?.length??((trip?.children?.length||0)+(trip?.adults?.length||0))
+     if(Math.abs(point.x-at.x)<1.4&&Math.abs(point.y-at.y)<.6)
+       return (kind==='Bus'?'Bus público':'Colectivo escolar')+(!trip?' · estacionado\nSale de aquí cuando hay viaje y alguien lo conduce':trip.empty?' · va vacío\nLo llevan al paradero del próximo viaje':' · '+people+' pasajeros')
+   }
    for(const p of Object.values(factories(w)||{}))if(located(p)&&near(p.x,p.y,1.1))return plant(w,p)
    for(const h of w.homes||[]){
      if(w.lab?.flags?.sinMagia&&h.animals?.gallinas&&near(h.x+.9,h.y+1.1,.65))return 'Gallinero de '+h.name+'\n'+h.animals.gallinas+' gallinas · huevos para la casa'

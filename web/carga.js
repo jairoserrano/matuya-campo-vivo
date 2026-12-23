@@ -1,6 +1,7 @@
 import {vehicleShadows} from './rodaje.js'
 import {chassis,crateGeometry,glass,trim,wipers} from './chapa.js'
 import {roadMotion,freightTurns} from './ruta-vial.js'
+import {beyond} from './paraderos.js'
 import {transit} from './transito.js'
 import {colectivo} from './movilidad.js'
 import * as T from 'three'
@@ -73,8 +74,8 @@ export function freight(scene,physics,floor){
  const pool=new Map(),shade=vehicleShadows(scene,floor)
  let fleet=[]
  function update(w){
-   bus.update(w);roads.update(w)
-   fleet=(w.shop?.fleet||[]).filter(v=>v.status!=='En bodega')
+   bus.update(w,w.buses?.Colectivo);roads.update(w)
+   fleet=(w.shop?.fleet||[]).map(beyond).filter(Boolean)
    for(const entry of pool.values())entry.active=false
    fleet.forEach(v=>{
      let entry=pool.get(v.id)
@@ -108,5 +109,10 @@ export function freight(scene,physics,floor){
    shade(positions,roads.standing)
  }
  // La carga y los pasajeros de mototaxi usan color RGB por vértice.
- return {update,frame,detail:roads.detail,cargoMaterial:partMat}
+ // Puerta del bus al que sube alguien, según su acción.
+ const doorOf=action=>{
+   const at=/colectivo$|ruta escolar$/.test(action)?bus.at:/ Bus$/.test(action)?roads.bus:null
+   return at?[at.x,at.y]:null
+ }
+ return {update,frame,doorOf,detail:roads.detail,cargoMaterial:partMat}
 }

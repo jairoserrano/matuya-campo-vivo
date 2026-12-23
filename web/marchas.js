@@ -1,5 +1,6 @@
 // Reloj exclusivo del visor. La red trae muestras irregulares y entre 8 y 32
 // posiciones recientes. El inicio y el fin siguen los pasos del servidor.
+import {arrival,farewell} from './umbral.js'
 let batch
 const limit=(n,min,max)=>Math.max(min,Math.min(n,max))
 
@@ -39,6 +40,8 @@ export function sample(w,now=performance.now(),space=null){
  // de la última muestra ni acumular una cola de varios segundos.
  const cadence=reset?0:prev.cadence?prev.cadence*.68+interval*.32:interval
  const duration=reset?0:limit(cadence*1.1,100,1800)
+ // Aunque la entrega llegue tarde, cruzar una puerta se dibuja si el reloj avanzó poco.
+ const doorway=duration||(prev&&gap>0&&gap<=3&&!w.paused&&!prev.paused&&w.jumpTo==null&&!prev.jump?900:0)
  const frames=duration?(w.steps||[]).filter(([t])=>t>prev.tick&&t<=tick):[]
  const parked=new Set()
  // Cada cambio contiene la lista de quienes están montados en ese minuto.
@@ -48,7 +51,7 @@ export function sample(w,now=performance.now(),space=null){
  if(duration)for(const p of w.traffic?.parked||[])if(p.kind==='Moto')parked.add(p.uid)
  batch={tick,space,revision,mounts,rides,switches:[],rows:w.traffic?.parked||[],
    before:duration?prev.rows:[],pace:w.speed,previous:prev?.tick,frameMs:reset?0:prev.frameMs,
-   fast:w.speed>8&&w.speed<144,paused:w.paused,jump:w.jumpTo!=null,time:now,duration,cadence,frames,parked}
+   fast:w.speed>8&&w.speed<144,paused:w.paused,jump:w.jumpTo!=null,time:now,duration,doorway,cadence,frames,parked}
 }
 
 // Un reloj de presentación por respuesta, compartido por todos los peatones.
@@ -291,7 +294,19 @@ export function parkingAt(now){
  return rows
 }
 
-export function trace(model,person,x,y,garden=false){
+// Lo que le faltaba por caminar a quien acaba de entrar, incluidos los pasos de esta entrega.
+function pendingStops(m,uid){
+ const stops=[]
+ for(const p of m.path||[])if(p.length>1&&p[0]>m.cursor)stops.push([p[1],p[2]])
+ for(const [,positions] of batch.frames){
+   const p=positions[uid]
+   if(!p)break
+   stops.push([p[0],p[1]])
+ }
+ return stops
+}
+
+export function trace(model,person,x,y,garden=false,door=null){
  const outside=(!person.indoors||garden)&&person.action!=='Ambulancia en camino'
  if(model.packet===batch&&model.person?.uid===person.uid&&model.ready===outside&&model.garden===garden&&
     model.raw[1]===x&&model.raw[2]===y){
@@ -301,6 +316,15 @@ export function trace(model,person,x,y,garden=false){
      model.person=k.stages[k.index]?.person||person
    }else model.person=person
    return
+ }
+ const from=model.raw
+ const enters=outside&&!model.ready&&!model.unplaced&&!person.absent&&!person.riding&&batch.space&&batch.doorway&&
+   (door||model.tick===batch.previous&&from)
+ model.arriving=null
+ if(outside)model.leaving=null
+ else if(model.ready&&!model.absent&&!model.unplaced&&!person.absent&&batch.space&&model.tick===batch.previous){
+   const {x:px,y:py}=model.root.position
+   model.leaving=farewell([px,py],pendingStops(model,person.uid),door||[x,y],batch.space,batch.time,batch.doorway)
  }
  const raw=[batch.tick,x,y]
  // Tras ceder el paso junto a una esquina, iniciar el siguiente tramo
@@ -349,6 +373,7 @@ export function trace(model,person,x,y,garden=false){
    }
    model.baseX=model.endX;model.baseY=model.endY
    model.root.position.set(model.endX,model.endY,.05)
+   if(enters&&target)model.arriving=arrival(door||[from[1],from[2]],[model.endX,model.endY],batch.space,batch.time,batch.doorway)
  }
 }
 

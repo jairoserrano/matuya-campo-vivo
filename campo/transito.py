@@ -1,7 +1,7 @@
 """Servicios de pasajeros, estacionamiento y respuesta vial sobre el mundo persistente."""
 
 from math import hypot, sin
-from . import movilidad, auxilio, transporte
+from . import movilidad, auxilio, paradero, transporte
 from .evidence import stream
 from .territorio import service
 
@@ -46,8 +46,13 @@ def crew(s):
 
 def route(w):
     t = w["minute"]
-    if t in TIMES:
+    real = paradero.enabled(w)
+    if t in TIMES and (not real or paradero.at(w, "Bus", TIMES[t][0])):
         return ("Bus", *TIMES[t])
+    if real and t % paradero.TRY == 0 and t % 15:
+        end = paradero.errand(w)
+        if end is not None:
+            return ("Bus", paradero.state(w)["Bus"]["stop"], end, "vacío")
     if 450 <= t <= 1170 and t % 15 == 0 and t not in (720, 735):
         return ("Mototaxi",)
     return ()
@@ -89,6 +94,7 @@ def obstacles(w, *, upcoming=False):
                 continue
             x += planned_step(c, s, w["tick"] + 1, w["weather"]["rain"] > 10) or 0
         rows.append([x, LANE, 1.38 if c["kind"] == "Bus" else 0.52, 0.42])
+    rows.extend(paradero.parked(w, upcoming))
     if upcoming:
         # El conductor ocupa su propia celda en Paths. Avisar de la barrida
         # que falta, hasta el último punto confirmado de la ruta prevista.
@@ -150,7 +156,8 @@ def offer(w, by, b, s):
             stop=end,
             returning=returning,
             driver=allowed,
-            passenger=not private
+            passenger=len(line) < 4
+            and not private
             and (returning or end == -6 and uid not in b["visitors"]),
             reserve=8,
         )
@@ -163,6 +170,7 @@ def dispatch(w, b, s, by, offers):
     b["lastRoute"] = w["tick"]
     gov = w["society"]["state"]
     taxi = line[0] == "Mototaxi"
+    empty = len(line) > 3
     busy = crew(s)
     for start in STOPS:
         group = [
@@ -195,7 +203,7 @@ def dispatch(w, b, s, by, offers):
             and offers[u]["stop"] == end
             and by[u]["cash"] >= 8 + fare
         ]
-        if not pool:
+        if not pool and not empty:
             continue
         if any(
             abs(c["x"] - start) < 3 or (c["end"] - c["start"]) * (end - start) < 0
@@ -239,12 +247,13 @@ def dispatch(w, b, s, by, offers):
             depart=w["tick"],
             wait=0,
             fare=total,
+            **({"empty": True} if empty else {}),
         )
         s["cars"].append(c)
         busy.update([driver, *passengers])
         record(
             w,
-            c["kind"],
+            "Traslado vacío" if empty else c["kind"],
             driver,
             passengers=passengers,
             start=start,
@@ -311,6 +320,8 @@ def advance(w, by, b, s):
             c["arrived"] = True
             if taxi:
                 b["fleet"][c["driver"]].update(px=c["x"], py=LANE)
+            else:
+                paradero.arrive(w, "Bus", c["end"])
             record(
                 w,
                 "Llegada",
@@ -439,6 +450,8 @@ def prepare(w, people):
     for uid, v in b["fleet"].items():
         if uid in by and "px" in v and not by[uid].get("absent"):
             by[uid].setdefault("travel", {}).update(parked=True, px=v["px"], py=v["py"])
+    if w["minute"] in TIMES and paradero.enabled(w) and not paradero.at(w, "Bus", TIMES[w["minute"]][0]):
+        movilidad.note(w, "Sin bus", None, 0)  # el viaje no sale: el bus está en otro paradero o en camino
     offer(w, by, b, s)
 
 

@@ -45,8 +45,8 @@ export function marketPanel(boot,edit,look){
    const modes=['Moto','Bicicleta']
    const vehicles=modes.map(kind=>w.farmers.find(f=>f.riding===kind&&!f.indoors)).filter(Boolean)
    const links=[...(w.traffic?.alerts||[]).map(r=>({...r,label:'Emergencia · '+r.uid})),
-     ...(w.traffic?.cars||[]).map(c=>({...c,label:c.kind+' · '+c.driver+' · '+c.passengers.length+' pasajeros'})),
-     ...(w.bus?[{label:'Colectivo escolar · '+(w.bus.back?'Regreso':'Ida')+' · '+w.bus.children.length+' escolares',...w.bus}]:[]),
+     ...(w.traffic?.cars||[]).map(c=>({...c,label:c.kind+' · '+c.driver+(c.empty?' · vacío':' · '+c.passengers.length+' pasajeros')})),
+     ...(w.bus?[{label:'Colectivo escolar · '+(w.bus.back?'Regreso':'Ida')+(w.bus.empty?' · vacío':' · '+w.bus.children.length+' escolares'),...w.bus}]:[]),
      ...vehicles.map(a=>({label:a.riding+' · '+a.uid,x:a.x,y:a.y}))]
    while(panel.children.length>links.length)panel.lastChild.remove()
    links.forEach(({label,x,y},i)=>{

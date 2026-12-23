@@ -1,6 +1,7 @@
 """Movilidad personal y colectivo escolar. Las transacciones ocurren en el servidor."""
 
 from math import hypot
+from . import paradero
 from .evidence import profile
 
 WEST, EAST, LANE = -22, 17, 6.5
@@ -94,14 +95,15 @@ def prepare(w, people):
     b = book(w)
     by = {a["uid"]: a for a in people.values()}
     if w.get("bus") and (w["bus"]["day"] != w["day"] or t > w["bus"]["start"] + 28):
-        w.pop("bus")
+        paradero.arrive(w, "Colectivo", WEST if w.pop("bus")["back"] else EAST)
     b.pop("offers", None)
     if not enabled(w) and not w.get("bus"):
         return
     if t == 350 and b.get("serviced") != w["day"]:
         maintain(w, b, by)
         b["serviced"] = w["day"]
-    if t in (390, 720) and (w["day"] - 1) % 7 < 5:
+    here = not paradero.enabled(w) or t not in (390, 720) or paradero.at(w, "Colectivo", WEST if t == 390 else EAST)
+    if t in (390, 720) and (w["day"] - 1) % 7 < 5 and here:
         b["offers"] = [
             r["uid"]
             for h in w["homes"]
@@ -121,6 +123,7 @@ def prepare(w, people):
     fleet = b["fleet"]
     occupied = {by[u]["home"] for u in fleet if u in by} if t == 350 else set()
     trip = w.get("bus")
+    errand = paradero.school_errand(w)
     if trip:
         trip["x"], trip["y"] = position(trip, t)
     for uid, a in by.items():
@@ -146,6 +149,10 @@ def prepare(w, people):
                     passenger=(a["homeX"] < -12 if east else a["homeX"] > 8),
                     reserve=8,
                 )
+        if errand and hypot(a["x"] - EAST, a["y"] - LANE) <= 7 and not any(
+            a.get(k) for k in ("assignment", "careDuty", "outing")
+        ):
+            offer.update(driver=not a.get("contract") or a["contract"] == "Transporte", passenger=False, reserve=8)
         if trip and uid in [trip["driver"], *trip["adults"]]:
             a.update(careDuty=False, houseTask=0, assignment="", outing="")
             offer.update(
@@ -245,6 +252,7 @@ def dispatch(w, b, by, offers):
 def settle(w):
     from . import transito
     if not enabled(w) and not w.get("bus") and "traffic" not in w:
+        paradero.refresh(w)
         return
     b = book(w)
     by = {a["uid"]: a for a in w["farmers"]}
@@ -252,6 +260,8 @@ def settle(w):
     t = w["minute"]
     if t in (390, 720):
         dispatch(w, b, by, offers)
+    elif paradero.school_errand(w):
+        paradero.send_school(w, b, by, offers)
     if t == 350:
         reserved = set()
         candidates = [u for u, v in offers.items() if v.get("choice") in PRICES]
@@ -290,6 +300,7 @@ def settle(w):
             vehicle["fuel"] = max(0, vehicle["fuel"] - 0.02 * d)
         by[u]["riding"] = vehicle["kind"]
     transito.settle(w,by,offers)
+    paradero.refresh(w)
 
 
 def report(w, uid):

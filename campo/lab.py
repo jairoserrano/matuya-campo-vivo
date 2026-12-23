@@ -88,6 +88,7 @@ FLAGS = dict(
     saludReal=False,
     aprendeSiembra=False,
     respuesta=False,
+    busReal=False,
 )
 
 

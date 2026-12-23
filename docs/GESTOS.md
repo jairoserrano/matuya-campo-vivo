@@ -92,6 +92,10 @@ Quien descansa o almuerza afuera camina hasta dos pasos y medio para sentarse ([
 
 Quien está herido conserva el lugar donde cayó. El cambio es solo del dibujo: el motor mantiene la posición y la hora de cada persona.
 
+## Puertas
+
+El motor marca a cada persona adentro o afuera, sin nada en medio. A velocidad acelerada se veía como si alguien se borrara en plena calle. El visor completa ese tramo ([umbral.js](../web/umbral.js)): quien entra termina de caminar hasta la puerta de esa casa, de la escuela o del bus antes de dejar de verse, y quien sale parte de esa puerta. Dura menos de dos segundos y no cambia la hora, el lugar ni la decisión de nadie. Si la distancia es de más de once unidades no se dibuja, porque es un salto del reloj.
+
 ## Cómo se verificó
 
 ```sh

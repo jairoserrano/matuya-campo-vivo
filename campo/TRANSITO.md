@@ -28,6 +28,19 @@ Se ofrece pasaje a personas sin moto disponible cuando la parada final las acerc
 
 El mototaxi se ofrece cada quince minutos entre las 07:30 y las 19:30, excepto durante las ofertas del bus y a las 12:00 y 12:15. Las ofertas desde los extremos van a la plaza. Desde la plaza se agrupan personas que coinciden con la dirección residencial del conductor. Son encuentros por zona. No se simula el acceso individual desde la puerta del hogar hasta la parada.
 
+## Dónde queda el bus entre viajes
+
+Con la opción `busReal` (**Buses que se quedan donde llegaron**, apagada de fábrica, [paradero.py](paradero.py)) el bus público y el colectivo escolar siempre están en algún lugar. Al terminar quedan estacionados a un lado de la vía, cerca de la parada, y los peatones los rodean.
+
+- **Solo sale un viaje de donde está el bus.** Si está en otra parada, ese viaje no se ofrece y queda anotado «Sin bus».
+- **Alguien lo lleva vacío.** El horario es público. Cada cinco minutos, entre las 06:00 y las 21:00, se pregunta a quienes estén a siete unidades del bus si pueden llevarlo a la parada del próximo viaje que se alcance a cumplir. Rigen las mismas condiciones, el mismo pago (0,60 UM) y el mismo combustible (0,24 UM) de cualquier viaje. Queda anotado «Traslado vacío».
+- **Si nadie puede, no hay plata o no da el tiempo, el bus se queda donde está** y ese viaje se pierde.
+- **El colectivo escolar** espera en la escuela a los niños que llevó. Si nadie necesita el regreso, un conductor lo devuelve vacío al occidente.
+
+Los minutos de reserva, la ventana horaria y los sitios de estacionamiento son valores (D), en espera de revisión del modelador. Las series de viajes en bus, presupuesto y combustible tienen un corte el día en que se enciende la opción. Sin ella, el bus existe solo durante el viaje, como antes.
+
+En el mapa, el bus maniobra para salir de su sitio y para orillarse ([paraderos.js](../web/paraderos.js)). El camión de abasto entra y sale por la carretera, más allá de la última finca visible.
+
 ## Circulación y estacionamiento
 
 El bus recorre como máximo 1,2 unidades por minuto y el mototaxi 1,55. Con lluvia mayor de 10 se multiplica la velocidad por 0,7. Hay tres cruces en x = −9,5, 0 y 9,5. La fase roja comprende los tres primeros minutos de cada ciclo de ocho pasos del mundo. El servicio cede ante otro vehículo que lo precede a menos de 2,5 unidades de la próxima posición o ante un incidente cercano al corredor. No se despachan servicios enfrentados al mismo tiempo. La espera también se conserva en el evento de llegada. La línea pública y los mototaxis comparten un corredor fijo. No hay planificación de rutas alternativas para esos servicios.
