@@ -82,6 +82,7 @@ El aviso solo existe si viaja por un canal. Cada canal tiene alcance, demora y c
 
 - La agenda de contactos es la red de vínculos existente. Un número se conoce si hay vínculo con la persona o si es de una institución pública conocida, como el puesto de salud (`TBD`).
 - El receptor decide en su propia guarda si atiende, igual que el cuidador en el protocolo `Care`. El personal médico dormido, ocupado o fuera de turno puede no contestar.
+- Cada persona recuerda sus intentos fallidos del caso, y solo ella los conoce. Si no le contestan, prueba con otro contacto y no insiste con el mismo antes de `CALL_AGAIN` = 5 minutos (D). Si va al puesto y no hay nadie, vuelve con el herido y no regresa antes de `POST_AGAIN` = 30 minutos (D). Agregado el 2026-12-22: antes repetía el aviso cada minuto.
 - Fuentes candidatas para tenencia de celular y cobertura rural: DANE, Encuesta de Tecnologías de la Información en Hogares y ECV, por zona rural (`TBD`).
 
 ### 3.4 Red de transporte por medio (componente del entorno)

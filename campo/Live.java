@@ -76,7 +76,7 @@ public class Live {
     static class Aid {
         String event,role,severity,choice,call,channel,answer,callee;
         double x,y,distance,tie,firstAid,postX,postY,selfX,selfY;
-        boolean seen,heard,identified,medicComing,called,phone,signal,unconscious,errand,arrived,transfer;
+        boolean seen,heard,identified,medicComing,called,phone,signal,unconscious,errand,arrived,transfer,postEmpty;
         int carriers;
         int witnesses,helpersHere,age;
         Entry[] contacts;
@@ -417,7 +417,7 @@ public class Live {
                 }
             }
             m.focus=m.goal=-1;m.progress=0;m.rule="Auxilio";m.task=m.reason="Auxilio a un herido";
-            if(a.errand && !a.medicComing && !a.called){
+            if(a.errand && !a.postEmpty && !a.medicComing && !a.called){
                 if(Math.hypot(m.x-a.postX,m.y-a.postY)<=R_CONTACT+.5 || !walk(m,a.postX,a.postY)){
                     a.call="PUESTO";a.channel="en persona";a.choice="avisar en persona";m.action="Avisando en el puesto de salud";
                 }else{a.choice="avisar en persona";m.action="Corriendo a avisar al puesto";}
@@ -430,7 +430,8 @@ public class Live {
             if(grave && !a.medicComing && !a.called){
                 String number=a.phone && a.signal?callable(a):null;
                 if(number!=null){a.call=number;a.channel="teléfono";a.choice="llamar";m.action="Llamando al personal de salud";return true;}
-                if(a.helpersHere>0 || !a.unconscious){
+                // Quien ya encontró el puesto vacío se queda con el herido en vez de volver enseguida.
+                if(!a.postEmpty && (a.helpersHere>0 || !a.unconscious)){
                     a.choice="avisar en persona";m.action="Corriendo a avisar al puesto";walk(m,a.postX,a.postY);return true;
                 }
             }

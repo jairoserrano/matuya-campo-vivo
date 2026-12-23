@@ -5,6 +5,6 @@ Require all granted
 RewriteEngine On
 RewriteRule ^(?:social/?)?$ http://127.0.0.1:8772/ [P,END]
 RewriteRule ^(?:social/)?(?:index|ensayo)\.html$ /campo.html [R=302,L]
-RewriteRule ^social/([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\.[A-Za-z0-9_-]+)?)$ /$1 [R=307,L]
-RewriteRule ^([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\.[A-Za-z0-9_-]+)?)$ http://127.0.0.1:8772/$1 [P,END]
+RewriteRule ^social/([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\.[A-Za-z0-9_-]+)*)$ /$1 [R=307,L]
+RewriteRule ^([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\.[A-Za-z0-9_-]+)*)$ http://127.0.0.1:8772/$1 [P,END]
 RewriteRule ^ - [F]

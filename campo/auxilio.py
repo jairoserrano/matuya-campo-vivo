@@ -53,6 +53,8 @@ COVERAGE = {"urbano": 0.95, "disperso": 0.6}
 MEDICAL = ("Medicina", "Enfermería", "Auxiliar de cuidado")
 POST = (-16, 8.5)  # puerta del puesto de salud
 POST_RADIUS = 1.5  # personal presente que contesta el teléfono del puesto
+CALL_AGAIN = 5  # minutos antes de insistir con quien no contestó; mientras tanto prueba con otros (D)
+POST_AGAIN = 30  # minutos antes de volver al puesto si lo encontró sin nadie (D)
 
 
 def enabled(w):
@@ -460,6 +462,11 @@ def prepare(w, by, s):
                 for kin in homes.get(x["home"], []):
                     if kin != uid:
                         contacts.append(dict(uid=kin, tie=links.get(kin, {}).get("strength", 0.5), medic=False))
+        post_empty = waiting(w, r, uid, "puerta", POST_AGAIN)
+        contacts = [
+            c for c in contacts
+            if not waiting(w, r, uid, c["uid"], CALL_AGAIN) and not (c["uid"] == "PUESTO" and post_empty)
+        ]
         x["obj"]["aid"] = dict(
             event=r["id"],
             role=role,
@@ -481,6 +488,7 @@ def prepare(w, by, s):
             contacts=contacts,
             postX=POST[0],
             postY=POST[1],
+            postEmpty=post_empty,
             unconscious=victim and r["unconscious"],
             errand=r["helpers"].get(uid) == "avisar en persona",
             transfer=bool(r.get("transfer")),
@@ -490,6 +498,12 @@ def prepare(w, by, s):
             selfY=x["y"],
         )
     b["shouts"] = []
+
+
+def waiting(w, r, uid, key, minutes):
+    """La persona recuerda sus propios intentos fallidos en este caso. Nadie más los conoce."""
+    tick = r.get("tried", {}).get(uid, {}).get(key)
+    return tick is not None and w["tick"] - tick < minutes
 
 
 def bridge(w, data, by):
@@ -591,6 +605,9 @@ def settle(w, by, s):
                     if callee not in r["known"]:
                         r["known"].append(callee)
                     r["helpers"].setdefault(callee, "acudir")
+            else:
+                key = "puerta" if channel == "en persona" else call
+                r.setdefault("tried", {}).setdefault(uid, {})[key] = w["tick"]
     for r in s["alerts"]:
         medic = by.get(r["medic"]) if r.get("transfer") else None
         victim = by.get(r["uid"])

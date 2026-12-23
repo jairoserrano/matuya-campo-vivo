@@ -155,6 +155,52 @@ class NoBigBrother(Base):
         self.assertIsNone(r["medic"])
         self.assertFalse(r["reported"])
 
+    def call(self, uid, to, channel="teléfono", answer="sin respuesta"):
+        self.by[uid]["aid"].update(choice="llamar", call=to, callee=to, channel=channel, answer=answer)
+        x.settle(self.w, self.by, self.s)
+
+    def contacts(self, uid):
+        return [c["uid"] for c in self.by[uid]["aid"]["contacts"]]
+
+    def test_unanswered_contact_waits_and_others_are_tried(self):
+        """Si no contestan se prueba con otro contacto antes de insistir con el mismo."""
+        self.w["lab"]["socialBook"]["people"]["C1"]["links"]["C3"] = dict(strength=0.5)
+        self.crash("grave")
+        x.prepare(self.w, self.by, self.s)
+        self.assertEqual(self.contacts("C1"), ["C3", "PUESTO"])
+        self.call("C1", "C3")
+        self.minute()
+        self.assertEqual(self.contacts("C1"), ["PUESTO"])
+        self.call("C1", "PUESTO")
+        self.minute()
+        self.assertEqual(self.contacts("C1"), [])
+        for _ in range(x.CALL_AGAIN - 2):
+            self.minute()
+        self.assertEqual(self.contacts("C1"), ["C3"])
+
+    def test_failed_call_is_only_known_by_the_caller(self):
+        for u in ("C1", "C2"):
+            self.w["lab"]["socialBook"]["people"][u]["links"]["C3"] = dict(strength=0.5)
+        self.crash("grave")
+        x.prepare(self.w, self.by, self.s)
+        self.call("C1", "C3")
+        self.minute()
+        self.assertNotIn("C3", self.contacts("C1"))
+        self.assertIn("C3", self.contacts("C2"))
+
+    def test_empty_post_is_remembered(self):
+        self.w["lab"]["people"]["2"]["ill"] = 1  # conoce el teléfono del puesto
+        self.crash("grave")
+        x.prepare(self.w, self.by, self.s)
+        self.assertFalse(self.by["C2"]["aid"]["postEmpty"])
+        self.call("C2", "PUESTO", channel="en persona")
+        self.minute()
+        self.assertTrue(self.by["C2"]["aid"]["postEmpty"])
+        self.assertNotIn("PUESTO", self.contacts("C2"))
+        for _ in range(x.POST_AGAIN):
+            self.minute()
+        self.assertFalse(self.by["C2"]["aid"]["postEmpty"])
+
     def test_phones(self):
         self.assertFalse(x.phone(self.w, "R1", 9))
         owners = sum(x.phone(self.w, f"A{i}", 40) for i in range(4000))
@@ -261,5 +307,48 @@ class Agents(TestCase):
                 self.assertIn(near["uid"], r["known"])
                 self.assertIn("victim", {role for role, _ in seen})
                 self.assertTrue({c for role, c in seen if role == "victim"} <= {"llamar", "gritar"})
+            finally:
+                obj.close()
+
+    def test_nobody_insists_every_minute(self):
+        """De noche y con el puesto vacío: hay pausas y el mensajero vuelve con el herido."""
+        from campo.live import World
+
+        with TemporaryDirectory() as tmp:
+            obj = World(Path(tmp) / "w.json", population=50, regional=True,
+                        expand=True, realism=True)
+            try:
+                w = obj.state
+                w["lab"]["flags"].update(auxilio=True)
+                obj.advance(checkpoint=False)
+                w = obj.state
+                farmers = [a for a in w["farmers"] if not a.get("absent")]
+                victim, near = farmers[0], farmers[1]
+                victim.update(x=x.POST[0] + 3, y=x.POST[1])
+                near.update(x=victim["x"] + 0.2, y=victim["y"], indoors=False, action="Libre", energy=90)
+                s = t.state(w)
+                with patch.object(x, "severity", return_value=("grave", False)):
+                    x.accident(w, victim, dict(kind="Moto", condition=80), s, 0.01, 0, t.record)
+                s["alerts"][-1]["helpers"][near["uid"]] = "avisar en persona"
+                ident, calls, after = s["alerts"][-1]["id"], [], []
+                with patch.object(x, "medics", return_value=set()):
+                    for _ in range(40):
+                        obj.advance(checkpoint=False)
+                        w = obj.state
+                        if not any(q["id"] == ident for q in t.state(w)["alerts"]):
+                            break
+                        for a in w["farmers"]:
+                            aid = a.get("aid") or {}
+                            if aid.get("call"):
+                                calls.append((a["uid"], aid["call"], aid["channel"], w["tick"]))
+                            elif a["uid"] == near["uid"] and calls:
+                                after.append(aid.get("choice"))
+                visits = [c for c in calls if c[0] == near["uid"] and c[2] == "en persona"]
+                self.assertEqual(len(visits), 1, visits)
+                self.assertIn("acudir", after)
+                last = {}
+                for uid, to, _, tick in calls:
+                    self.assertGreaterEqual(tick - last.get((uid, to), -99), x.CALL_AGAIN)
+                    last[uid, to] = tick
             finally:
                 obj.close()

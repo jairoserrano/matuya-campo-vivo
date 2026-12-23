@@ -210,3 +210,20 @@ class Web(TestCase):
         app = application(FakeWorld(), threading.Thread(), None, None)
         client = app.test_client()
         self.assertEqual(client.get("/live").status_code, 200)
+
+
+class Published(TestCase):
+    def test_apache_rule_covers_every_viewer_file(self):
+        """Un nombre con varios puntos, como ktx-parse.module.js, también llega a la aplicación."""
+        import re
+
+        root = Path(__file__).parent
+        for name in ("matuya-cuentas.htaccess", "matuya.htaccess"):
+            lines = (root / "ops" / name).read_text().splitlines()
+            rule = next(x.split()[1] for x in lines if x.endswith("http://127.0.0.1:8772/$1 [P,END]"))
+            for p in (root / "web").rglob("*"):
+                if p.is_file() and not any(k.startswith(".") for k in p.relative_to(root).parts):
+                    path = p.relative_to(root / "web").as_posix()
+                    self.assertRegex(path, re.compile(rule), name)
+            for bad in (".htaccess", "../deploy.py", "vendor/../../deploy.py", "vendor/.git", "a..b"):
+                self.assertNotRegex(bad, re.compile(rule), name)
