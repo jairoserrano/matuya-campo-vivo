@@ -1,6 +1,7 @@
 import {observer,takeoff,fall,visitorSpeed} from './medidas.js'
 import {mapTouch,walkStick} from './tactil.js'
 import {gamepad} from './mando.js'
+import {chair} from './sentarse.js'
 import * as T from 'three'
 const $=id=>document.getElementById(id)
 const v=(...p)=>new T.Vector3(...p)
@@ -36,7 +37,8 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    controls.panSpeed=pan*(touch?1:travel)
    controls.rotateSpeed=turn*(touch?.65:look)
  },true)
- let grounded=true,until=0
+ const seat=chair(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+ let grounded=true,until=0,walking=false
  const indicator=$('contact'),crouch=$('crouch')
  let height=0,vz=0,running=false,sprint=false,phase=0,moved=false
  const fast=()=>running||sprint
@@ -61,9 +63,11 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    return true
  }
  function toggle(){
+   if(seat.active){rise();return}
    if(mode==='walk'&&grounded)posture(!low)
  }
  function jump(){
+   if(seat.active){rise();return}
    if(mode==='walk'&&grounded&&posture(false)){vz=takeoff;grounded=false}
  }
  function land(){height=vz=bob=phase=0;grounded=true;base=null;moved=false}
@@ -78,6 +82,18 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
      const x=t.x+Math.sin(i*Math.PI/8)*r,y=t.y-Math.cos(i*Math.PI/8)*r
      if(!blocked(x,y,0)){t.set(x,y,0);return}
    }
+ }
+ // El visitante queda registrado delante de la banca: ahí se pone de pie al levantarse.
+ function sit(place,leave){
+   if(mode!=='walk'||seat.active||!grounded)return false
+   cancel()
+   seat.sit(place,lens.position.toArray(),yaw,pitch,leave)
+   t.set(place.x,place.y,0);posture(false,true);land()
+   return true
+ }
+ function rise(){
+   if(!seat.down)return
+   seat.rise();free()
  }
  $('jump').onclick=jump
  crouch.onclick=toggle
@@ -114,12 +130,17 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    bob+=ease*(target-bob)
    if(!target&&Math.abs(bob)<.0001)bob=0
    lens.position.copy(t);lens.position.z=base+eye()+height+bob
+   if(seat.active){
+     const p=seat.step(seconds,lens.position.toArray())
+     lens.position.fromArray(p.eye);yaw+=p.yaw;pitch+=p.pitch
+   }
+   canvas.dataset.seated=String(seat.down)
    canvas.dataset.walk=[t.x,t.y,height].map(x=>x.toFixed(3)).join(',')
    lens.lookAt(lens.position.clone().add(v(Math.sin(yaw),Math.cos(yaw),Math.tan(pitch))))
  }
  function set(next){
    if(next===mode)return
-   cancel();held.clear();pointers.clear();resetMap();stick.reset()
+   seat.drop();cancel();held.clear();pointers.clear();resetMap();stick.reset()
    const old=controls.object
    const forward=old.getWorldDirection(v())
    yaw=Math.atan2(forward.x,forward.y)
@@ -175,7 +196,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
  }
  function face(x,y,z,subject){
    if(mode!=='walk')return false
-   cancel();land()
+   seat.drop();cancel();land()
    canvas.focus({preventScroll:true})
    // Preferir la vista frontal con línea de visión libre en calles estrechas.
    for(const distance of [1.14,.94,.75,1.35])for(const i of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6]){
@@ -195,7 +216,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
  }
  function locate(x,y,span){
    if(mode==='plan')return false
-   cancel()
+   seat.drop();cancel()
    t.set(x,y,0)
    if(mode==='walk'){
      canvas.focus({preventScroll:true});yaw=0;pitch=-.09;t.y-=Math.min(5,span/2);free();walk()
@@ -214,6 +235,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    cam.position.set(Math.cos(angle)*Math.sin(tilt),Math.sin(angle)*Math.sin(tilt),Math.cos(tilt)).multiplyScalar(r).add(t)
  }
  function move(dx,dy,seconds,sign=mode==='walk'?1:travel){
+   if(seat.active){walking||=!!(dx||dy);return}
    const cam=controls.object
    const f=cam.getWorldDirection(v());f.z=0;f.normalize()
    const speed=visitorSpeed(low,fast())
@@ -321,7 +343,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    if(!s||!['plan','orbit','walk'].includes(s.mode)||
       ![s.target,s.position].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))||
       ![s.zoom,s.yaw,s.pitch,s.fov].every(Number.isFinite))return
-   set(s.mode)
+   seat.drop();set(s.mode)
    t.fromArray(s.target)
    if(mode==='walk'){
      yaw=s.yaw;pitch=s.pitch;lens.fov=clamp(s.fov,35,90)
@@ -335,7 +357,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    }
    controls.object.updateMatrixWorld()
  }
- return {set,zoom,face,locate,resize,move,recover,snapshot,restore,frame(dt){
+ return {set,sit,rise,seated:()=>seat.down,zoom,face,locate,resize,move,recover,snapshot,restore,frame(dt){
    joystick.frame(Math.min(.1,dt*.001))
    if(!card.hidden&&performance.now()>cardUntil)show(false)
    for(const key of held.values())command(key,dt/1000)
@@ -343,6 +365,8 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
      if(performance.now()>until)indicator.hidden=true
      const seconds=Math.min(.1,dt*.001)
      stick.frame(seconds)
+     if(seat.wants(walking))rise()
+     walking=false
      bend=clamp(bend+(low?1:-1)*seconds/.28,0,1)
      const jump=fall(height,vz,seconds,ground(t.x,t.y),t.x,t.y,physics.vertical,stature())
      height=jump.height

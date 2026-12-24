@@ -882,7 +882,7 @@ canvas.addEventListener('dblclick',e=>{
 })
 let roots=[]
 const humanRoots=()=>roots
-const contextual=interaction(grid.physics,view,ask,choose)
+const contextual=interaction(grid.physics,view,ask,choose,resting)
 hover(canvas,{extra,camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
 $('followWhy').onclick=()=>{const uid=chosen||tracked&&uidOf(tracked.person);if(uid)why.open(uid)}
 $('followWhy').hidden=!!cut

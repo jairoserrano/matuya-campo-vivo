@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {places} from './territory.js'
 import {pointedWork} from './vallas.js'
+import {pointedSeats} from './sentarse.js'
 const $=id=>document.getElementById(id)
 
 // El eje de la mirada tiene prioridad sobre la cercanía. Un adulto a un
@@ -30,11 +31,12 @@ export function pointedPerson(eye,dir,roots,physics){
  return person
 }
 
-export function interaction(physics,view,inspect,choose){
+export function interaction(physics,view,inspect,choose,resting){
  let action=null
  function use(){
    if(!action)return
-   if(document.pointerLockElement)document.exitPointerLock()
+   // Sentarse y levantarse no abren nada: el ratón sigue moviendo la mirada.
+   if(document.pointerLockElement&&!action.quiet)document.exitPointerLock()
    action()
  }
  $('use').onclick=use
@@ -57,6 +59,7 @@ export function interaction(physics,view,inspect,choose){
      if(score>=best||house&&physics.occluded(eye,pos,'Vivienda H'+house))return
      best=score;fn=callback;label=name
    }
+   const quiet=fn=>Object.assign(fn,{quiet:true}),seated=view.seated()
    const panel=fn=>{if(document.body.classList.contains('expanded'))$('expand').click();fn()}
    if(state.lab){
      const person=pointedPerson(eye,dir,roots(),physics)
@@ -64,6 +67,7 @@ export function interaction(physics,view,inspect,choose){
        label='Ver '+person.userData.uid
        fn=()=>inspect(person.userData.uid)
      }
+     if(seated&&!fn){label='Levantarse';fn=quiet(view.rise)}
      const job=!fn&&!$('lifeTab').hidden&&pointedWork(eye,dir,zones,physics)
      if(job){
        label='Ver obra'
@@ -72,6 +76,10 @@ export function interaction(physics,view,inspect,choose){
          $('lifeTab').click()
          $('works').scrollIntoView({block:'nearest'})
        })
+     }
+     if(!fn)for(const {place:p,x} of pointedSeats(eye,dir,resting.open(eye.x,eye.y))){
+       const at=new T.Vector3(x,p.sitY,p.z+p.height)
+       if(!physics.occluded(eye,at,'Banco'))test(at,.24,1.5,'Sentarse',quiet(()=>{if(view.sit(p,()=>resting.hold(null)))resting.hold(p)}))
      }
      if(!fn)for(const h of state.homes)test(new T.Vector3(h.x,h.y,.65),1,4.1,'Hogar H'+h.id,()=>inspect(null,h.id),h.id)
    }

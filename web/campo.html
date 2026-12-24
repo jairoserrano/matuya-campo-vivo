@@ -389,7 +389,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 </div><h3>Movimientos</h3><small id="history"></small>
 <small>UM = unidades monetarias simuladas. Los totales se acumulan desde la activación del modelo social.</small>
 </div>
-<div id="farmPanel"><details id="tip"><summary>Cómo explorar el mapa</summary>Pulsa a una persona para acompañarla con la cámara; suéltala con Esc. También puedes usar un mando de juego: conéctalo y pulsa un botón. En Estratégica arrastra para moverte y gira con dos dedos o el botón derecho. Mantén ⌘ en Mac o Ctrl y gira la rueda para acercar o alejar la zona bajo el puntero. También puedes mantener la tecla y arrastrar hacia arriba o abajo. En 3D libre arrastra para girar y desplaza con dos dedos. En A pie arrastra para mirar y usa las flechas o WASD. Pellizca para acercar. Vista general vuelve a Estratégica. Con trackpad desliza dos dedos para mover el mapa y pellizca para acercar. En Enfoque y capas puedes invertir el deslizamiento o elegir Ratón para usar la rueda como zoom. Pulsa un edificio o su nombre para abrirlo. ⇄ muestra intercambios, ⬡ activa hexágonos y ⛶ amplía el mapa. La pestaña del borde oculta y muestra este menú.</details><small id="weather"><span id="rain"></span> <span id="evaporation"></span> <span id="harvest"></span></small>
+<div id="farmPanel"><details id="tip"><summary>Cómo explorar el mapa</summary>Pulsa a una persona para acompañarla con la cámara; suéltala con Esc. También puedes usar un mando de juego: conéctalo y pulsa un botón. En Estratégica arrastra para moverte y gira con dos dedos o el botón derecho. Mantén ⌘ en Mac o Ctrl y gira la rueda para acercar o alejar la zona bajo el puntero. También puedes mantener la tecla y arrastrar hacia arriba o abajo. En 3D libre arrastra para girar y desplaza con dos dedos. En A pie arrastra para mirar y usa las flechas o WASD. Junto a una banca del parque o de la escuela, mírala y pulsa E para sentarte; te levantas con E o al caminar. Pellizca para acercar. Vista general vuelve a Estratégica. Con trackpad desliza dos dedos para mover el mapa y pellizca para acercar. En Enfoque y capas puedes invertir el deslizamiento o elegir Ratón para usar la rueda como zoom. Pulsa un edificio o su nombre para abrirlo. ⇄ muestra intercambios, ⬡ activa hexágonos y ⛶ amplía el mapa. La pestaña del borde oculta y muestra este menú.</details><small id="weather"><span id="rain"></span> <span id="evaporation"></span> <span id="harvest"></span></small>
 <div class="line"><h2 id="title">Parcela</h2><button id="zoom"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4 M16 16L21 21 M8 11H14 M11 8V14"/></svg>Acercar</button></div>
 <div id="details">
  <div class="cropLine"><strong id="cropTitle"></strong> <span id="community"></span></div>
@@ -458,17 +458,18 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./registro-datos.js": "./registro-datos.js?v=2",
     "./society.js": "./society.js?v=libros1",
     "./acompanar.js": "./acompanar.js?v=seguir1",
-    "./explore.js": "./explore.js?v=libros1",
+    "./explore.js": "./explore.js?v=sentarse1",
     "./laboratory.js": "./laboratory.js?v=registro1",
     "./banderas.js": "./banderas.js?v=registro1",
     "./tactil.js": "./tactil.js?v=visor1",
-    "./navigation.js": "./navigation.js?v=monte1",
+    "./navigation.js": "./navigation.js?v=sentarse1",
     "./mando.js": "./mando.js?v=monte1",
-    "./asientos.js": "./asientos.js?v=1",
+    "./asientos.js": "./asientos.js?v=sentarse1",
+    "./sentarse.js": "./sentarse.js?v=1",
     "./territory.js": "./territory.js?v=monte1",
     "./equipamientos.js": "./equipamientos.js?v=astas1",
     "./astas.js": "./astas.js?v=astas1",
-    "./caminata.js": "./caminata.js?v=calle2",
+    "./caminata.js": "./caminata.js?v=sentarse1",
     "./personajes.js": "./personajes.js?v=calle2",
     "./household-models.js": "./household-models.js?v=buses1",
     "./retratos.js": "./retratos.js?v=metas8",
@@ -504,7 +505,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./archivo-3d.js": "./archivo-3d.js?v=calle2",
     "./aseo.js": "./aseo.js?v=aseo1",
     "./materiales.js": "./materiales.js?v=calle2",
-    "./medidas.js": "./medidas.js?v=marcha1",
+    "./medidas.js": "./medidas.js?v=sentarse1",
     "./oficios.js": "./oficios.js?v=aseo1",
     "./ocupaciones.js": "./ocupaciones.js?v=servicios1",
     "./utensilios.js": "./utensilios.js?v=abasto3",
@@ -515,4 +516,4 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./plaza.js": "./plaza.js?v=jardin1",
     "./rodaje.js": "./rodaje.js?v=plaza1"
   }
-}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=monte1');else await import('./campo.js?v=libros1')</script><script src="sesion.js?v=3"></script></html>
+}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=monte1');else await import('./campo.js?v=sentarse1')</script><script src="sesion.js?v=3"></script></html>

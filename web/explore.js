@@ -348,5 +348,5 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
    return true
  }
  return {get width(){return width},get height(){return height},space,mini,track,accompany,untrack,open,recover:nav.recover,face:nav.face,resize,focus,hit,frame,update,centered,textVisible,pixels,
-   snapshot:nav.snapshot,restore(s){onMap=false;flight=null;nav.restore(s)}}
+   sit:nav.sit,rise:nav.rise,seated:nav.seated,snapshot:nav.snapshot,restore(s){onMap=false;flight=null;nav.restore(s)}}
 }

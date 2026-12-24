@@ -19,6 +19,8 @@ export const milking=Object.freeze({
 export const observer=Object.freeze({
  radius:units(.32),body:units(1.76),eye:units(1.60),
  // La coronilla y los ojos bajan juntos. El ancho al pasar no cambia.
+ // Al sentarse los ojos quedan a esta altura sobre el asiento.
+ seated:units(.78),
  bend:units(.60),lowWalk:units(1.18),lowRun:units(2.12),
  // Velocidades de exploración del visitante en A pie, por segundo real.
  walk:units(2.4),run:units(5.6),gravity:units(9.80665),jump:units(.39)

@@ -7,6 +7,7 @@ export const schoolBenches=[-1,1].map(dx=>({x:17+dx,y:9,side:1,width:1.35,column
 const SEAT=.146 // altura de los listones sobre su suelo
 const REACH=2.5 // hasta dónde camina a sentarse, igual que para llegar a una fila
 const GAP=.52 // espacio entre dos personas sentadas
+const VISIT='visita' // quien recorre el pueblo a pie ocupa un puesto como cualquiera
 
 // Quien está herido espera donde cayó.
 const hurt=new Set(['Recuperándose de una caída','Esperando auxilio','Esperando traslado','Inconsciente','Trasladado al puesto de salud'])
@@ -36,15 +37,16 @@ export function seats({streets=[],town,floor,routes,space}){
    for(let i=1;i<path.length;i++)length+=Math.hypot(path[i][1]-path[i-1][1],path[i][2]-path[i-1][2])
    return length<=1.5*Math.hypot(u-x,v-y)+.4
  }
+ const places=b=>b.column===null?[-.53,0,.53]:[-Math.sign(b.column)*.34]
+ const front=(b,u)=>[.3,.36,.42,.5,.6].find(k=>!routes.blocked(u,b.y-b.side*k))
  function bench(uid,x,y){
    let best=null
    for(const b of benches){
      if(Math.hypot(b.x-x,b.y-y)>REACH+.6)continue
-     const places=b.column===null?[-.53,0,.53]:[-Math.sign(b.column)*.34]
-     for(const dx of places){
+     for(const dx of places(b)){
        const u=b.x+dx,d=Math.hypot(u-x,b.y-y)
        if(d>REACH||best&&d>=best.d||taken(uid,u,b.y))continue
-       const step=[.3,.36,.42,.5,.6].find(k=>!routes.blocked(u,b.y-b.side*k))
+       const step=front(b,u)
        if(!step)continue
        const v=b.y-b.side*step
        if(!reachable(x,y,u,v))continue
@@ -101,8 +103,20 @@ export function seats({streets=[],town,floor,routes,space}){
    held.set(uid,{x,y,seat,result,revision:routes.revision})
    return result
  }
- function forget(active){for(const uid of held.keys())if(!active.has(uid))held.delete(uid)}
- return {find,forget}
+ function forget(active){for(const uid of held.keys())if(uid!==VISIT&&!active.has(uid))held.delete(uid)}
+ // Los puestos libres de las bancas cercanas, para quien recorre el pueblo a pie.
+ function open(x,y,reach=1.6){
+   const list=[]
+   for(const b of benches)if(Math.hypot(b.x-x,b.y-y)<reach+.6)for(const dx of places(b)){
+     const u=b.x+dx,sitY=b.y-b.side*.018
+     if(Math.hypot(u-x,b.y-y)>reach||taken(VISIT,u,b.y))continue
+     const step=front(b,u)
+     if(step)list.push({x:u,y:b.y-b.side*step,sitX:u,sitY,z:floor.height?.(u,sitY)??0,height:SEAT,from:b.x-b.width/2,to:b.x+b.width/2,look:b.side>0?Math.PI:0})
+   }
+   return list
+ }
+ function hold(seat){if(seat)held.set(VISIT,{seat});else held.delete(VISIT)}
+ return {find,forget,open,hold}
 }
 
 // Al llegar al puesto se gira y se acomoda. La posición guardada sigue siendo la del acceso.
