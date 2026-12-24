@@ -65,9 +65,9 @@ def adults(w, home):
     return [a for a in w["farmers"] if a["home"] == home]
 
 
-def pick(w, home, action):
-    """Quien ya va en esa faena sigue; si no, el primer adulto libre del hogar."""
-    people = adults(w, home)
+def pick(w, home, action, busy=()):
+    """Quien ya va en esa faena sigue; si no, el primer adulto libre del hogar. `busy`: quienes no pueden."""
+    people = [a for a in adults(w, home) if a["id"] not in busy]
     for a in people:
         if a.get("action") in (action, "En camino") and a.get("lastChore") == action and free(w, a):
             return a

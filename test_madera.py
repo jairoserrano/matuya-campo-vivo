@@ -175,6 +175,38 @@ class Madera(unittest.TestCase):
         self.assertEqual(h["lackDay"], 10)
         self.assertEqual(madera.summary(w)["usos"]["arreglos_unidades"], 7)
 
+    def test_the_owner_of_a_workshop_does_not_leave_it_to_repair_the_house(self):
+        w = town()
+        mill(w, owner=1)
+        w["homes"][0]["bodega"] = dict(materiales=5.0)
+        w["minute"] = 850
+        madera.schedule(w, {a["id"]: a for a in w["farmers"]})
+        self.assertNotEqual(w["farmers"][0].get("assignment"), madera.FIX)
+        self.assertEqual(w["farmers"][1]["assignment"], madera.FIX)
+
+    def test_an_unfinished_trip_keeps_its_load_for_the_next_day(self):
+        w = town()
+        p = mill(w)
+        madera.grow(w)
+        p["haul"] = dict(day=9, lot="50.00,0.00", leg=2, minutes=45, m3=0.4)
+        w["minute"] = 400
+        a = w["farmers"][0]
+        madera.schedule(w, {a["id"]: a for a in w["farmers"]})
+        self.assertEqual(a["assignment"], madera.DRAG)
+        a["action"] = a["assignment"]
+        madera.observe(w)
+        self.assertAlmostEqual(p["logs"], 0.4)
+
+    def test_who_already_brought_logs_saws_in_the_morning(self):
+        w = town()
+        p = mill(w, logs=0.4, haul=dict(day=10, lot="50.00,0.00", leg=3, minutes=45, m3=0.4))
+        ferreteria.demand(w).append(dict(day=10, materiales=40.0))
+        run(w, 480, 780)
+        self.assertEqual(p["worked"], fabricas.WORK_FULL)
+        w["day"] -= 1
+        fabricas.day(w)
+        self.assertAlmostEqual(p["made"], 0.4 * madera.BOARD)
+
 
 
 if __name__ == "__main__":

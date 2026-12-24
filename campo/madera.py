@@ -364,25 +364,44 @@ def fixing(w, h):
     return h.get("condition", 100) < NEED and (h.get("bodega") or {}).get("materiales", 0.0) >= 1
 
 
+def sawing(w, p, trip):
+    """En la mañana también se asierra: con troncos para una jornada, o cuando ya trajo los de hoy."""
+    from .fabricas import WORK_FULL, worked
+    logs = p.get("logs", 0.0)
+    loaded = trip and trip["leg"] == 2
+    back = trip and trip["leg"] == 3 and trip["day"] == w["day"]
+    return logs > 0 and not loaded and (back or logs >= SAW_PER_DAY) and p["stock"] < STOCK_MAX and worked(w, p) < WORK_FULL
+
+
 def schedule(w, people):
     if not enabled(w):
         return
-    from .faenas import assign, free, pick
+    from .faenas import LABEL, assign, free, pick
     t = w["minute"]
     st = state(w)
     if FIX_HOURS[0] <= t < FIX_HOURS[1]:
+        # A esa hora trabajan los talleres: su dueño no los deja por arreglar la casa.
+        owners = {p["owner"] for p in w.get("fabricas", {}).get("plants", {}).values()}
         for h in w["homes"]:
             if fixing(w, h):
-                a = pick(w, h["id"], FIX)
+                a = pick(w, h["id"], FIX, owners)
                 if a:
                     assign(a, FIX, h["x"], h["y"])
                     a["lastChore"] = FIX
     if HAUL[0] <= t < HAUL[1]:
         for p in mills(w):
             a = people.get(p["owner"])
-            if not a or not free(w, a) or p.get("logs", 0) >= 3 * SAW_PER_DAY or "workX" not in p:
+            if not a or not free(w, a) or "workX" not in p:
                 continue
             trip = p.get("haul")
+            if trip and trip["day"] != w["day"] and trip["leg"] < 3:
+                if trip["leg"] == 2 or lots(w).get(trip["lot"], {}).get("wood", 0.0) > 0:
+                    trip["day"] = w["day"]  # el viaje que quedó a medias sigue hoy, con su carga
+            if sawing(w, p, trip):
+                assign(a, LABEL[KIND], p["workX"], p["workY"])
+                continue
+            if p.get("logs", 0) >= 3 * SAW_PER_DAY:
+                continue
             if not trip or trip["day"] != w["day"]:
                 near = nearest(w, a["home"], p["x"], p["y"])
                 if near is None:
@@ -393,6 +412,8 @@ def schedule(w, people):
                 assign(a, FELL, l["x"], l["y"])
             elif trip["leg"] == 2:
                 assign(a, DRAG, p["workX"], p["workY"])
+    # Quien tiene una entrega lista en su taller la lleva antes de salir por leña.
+    loaded = {p["owner"] for p in w.get("fabricas", {}).get("plants", {}).values() if p.get("ready", 0) > 0 and t >= GATHER[0]}
     for r in st["trips"].values():
         if r["day"] != w["day"] or r.get("done"):
             continue
@@ -406,7 +427,7 @@ def schedule(w, people):
             if spot is None:
                 continue
             r["lot"] = spot[0]
-        a = pick(w, r["home"], action)
+        a = pick(w, r["home"], action, loaded)
         if a:
             l = lots(w)[r["lot"]]
             assign(a, action, l["x"], l["y"])
@@ -442,7 +463,7 @@ def observe(w):
         if action in (FELL, DRAG):
             p = by_owner.get(a["id"])
             trip = p and p.get("haul")
-            if not trip or trip["day"] != d:
+            if not trip:
                 continue
             if action == FELL and trip["leg"] == 1:
                 trip["minutes"] += 1
