@@ -36,6 +36,8 @@ export function territory(scene,world,floor=null){
 }
 export function* territorySteps(scene,world,floor=null){
  const town=world.town
+ // El borde crece con la tala (campo/selva.py). half sitúa el arroyo y no cambia.
+ const reach=town?.borde??town?.half,cells=town?2*Math.round(80*reach/town.half):0
  const rng=random(329)
  const box=new T.BoxGeometry(),rock=new T.DodecahedronGeometry(1),pole=new T.CylinderGeometry(1,1,1,8)
  pole.rotateX(Math.PI/2)
@@ -138,7 +140,7 @@ export function* territorySteps(scene,world,floor=null){
     Math.min(Math.abs(x-l.x),Math.abs(y-l.y))<.57)
  const felled=(x,y)=>{const l=clearing(x,y);if(!l)return false
    const h=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;return h<l.cut}
- const base=town?new T.PlaneGeometry(town.half*2,town.half*2,160,160):new T.PlaneGeometry(130,110,180,150)
+ const base=town?new T.PlaneGeometry(reach*2,reach*2,cells,cells):new T.PlaneGeometry(130,110,180,150)
  const channel=x=>town?course(town.half,x):river(x)
  const vertex=base.attributes.position,colors=[]
  for(let i=0;i<vertex.count;i++){
@@ -183,7 +185,7 @@ export function* territorySteps(scene,world,floor=null){
    const path=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
    path.receiveShadow=true;scene.add(path);paths.push(path)
  }
- const extent=town?.half||65
+ const extent=reach||65
  // Conservar el suelo de las repeticiones sin trazado urbano. La nueva
  // superficie visible no decide por dónde se puede caminar.
  if(floor&&!town)for(const [width,height] of [[3.3,-.12],[2.76,-.111],[2.2,-.1],[1.15,-.09]]){
@@ -506,7 +508,7 @@ export function* territorySteps(scene,world,floor=null){
      }
    }
    // Única salida del pueblo: la carretera sigue al oeste hasta el borde del terreno.
-   avenue(surface.road,sand,-(edge+town.half)/2,0,-.08,town.half-edge+.2,roads.rural,.036)
+   avenue(surface.road,sand,-(edge+reach)/2,0,-.08,reach-edge+.2,roads.rural,.036)
    for(const y of [-23.5,-20.5,-13,-9,-6.5,-3.5,0,3.5,6.5,14.5,17.5,20.5]){
      const end=Math.abs(y)<7?c:22
      avenue(surface.road,y===0?soil:sand,0,y,-.07,2*end,y===0?roads.main:roads.street,.035)

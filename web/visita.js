@@ -89,6 +89,7 @@ export function visit(canvas,controls,world,release,enabled){
  $('tourPause').onclick=()=>{paused=!paused;$('tourPause').textContent=paused?'Continuar':'Pausar'}
  $('tourEnd').onclick=stop
  for(const ev of ['pointerdown','wheel'])canvas.addEventListener(ev,stop,{passive:true})
+ canvas.addEventListener('mando',stop)
  for(const id of ['cameraMode','follow','destinations','sector','parcel'])$(id)?.addEventListener('change',stop)
  $('map').addEventListener('click',stop)
  window.addEventListener('keydown',e=>{if(['Escape','w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))stop()})

@@ -11,7 +11,7 @@ const clamp=T.MathUtils.clamp
 export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
  const plan=camera,space=labelSpace(canvas)
  const nav=navigation(plan,controls,canvas,c=>{camera=c;onCamera(c)},()=>{flight=null;onMap=false},boot,grid.physics,grid.floor)
- const wide=!!boot.town,half=boot.town?.half
+ const wide=!!boot.town,half=boot.town?.borde??boot.town?.half
  const allPlaces=places
  const sector=$('sector'),parcel=$('parcel')
  const areas=[['Plaza mayor',0,0,22],['Casco urbano',0,0,62],['Norte',0,42,43],['Oriente',42,0,43],['Sur',0,-42,43],['Occidente',-42,0,43]]

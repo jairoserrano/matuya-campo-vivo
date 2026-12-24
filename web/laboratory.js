@@ -16,7 +16,7 @@ const layers={
 }
 const groups=[
  ['Cultivos, agua y clima','sinMagia preparacion water climate clima fao56 gradosDia radiacion anegamiento contagio drought adjudicacion aprendeSiembra cultivosBolivar hato linderos aperos cuentasFinca energia'],
- ['Territorio y transporte','selva madera peligros viajes roads viaLluvia closure vehicles mobility traffic busReal avoidance cedePaso infrastructure maintenance landscape'],
+ ['Territorio y transporte','selva fronteraAgricola madera peligros viajes roads viaLluvia closure vehicles mobility traffic busReal avoidance cedePaso infrastructure maintenance landscape'],
  ['Comercio y economía','localMarket commerce enterprises credit creditoFormal interesInformal plaza tendero choques crisis cooperativas housingMarket mortgages'],
  ['Personas y familias','demography households despensas relations convivencia fisiologia personality psychology habitos saludReal rhythms lifePlans socialLife migration'],
  ['Trabajo y comunidad','collective initiatives workshops regionalSkills careers coordination respuesta council justicia elecciones cementerio culture costumbres vecindad locales regionViva']

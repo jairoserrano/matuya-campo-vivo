@@ -82,6 +82,31 @@ Los contadores están en la pestaña **Vida**, y en el historial en las tablas `
 Límites: los talleres trabajan aunque no haya luz, porque son rudimentarios, y la luz no decide a qué casas llega el
 agua. Las pérdidas de la red, el costo del servicio y la tarifa están marcados «por verificar».
 
+## Monte que se abre franja por franja
+
+Opción `fronteraAgricola`, apagada por defecto; necesita `selva` (`campo/selva.py`). Antes solo se podía tumbar la
+franja de 84 lotes pegada al último camino. Con la opción:
+
+- Detrás de un lote **ya abierto** se puede tumbar el siguiente, hasta la franja 15 (cinco más allá de los caminos).
+  Es el límite de la red por la que caminan los agentes (`campo/Paths.java`), no una medida del territorio.
+- Un hogar solo cuenta con los lotes abiertos que conoce: los suyos, los que vio abrir y los que alguien de la casa
+  ha visto al pasar.
+- El arroyo es el límite al sur. No se cruza ni se mueve.
+- El borde del mapa (`town.borde`) crece cuando alguien empieza una franja nueva. `town.half` no cambia, porque de él
+  dependen el arroyo y la salida.
+- El miedo a la selva, los jornales, el secado y el suelo son los mismos de siempre. Encender la opción no hace que
+  nadie tumbe más: solo quita el tope.
+
+Al abrir una parcela, cada persona gana una casilla para recordarla. Antes faltaba, y el motor se detenía con la primera
+parcela nueva.
+
+## Mando de juego
+
+El visor acepta un mando (`web/mando.js`). Al conectarlo aparece la lista de controles; se vuelve a ver con Vista o Share.
+En el mapa y en 3D libre se elige lo que está en la mira del centro. El mando solo mueve la cámara y elige: no pausa, no
+cambia el ritmo ni envía nada a la simulación. Los navegadores lo reconocen después de pulsar un botón y solo por HTTPS o
+en `localhost`.
+
 ## Límites conocidos
 
 - Los valores marcados (D) son una propuesta y esperan revisión del modelador. Se ven y se cambian en la

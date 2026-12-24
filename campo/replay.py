@@ -65,7 +65,7 @@ def person(a, home, x, y):
 
 def terrain(w):
     return {
-        "town": {k: w["town"][k] for k in ("half", "pitch", "core", "rings")},
+        "town": {k: w["town"][k] for k in ("half", "pitch", "core", "rings", "borde") if k in w["town"]},
         "homes": [
             {k: h.get(k) for k in ("id", "x", "y", "rural", "level")}
             for h in w["homes"]

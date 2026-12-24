@@ -842,11 +842,21 @@ canvas.addEventListener('pointermove',e=>{
 })
 canvas.addEventListener('pointerup',e=>{
  if(!state||!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return
- const box=canvas.getBoundingClientRect(),ray=new T.Raycaster()
- ray.setFromCamera({x:(e.clientX-box.left)*2/box.width-1,y:1-(e.clientY-box.top)*2/box.height},camera)
  if($('cameraMode').value==='walk')return
  // El segundo toque de un doble clic no debe soltar a quien se acaba de escoger.
  if(performance.now()-chosenAt<450)return
+ const box=canvas.getBoundingClientRect()
+ pick((e.clientX-box.left)*2/box.width-1,1-(e.clientY-box.top)*2/box.height)
+})
+// Mando de juego (mando.js): elige lo que está en la mira del centro.
+canvas.addEventListener('mando',e=>{
+ if(e.detail==='elegir'&&state)pick(0,0)
+ if(e.detail==='mover'&&(tracked||chosen))release()
+ if(e.detail==='atras'&&why.uid){why.close();e.preventDefault()}
+})
+function pick(x,y){
+ const ray=new T.Raycaster()
+ ray.setFromCamera({x,y},camera)
  if(boot.lab){
    const uid=hitPerson(ray.ray,humanRoots(),view,grid.physics,tracked)
    if(uid){
@@ -859,7 +869,7 @@ canvas.addEventListener('pointerup',e=>{
  if(view.hit(ray.ray))return
  const index=hitPlot(ray.ray,plots)
  if(index>=0)choose(index)
-})
+}
 canvas.addEventListener('dblclick',e=>{
  if($('cameraMode').value==='walk'||performance.now()-chosenAt<900)return
  const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster()

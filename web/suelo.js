@@ -52,8 +52,10 @@ export function footing(){
    const {width,height,widthSegments:n,heightSegments:m}=geo.parameters
    const {position}=geo.attributes
    const centre=town?-.081:-.13
+   // El relieve empieza siempre en el mismo sitio, aunque el borde crezca con la tala.
+   const flat=(town?.half??width*.5)-9
    base=(x,y)=>{
-     if(Math.abs(x)<width*.5-9&&Math.abs(y)<(town?height*.5-9:17))return centre
+     if(Math.abs(x)<flat&&Math.abs(y)<(town?flat:17))return centre
      const a=Math.min(n,Math.max(0,(.5+x/width)*n)),b=Math.min(m,Math.max(0,(.5-y/height)*m))
      const i=Math.min(n-1,Math.floor(a)),j=Math.min(m-1,Math.floor(b)),k=j*(n+1)+i
      const u=a-i,v=b-j,r=position.getZ(k+1),t=position.getZ(k+n+1)

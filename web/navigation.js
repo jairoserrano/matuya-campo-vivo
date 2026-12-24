@@ -1,5 +1,6 @@
 import {observer,takeoff,fall,visitorSpeed} from './medidas.js'
 import {mapTouch,walkStick} from './tactil.js'
+import {gamepad} from './mando.js'
 import * as T from 'three'
 const $=id=>document.getElementById(id)
 const v=(...p)=>new T.Vector3(...p)
@@ -37,7 +38,8 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
  },true)
  let grounded=true,until=0
  const indicator=$('contact'),crouch=$('crouch')
- let height=0,vz=0,running=false,phase=0,moved=false
+ let height=0,vz=0,running=false,sprint=false,phase=0,moved=false
+ const fast=()=>running||sprint
  let low=false,bend=0,base=null,bob=0
  const lowering=()=>observer.bend*bend*bend*(3-2*bend)
  const eye=()=>observer.eye-lowering()
@@ -214,7 +216,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
  function move(dx,dy,seconds,sign=mode==='walk'?1:travel){
    const cam=controls.object
    const f=cam.getWorldDirection(v());f.z=0;f.normalize()
-   const speed=visitorSpeed(low,running)
+   const speed=visitorSpeed(low,fast())
    const velocity=mode==='walk'?speed:mode==='orbit'?Math.max(4,cam.position.distanceTo(t)*.6):18/plan.zoom
    const delta=f.clone().cross(cam.up).multiplyScalar(dx).addScaledVector(f,dy).normalize().multiplyScalar(seconds*velocity*sign)
    if(mode==='walk'){
@@ -228,7 +230,7 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
        // Pasos más cortos y frecuentes al acelerar agachado.
        // Al rozar un obstáculo solo cuenta la distancia que se pudo avanzar.
        const secondsMoved=Math.hypot(t.x-x,t.y-y)/velocity
-       phase+=secondsMoved*(low?(running?2.55:1.65):running?3:2)*2*Math.PI
+       phase+=secondsMoved*(low?(fast()?2.55:1.65):fast()?3:2)*2*Math.PI
        moved=true
      }
    }else{t.add(delta);cam.position.add(delta)}
@@ -246,6 +248,41 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>held.delete(e.pointerId)
    button.onclick=e=>{if(e.detail===0)command(button.dataset.move,.12)}
  }
+ // Mando de juego. Lo que toca a la selección o a la visita lo atiende campo.js con el
+ // aviso 'mando'; quien lo cancela ya usó el botón.
+ const signal=name=>canvas.dispatchEvent(new CustomEvent('mando',{detail:name,cancelable:true}))
+ const card=$('gamepadHelp')
+ let cardUntil=0
+ function show(value,time=Infinity){card.hidden=!value;cardUntil=performance.now()+time}
+ $('gamepadClose').onclick=()=>show(false)
+ const joystick=gamepad({
+   rotate:(a,b)=>rotate(a,b,1),zoom,
+   move:(dx,dy,seconds)=>move(dx,dy,seconds,1),
+   sprint:value=>{sprint=value},
+   awake(){document.body.classList.add('gamepad')},
+   travel(){cancel();signal('mover')},
+   look(){signal('mirar');if(mode!=='walk')controls.dispatchEvent({type:'start'})},
+   main(){if(mode==='walk')jump();else signal('elegir')},
+   use(){if(mode==='walk')$('use').click();else signal('elegir')},
+   camera(){
+     const modes=['plan','orbit','walk'],box=$('cameraMode')
+     box.value=modes[(modes.indexOf(mode)+1)%modes.length]
+     box.dispatchEvent(new Event('change',{bubbles:true}))
+   },
+   home(){$('map').click()},
+   back(){
+     const box=document.querySelector('dialog[open]')
+     if(box)box.close()
+     else if(!signal('atras'))return
+     else if(mode==='walk')toggle()
+     else document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+   },
+   help(){show(card.hidden)},
+   hello(){show(true,9000)},
+   bye(){show(false);document.body.classList.remove('gamepad')}
+ })
+ for(const type of ['pointerdown','pointermove','wheel'])
+   window.addEventListener(type,()=>document.body.classList.remove('gamepad'),{capture:true,passive:true})
  function releaseTouch(){held.clear();pointers.clear();resetMap();stick.reset()}
  window.addEventListener('blur',releaseTouch)
  document.addEventListener('visibilitychange',releaseTouch)
@@ -299,6 +336,8 @@ export function navigation(plan,controls,canvas,change,cancel,world,physics,floo
    controls.object.updateMatrixWorld()
  }
  return {set,zoom,face,locate,resize,move,recover,snapshot,restore,frame(dt){
+   joystick.frame(Math.min(.1,dt*.001))
+   if(!card.hidden&&performance.now()>cardUntil)show(false)
    for(const key of held.values())command(key,dt/1000)
    if(mode==='walk'){
      if(performance.now()>until)indicator.hidden=true

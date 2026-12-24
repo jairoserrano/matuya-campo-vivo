@@ -53,6 +53,7 @@ FLAGS = dict(
     transferencias=False,
     sinMagia=False,
     selva=False,
+    fronteraAgricola=False,
     peligros=False,
     clima=False,
     fao56=False,

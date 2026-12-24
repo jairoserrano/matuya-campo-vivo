@@ -7,6 +7,8 @@ Los días fuera cuentan desde que llega a la salida. Al volver aparece en la
 carretera y camina a su casa.
 """
 
+from math import ceil
+
 from .evidence import event, profile, stream
 
 ACTION = "Saliendo por la carretera"
@@ -79,6 +81,8 @@ DECIDE = 3  # día de la semana en que el hogar lo piensa
 BASE_FEAR = 0.72  # respeto a la selva aunque no se haya visto ningún accidente (D)
 STOP_FEAR = 0.25  # si el miedo pasa la ganas por esto, abandona el lote (D)
 HALF = 2.8  # medio lado del lote (mitad del paso de parcela)
+STRIPS = 15  # última franja que se puede abrir: hasta ahí llega la red de caminos de Paths.java (M)
+RIVER_BANK = 5.6  # del borde sur al otro lado del arroyo: eje 3,1 + cauce 0,9 + orilla 1,6 (M)
 
 
 def frontier(w):
@@ -87,6 +91,51 @@ def frontier(w):
 
     town = w.get("town") or {}
     return [(x, y) for x, y in ring(town.get("rings", 10) + 1)]
+
+
+def advances(w):
+    """Frontera agrícola que avanza: detrás de un lote abierto se puede tumbar el siguiente."""
+    return enabled(w) and w["lab"]["flags"].get("fronteraAgricola", False)
+
+
+def strip(w, x, y):
+    """Franja (anillo) a la que pertenece un lote: la primera de selva es rings + 1."""
+    return round(max(abs(x), abs(y)) / w["town"].get("pitch", 5.6) + 0.5)
+
+
+def beyond(w, h):
+    """Lotes detrás de la primera franja a los que este hogar sabe que puede llegar.
+
+    Se llega por tierra ya abierta, y el hogar solo cuenta con la que es suya o conoce
+    (`knownBy`: la vio al abrirse o pasó cerca). El arroyo es el límite al sur: no se cruza."""
+    if not advances(w):
+        return []
+    town = w["town"]
+    pitch, first = town.get("pitch", 5.6), town.get("rings", 10) + 1
+    south = RIVER_BANK - town["half"]
+    sites = {}
+    for l in land(w)["lots"].values():
+        if l["stage"] != "abierto" or not l.get("home"):
+            continue
+        if l["home"] != h["id"] and h["id"] not in l.get("knownBy", []):
+            continue
+        for dx, dy in ((pitch, 0), (-pitch, 0), (0, pitch), (0, -pitch)):
+            x, y = round(l["x"] + dx, 2), round(l["y"] + dy, 2)
+            if first < strip(w, x, y) <= STRIPS and y - HALF >= south:
+                sites[key(x, y)] = (x, y)
+    return list(sites.values())
+
+
+def grow(w, lot):
+    """El borde del mapa crece cuando alguien trabaja una franja nueva. `half` no cambia:
+    de él dependen el arroyo y la salida, que siguen donde estaban."""
+    town = w["town"]
+    n = strip(w, lot["x"], lot["y"])
+    edge = ceil(n * town.get("pitch", 5.6) - 1e-6)
+    if n <= town.get("rings", 10) + 1 or edge <= town.get("borde", town["half"]):
+        return
+    town["borde"] = edge
+    event(w, "selva", f"El monte que se trabaja llega a la franja {n - town.get('rings', 10)}", home=lot.get("home"))
 
 
 def land(w):
@@ -176,7 +225,7 @@ def opening(w):
 
 def nearest_free(w, h):
     taken = land(w)["lots"]
-    free = [(x, y) for x, y in frontier(w) if key(x, y) not in taken or not taken[key(x, y)].get("home")]
+    free = [(x, y) for x, y in (*frontier(w), *beyond(w, h)) if key(x, y) not in taken or not taken[key(x, y)].get("home")]
     if not free:
         return None
     return min(free, key=lambda s: (s[0] - h["x"]) ** 2 + (s[1] - h["y"]) ** 2)
@@ -215,6 +264,8 @@ def decide(w, people):
         effort(w, lot)
         soil(w, lot)
         lot.update(home=h["id"], worker=a["id"], since=w["day"])
+        if advances(w):
+            grow(w, lot)
         w["townRevision"] = w.get("townRevision", 0) + 1
         event(w, "selva", f"C{a['id']} decidió tumbar monte para abrir tierra", a["id"], h["id"])
 
@@ -232,7 +283,14 @@ def plot_from(w, lot):
         soil=soil(w, lot), soilFit=SOILS[soil(w, lot)]["fit"],
     )
     w["plots"].append(z)
-    return len(w["plots"]) - 1
+    n = len(w["plots"])
+    # Cada persona recuerda por parcela cuándo la vio: hace falta una casilla para la nueva.
+    # La lista se reemplaza, no se edita: la comparte la copia del minuto anterior (live.py).
+    for f in w["farmers"]:
+        for k in ("seen", "last"):
+            if k in f:
+                f[k] = f[k] + [0] * (n - len(f[k]))
+    return n - 1
 
 
 def discover(w, lot, i):

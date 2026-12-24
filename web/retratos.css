@@ -19,6 +19,14 @@
 #worldCanvas{outline:none}
 #foot{position:absolute;inset:0;z-index:9;pointer-events:none}
 #reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:2px solid white;box-shadow:0 0 3px #172822;background:#234d4677}
+#aim{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #17282299,inset 0 0 0 1px #17282266;pointer-events:none}
+#aim:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+.gamepad:not(.walking) #aim{display:block}
+#gamepadHelp{position:absolute;z-index:6;left:50%;bottom:72px;transform:translateX(-50%);width:min(430px,calc(100% - 28px));max-height:calc(100% - 100px);overflow:auto;background:#112f2ef2;color:#fff;padding:12px 16px;border-radius:12px;font:14px/1.4 system-ui}
+#gamepadHelp[hidden]{display:none}
+#gamepadHelp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0}
+#gamepadHelp dt{color:#ffe9be;white-space:nowrap}#gamepadHelp dd{margin:0}
+#gamepadClose{position:absolute;right:8px;top:6px;background:none;border:0;color:inherit;font-size:20px;line-height:1;padding:4px 8px}
 #footActions{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#112f2ee0;color:white;padding:8px;border-radius:12px;text-align:center;min-width:290px;pointer-events:auto}
 #footActions small{display:block;color:#fff;margin-top:5px}
 #footActions button{background:#eef6e9;color:#13382a}

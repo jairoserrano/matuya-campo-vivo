@@ -112,5 +112,32 @@ class CierreConCosechas(unittest.TestCase):
                 w.close()
 
 
+class ParcelaNueva(unittest.TestCase):
+    def test_the_engine_keeps_working_when_a_new_parcel_is_opened(self):
+        """Quien ya vivía en el pueblo debe poder mirar y recordar la parcela recién abierta."""
+        from campo import selva
+        with tempfile.TemporaryDirectory() as tmp:
+            w = World(Path(tmp) / "world.json", regional=True, population=50)
+            try:
+                w.state.update(day=1, minute=480)
+                w.advance()
+                s = w.state
+                n = len(s["plots"])
+                a = s["farmers"][0]
+                z = s["plots"][0]
+                lot = dict(x=z["x"], y=z["y"], home=a["home"], worker=a["id"], soil="franco")
+                i = selva.plot_from(s, lot)
+                self.assertEqual(i, n)
+                for f in s["farmers"]:
+                    self.assertEqual((len(f["seen"]), len(f["last"])), (n + 1, n + 1))
+                # Sembrada, urgente y abierta a todos: cada quien la compara con lo que recuerda.
+                s["plots"][i].update(crop="corn", growth=50, urgent=True, alert=True)
+                for _ in range(5):
+                    w.advance()
+                self.assertEqual(len(w.state["plots"]), n + 1)
+            finally:
+                w.close()
+
+
 if __name__ == "__main__":
     unittest.main()

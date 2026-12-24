@@ -2,7 +2,7 @@ import java.util.*;
 
 /** A* sobre celdas de media unidad. Solo se recalcula al cambiar de destino o mapa. */
 final class Paths {
-    static final int N=249, C=N/2;
+    static final int N=361, C=N/2; // ±90: hasta la franja 15 (selva.STRIPS)
     final byte[] cost=new byte[N*N];
     final int[] best=new int[N*N],prev=new int[N*N],stamp=new int[N*N];
     int search;

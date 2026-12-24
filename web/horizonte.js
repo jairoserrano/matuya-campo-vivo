@@ -47,7 +47,8 @@ export function horizon(scene,land,physics,floor){
  }
  const vertices=[],shades=[],indices=[],uv=[]
  // Conservar el relieve de los bordes. El interior es una planicie.
- const samples=n=>Array.from({length:n+1},(_,i)=>i).filter(i=>i<12||i>n-12||i%4===0||Math.abs(i-n/2)<7)
+ const fringe=Math.max(12,Math.ceil((rx-ring)*nx/width)+4)
+ const samples=n=>Array.from({length:n+1},(_,i)=>i).filter(i=>i<fringe||i>n-fringe||i%4===0||Math.abs(i-n/2)<7)
  const xs=samples(nx),ys=samples(ny),cells=[]
  for(let j=1;j<ys.length;j++)for(let i=1;i<xs.length;i++){
    const a=ys[j-1]*(nx+1),b=ys[j]*(nx+1)
@@ -198,7 +199,9 @@ export function horizon(scene,land,physics,floor){
    }
  }
  const inner=ring+1.5-rx
- for(let i=0;i<3400;i++){
+ // Al crecer el borde hay más fondo y más largo que cubrir: el monte conserva su espesura.
+ const count=Math.round(3400*(52-inner)/56.5*rx/(ring+6))
+ for(let i=0;i<count;i++){
    const side=i%4,d=inner+Math.pow(rng(),1.45)*(52-inner),sign=i%2?1:-1
    const x=side<2?(rng()-.5)*(width+2*Math.max(d,0)):sign*(rx+d)
    const y=side<2?sign*(ry+d):(rng()-.5)*(height+2*Math.max(d,0))
@@ -213,7 +216,7 @@ export function horizon(scene,land,physics,floor){
    if(land.felled?.(x,y)||land.passage?.(x,y))continue
    // Las copas vecinas no se meten sobre un lote ya tumbado.
    if((land.lots||[]).some(l=>l.cut>.99&&Math.abs(x-l.x)<2.8+s*.9&&Math.abs(y-l.y)<2.8+s*.9))continue
-   const lot=Math.max(Math.abs(x),Math.abs(y))<=ring+5.6&&
+   const lot=Math.max(Math.abs(x),Math.abs(y))<=rx&&
      land.lots?.find(l=>Math.abs(x-l.x)<=2.8&&Math.abs(y-l.y)<=2.8)
    if(lot?.home&&lot.stage==='abierto')continue
    const base=floor&&Math.abs(x)<=rx&&Math.abs(y)<=ry?floor.height(x,y)-.002:floorZ(x,y)

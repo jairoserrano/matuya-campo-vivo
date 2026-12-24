@@ -140,6 +140,70 @@ class Frontier(TestCase):
         self.assertEqual((z["owner"], z["ownerHome"], z["crop"], z["frontier"]), (1, 1, "empty", True))
 
 
+class Advance(TestCase):
+    """Opción fronteraAgricola: detrás de lo abierto se puede seguir, franja por franja."""
+
+    def opened(self, x=-58.8, y=-14.0, on=True, **extra):
+        w = frontier_world()
+        w["lab"]["flags"]["fronteraAgricola"] = on
+        lot = dict(x=x, y=y, work=9600, need=9600, stage="abierto", home=1, worker=1, since=1, plot=0)
+        lot.update(extra)
+        selva.land(w)["lots"][selva.key(x, y)] = lot
+        return w, lot
+
+    def test_off_nobody_goes_past_the_first_strip(self):
+        w, _ = self.opened(on=False)
+        self.assertEqual(selva.beyond(w, w["homes"][0]), [])
+
+    def test_the_lot_behind_an_open_one_becomes_available(self):
+        w, _ = self.opened()
+        self.assertEqual(selva.beyond(w, w["homes"][0]), [(-64.4, -14.0)])
+
+    def test_nothing_behind_land_still_being_cleared_or_left(self):
+        for change in (dict(stage="tala"), dict(stage="secado"), dict(home=None)):
+            w, _ = self.opened(**change)
+            self.assertEqual(selva.beyond(w, w["homes"][0]), [])
+
+    def test_only_homes_that_know_the_open_lot_count_on_it(self):
+        w, lot = self.opened(home=2)
+        h = w["homes"][0]
+        self.assertEqual(h["id"], 1)
+        self.assertEqual(selva.beyond(w, h), [])
+        lot["knownBy"] = [1]
+        self.assertEqual(selva.beyond(w, h), [(-64.4, -14.0)])
+
+    def test_the_river_is_the_southern_limit(self):
+        w, _ = self.opened(x=-14.0, y=-58.8)
+        self.assertEqual(selva.beyond(w, w["homes"][0]), [])
+        w, _ = self.opened(x=58.8, y=-53.2)
+        self.assertEqual(selva.beyond(w, w["homes"][0]), [(64.4, -53.2)])
+
+    def test_stops_at_the_last_strip_agents_can_walk(self):
+        edge = (selva.STRIPS - 0.5) * 5.6
+        w, _ = self.opened(x=-edge, y=-14.0)
+        self.assertEqual([s for s in selva.beyond(w, w["homes"][0]) if abs(s[0]) > edge + 1], [])
+
+    def test_the_border_grows_only_with_a_new_strip_and_the_river_stays(self):
+        w, _ = self.opened()
+        first = dict(x=-58.8, y=-8.4)
+        selva.grow(w, first)
+        self.assertNotIn("borde", w["town"])
+        selva.grow(w, dict(x=-64.4, y=-14.0))
+        self.assertEqual((w["town"]["borde"], w["town"]["half"], w["town"]["rings"]), (68, 62, 10))
+        selva.grow(w, first)
+        self.assertEqual(w["town"]["borde"], 68)
+
+    def test_a_family_takes_the_second_strip_when_it_is_the_closest(self):
+        w, _ = self.opened()
+        for x, y in selva.frontier(w):
+            selva.land(w)["lots"].setdefault(selva.key(x, y), dict(x=x, y=y, stage="abierto", home=9, work=0))
+        a = w["farmers"][0]
+        profile(w, a)["temperament"] = 0.9
+        selva.decide(w, {b["id"]: b for b in w["farmers"]})
+        lot = selva.land(w)["lots"][selva.key(-64.4, -14.0)]
+        self.assertEqual((lot["home"], lot["stage"], w["town"]["borde"]), (1, "tala", 68))
+
+
 class Temperament(TestCase):
     def test_learned_risk_does_not_change_fear_of_the_forest(self):
         w = frontier_world()

@@ -164,6 +164,7 @@ async function parse(text){
  for(const map of Object.values(d.layouts)){
    if(!(map.town.rings>0&&map.town.rings<=50&&map.town.pitch>0&&map.town.core>0&&map.town.half<=300)||map.homes.length>2000||map.plots.length>2500)invalid()
    if(![map.town.core,map.town.pitch,map.town.half,map.town.rings].every(finite))invalid()
+   if(map.town.borde!=null&&!(map.town.borde>=map.town.half&&map.town.borde<=300))invalid()
    for(const p of [...map.homes,...map.plots])if(!finite(p.x)||!finite(p.y))invalid()
  }
  for(const [i,f] of d.frames.entries()){

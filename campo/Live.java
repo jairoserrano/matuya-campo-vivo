@@ -1174,6 +1174,11 @@ public class Live {
             if(m.id!=0&&current.last==null){
                 current.last=new long[w.plots.length];current.seen=new int[w.plots.length];
             }
+            // Una parcela recién abierta (campo/selva.py) amplía lo que cada quien puede recordar.
+            if(current.last!=null&&current.last.length<w.plots.length){
+                current.last=Arrays.copyOf(current.last,w.plots.length);
+                current.seen=Arrays.copyOf(current.seen,w.plots.length);
+            }
         }
     }
     static void household(World w)throws Exception{
