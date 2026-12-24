@@ -91,5 +91,26 @@ class Services(unittest.TestCase):
                 w.close()
 
 
+class CierreConCosechas(unittest.TestCase):
+    def test_daily_close_is_complete_after_a_harvest(self):
+        """Una cosecha contada no puede dañar el resto del cierre de las 18:00."""
+        with tempfile.TemporaryDirectory() as tmp:
+            w = World(Path(tmp) / "world.json", regional=True, population=50)
+            w.history = History(Path(tmp) / "history.sqlite")
+            try:
+                w.state.update(day=1, minute=1079)
+                w.advance()  # deja listas las cuentas del día; el cierre sin cosechas ya pasa
+                s = w.state
+                s["finca"] = dict(yam=[dict(day=2, minuto=500, plot=3, kg=900.0, valor=50.0, jornales=4.0,
+                                            semilla=2.0, insumos=1.0, dias=240, completa=True)])
+                s["day"] = 2
+                w.history.save(s)
+                for table, n in (("cosechas", 1), ("veredas", 2), ("personas", 50), ("hogares", 20)):
+                    rows = w.history.db.execute(f"SELECT count(*) FROM {table} WHERE dia=2").fetchone()[0]
+                    self.assertEqual(rows, n, table)
+            finally:
+                w.close()
+
+
 if __name__ == "__main__":
     unittest.main()

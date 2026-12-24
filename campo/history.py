@@ -333,11 +333,11 @@ class History:
                 )
             if not kind and w["minute"] == 1080:
                 for crop, rows in (w.get("finca") or {}).items():
-                    for r in rows:
+                    for lot in rows:
                         # Lo cosechado desde el cierre de ayer.
-                        if (r["day"], r["minuto"]) > (w["day"] - 1, 1080):
-                            insert("cosechas", r["plot"] + 1, crop, r["kg"], r["valor"], r["jornales"], r["semilla"],
-                                   r["insumos"], r["dias"], int(r["completa"]))
+                        if (lot["day"], lot["minuto"]) > (w["day"] - 1, 1080):
+                            insert("cosechas", lot["plot"] + 1, crop, lot["kg"], lot["valor"], lot["jornales"],
+                                   lot["semilla"], lot["insumos"], lot["dias"], int(lot["completa"]))
                 t = w.get("tesis")
                 if "lab" in w and t and t.get("day") == w["day"]:
                     for row in t["rows"]:
