@@ -82,6 +82,71 @@ Los contadores están en la pestaña **Vida**, y en el historial en las tablas `
 Límites: los talleres trabajan aunque no haya luz, porque son rudimentarios, y la luz no decide a qué casas llega el
 agua. Las pérdidas de la red, el costo del servicio y la tarifa están marcados «por verificar».
 
+## Comida y ahorros en pesos de verdad
+
+La opción `escalaReal` (`campo/escala.py`) viene apagada de fábrica.
+
+**El problema.** El jornal, los materiales, la luz, las motos, las casas y el crédito están a 12.500 pesos por UM. La
+comida quedó a 440: el arroz vale 2,5 UM y en la tesis 1.100 pesos el kilo. Con las dos escalas mezcladas, un jornal
+compraba kilo y medio de arroz, y una cosecha dejaba la plata de años de jornales.
+
+**Lo que hace.** La UM sigue valiendo 12.500 pesos y el jornal sigue en 4 UM. Cambia la comida:
+
+- **Cada cultivo tiene su precio en finca**, con su fuente al lado del valor en `campo/escala.py`. Donde hay ficha de
+  costos se conserva cuántos kilos paga un jornal. Donde no, se parte del precio mayorista y se le quita lo que se
+  queda en la intermediación (40 %).
+- **La comida que llega de fuera cuesta el precio mayorista**, más el flete de siempre.
+- **Un pan o un plato servido** valen 2.000 pesos: sobre todo pagan el trabajo de quien los hace.
+- **Quien atiende la tienda decide cuántos turnos de noche ofrece.** Cada semana mira lo que vendió cada puesto de noche
+  menos la mercancía, y ofrece solo los turnos que eso paga. Si quedó gente sin atender, prueba con uno más. Un puesto
+  que cierra se vuelve a probar a las cuatro semanas. En producción la noche costaba 60 UM y vendía 17.
+
+**El canje.** Al encenderla, la plata que creció vendiendo comida y lo que ya se debía se cambian una sola vez. La tasa
+sale del pueblo: lo que valen a precios reales las cosechas anotadas, entre lo que valían antes (unos 5 centavos por UM
+en el día 1366).
+
+| Se cambia | Se queda igual |
+|---|---|
+| Plata de cada persona y de las veredas | Alcaldía y empresa de energía |
+| Tiendas de barrio, compradores y la caja de la tienda para comida | Fondo común, colectas para obras y lo que la tienda necesita para surtir materiales y abono |
+| Fiado, préstamos y ventas por cobrar | Ahorro para la casa |
+| Precios que cada quien recuerda | Caja de las empresas pequeñas y capital del banco |
+
+La regla es de dónde salió la plata: se cambia la que creció vendiendo comida y se queda la que entró en cantidades
+fijas de pesos. Un préstamo nuevo ya vale 160 UM, los 2.000.000 de pesos de la tesis. Al apagar la opción el canje se
+deshace.
+
+Límites: las fichas de plátano y maíz no son del Caribe. El arroz lleva el precio en cáscara, porque el modelo no tiene
+molino de arroz. El precio de una porción servida es una propuesta sin fuente. Las series de dinero tienen un corte el
+día en que se encienda.
+
+## Casarse y vivir con la familia
+
+Opción `casaFamiliar` (`campo/allegados.py`), apagada de fábrica; necesita `demography` y `socialLife`.
+
+**El problema.** Cada pareja que se casa estrena casa, y los 44 sitios para casas se acabaron el día 470. Desde entonces
+nadie se casa. El día 1387 había 111 parejas de novios esperando.
+
+**Lo que hace.** Cuando no queda sitio, la pareja puede irse a vivir con una de las dos familias:
+
+1. Miran las dos casas. Prefieren la casa donde ya están sus hijos menores y, después, la que tiene menos gente.
+2. No se van a una casa donde vive la expareja de alguien de la pareja, ni a una donde ya hay seis personas. Quien se muda no
+   deja a un hijo menor sin su padre ni su madre, ni una casa sola. Quien vive solo sí puede recibir a su pareja.
+3. Quien va a llegar le pide permiso a cada persona adulta de la casa, una por noche. Es una conversación entre dos
+   agentes BESA. Entre más gente vive en la casa, más vínculo hace falta para que digan que sí.
+4. Si alguien dice que no, intentan en la otra casa, y vuelven a preguntar a las cuatro semanas. Si mientras tanto llega
+   otra persona a la casa, también hay que pedirle permiso.
+5. Con todos los permisos deciden casarse el día de la semana en que siempre lo han hecho. Se muda una persona, con su
+   plata y sus cosas.
+
+En una casa puede haber dos parejas, y cada una lleva su propia cuenta de los partos. Con la opción, un viaje tampoco
+acaba un noviazgo; antes sí. Quien no consigue casa sigue de
+novio o novia; el motivo queda en el historial.
+
+Límites: el modelo no sabe cuántos cuartos tiene cada casa. Se suponen dos, con el tope de tres personas por cuarto que
+usa el DANE para el hacinamiento crítico. En una casa solo puede haber un embarazo a la vez. Después de una separación,
+las dos personas siguen en la misma casa, como antes.
+
 ## Monte que se abre franja por franja
 
 Opción `fronteraAgricola`, apagada por defecto; necesita `selva` (`campo/selva.py`). Antes solo se podía tumbar la

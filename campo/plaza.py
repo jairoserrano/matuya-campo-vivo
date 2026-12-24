@@ -24,6 +24,7 @@ from math import hypot
 
 from .evidence import event, profile, stream
 from .society import BASE
+from . import escala
 
 EPS = 1e-9
 OPEN = 420  # 07:00: se decide y se carga (D)
@@ -384,7 +385,7 @@ def without_cash(w, r, h, g, buyer, seller, stock, asking, wanted):
                 return give * value / price
     p = profile(w, seller)
     owed = sum(d["amount"] for d in state(w)["debts"] if d["borrower"] == h["id"] and d["lender"] == g["id"])
-    if trust(w, seller, buyer) >= TRUST and owed + q * price <= CREDIT:
+    if trust(w, seller, buyer) >= TRUST and owed + q * price <= escala.food(w, CREDIT):
         lend(w, g, h, seller, buyer, q * price, False)
         move(stock, r, k, q)
         note(w, "credit", q)
@@ -406,14 +407,14 @@ def without_cash(w, r, h, g, buyer, seller, stock, asking, wanted):
 
 def local_extra(w, k):
     from .trading import EXTRAS
-    return EXTRAS[k][1]
+    return escala.price(w, k, EXTRAS[k][1])
 
 
 def lend(w, g, h, seller, buyer, amount, labor):
     state(w)["debts"].append(dict(lender=g["id"], borrower=h["id"], seller=seller["id"], buyer=buyer["id"],
                                   amount=amount, due=w["day"] + CREDIT_DAYS, labor=labor, since=w["day"]))
     how = "a cambio de trabajo" if labor else "fiado"
-    event(w, "fiado", f"C{seller['id']} le entrega comida a C{buyer['id']} {how} · {amount:.1f} UM",
+    event(w, "fiado", f"C{seller['id']} le entrega comida a C{buyer['id']} {how} · {escala.money(w, amount)}",
           buyer["id"], h["id"], amount=amount, peer=seller["id"])
 
 

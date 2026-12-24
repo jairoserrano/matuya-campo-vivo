@@ -4,7 +4,7 @@ from collections import Counter
 from . import turnos
 from math import hypot
 from .evidence import event, profile
-from . import gobierno
+from . import externo, gobierno
 
 GOODS = ("eggs", "milk", "oil")
 ACTION = "Atendiendo tienda"
@@ -349,6 +349,7 @@ class Shops:
             f["stock"] += q
             f["basis"] += paid
             f["cash"] -= paid
+            externo.salida(self.w, "comida de fuera", paid)
             f.update(bought=q, expenses=paid, price=round(cost * (1 + f["markup"]), 4))
         return qty - sum(f["bought"] for f in firms)
 

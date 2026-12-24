@@ -3,7 +3,7 @@
 from . import choques
 from itertools import combinations
 from .agro import PROFILES
-from . import gobierno, externo
+from . import gobierno, externo, escala
 
 BASE = dict(corn=2, banana=1, beans=4, yam=3, rice=2.5)
 RATION = 3
@@ -124,8 +124,8 @@ class Society:
         s = w["society"]
         # El agente percibe su comunidad y la confianza en sus vecinos.
         for z in w["plots"]:
-            z["priceIndex"] = s["market"]["prices"].get(z["crop"], 1) / BASE.get(
-                z["crop"], 1
+            z["priceIndex"] = s["market"]["prices"].get(z["crop"], 1) / escala.price(
+                w, z["crop"], BASE.get(z["crop"], 1)
             )
         people = {a["id"]: a["community"] for a in w["farmers"]}
         trust = dict.fromkeys(people, 0.0)
@@ -216,8 +216,8 @@ class Society:
             supply = sum(o[crop] for o in offers)
             demand = 80 * market["demand"]
             base *= w.get("lab", {}).get("prices", {}).get(crop, 1)
-            base *= choques.factor(w, "crop", crop)
-            price = round(base * max(0.5, min(1.8, 2 * demand / (demand + supply))), 2)
+            base *= choques.factor(w, "crop", crop) * escala.ratio(w, crop)
+            price = round(base * max(0.5, min(1.8, 2 * demand / (demand + supply))), 5 if "escala" in w else 2)
             market["prices"][crop] = price
             if supply < EPS:
                 continue

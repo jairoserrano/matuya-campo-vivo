@@ -5,7 +5,7 @@ from . import incertidumbre as risk
 from . import dynamics, perception, livelihoods, commons, households, initiatives
 from .evidence import event, profile, climate
 
-from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto, plaza, tendero, viajes, salud, siembra, respuesta, cementerio, madera, energia, piramide, cultivos, hato, linderos, aperos, amplio, finca
+from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto, plaza, tendero, viajes, salud, siembra, respuesta, cementerio, madera, energia, piramide, cultivos, hato, linderos, aperos, amplio, finca, escala, libros, civil, allegados
 
 FLAGS = dict(
     ebdi=True,
@@ -102,6 +102,10 @@ FLAGS = dict(
     aperos=False,
     bienestarAmplio=False,
     cuentasFinca=False,
+    escalaReal=False,
+    libros=False,
+    registroCivil=False,
+    casaFamiliar=False,
 )
 
 
@@ -214,6 +218,7 @@ def before(w):
             yuca.ensure(w)
             w["yucaReady"] = True
     cultivos.ready(w)
+    escala.ready(w)
     if w["minute"] == 0 and flags["climate"]:
         w["weather"] = clima.weather(w) if flags.get("clima") else climate(w)
         w["weather"].update(fao56=bool(flags.get("fao56")), gdd=bool(flags.get("gradosDia")),
@@ -303,6 +308,7 @@ def schedule(w):
     faenas.schedule(w, people)
     abasto.schedule(w, people)
     preparacion.schedule(w, people)
+    civil.schedule(w, people)
     # Al final: un entierro y encender la planta pasan por delante de las demás faenas.
     energia.schedule(w, people)
     cementerio.schedule(w, people)

@@ -496,6 +496,22 @@ def application(world, clock, monitor=None, cuentas=None):
                 return jsonify(error="Persona ausente"), 404
             return jsonify(data), 200, {"Cache-Control": "private, no-store"}
 
+    @app.get("/libros")
+    def libros():
+        from campo.libros import report
+        with world.lock:
+            try:
+                data = report(world.state, request.args.get("libro"))
+            except KeyError:
+                return jsonify(error="Ese libro no existe"), 404
+            return jsonify(data), 200, {"Cache-Control": "private, no-store"}
+
+    @app.get("/civil")
+    def civil():
+        from campo.civil import report
+        with world.lock:
+            return jsonify(report(world.state)), 200, {"Cache-Control": "private, no-store"}
+
     @app.get("/dialogues")
     @app.get("/milestones")
     def milestones():
@@ -560,7 +576,8 @@ def application(world, clock, monitor=None, cuentas=None):
                     )
                 if cache.get("tag") != tag:
                     # La memoria individual se consulta bajo demanda en /census.
-                    state = world.state
+                    # Los libros y las actas también: /libros y /civil.
+                    state = {k: v for k, v in world.state.items() if k not in ("libros", "civil")}
                     if viewer and "lab" in state:
                         # Lo que no se dibuja viaja resumido.
                         from campo import finca, hato, linderos, madera

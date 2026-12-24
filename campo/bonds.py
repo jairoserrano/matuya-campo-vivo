@@ -3,7 +3,7 @@
 from collections import defaultdict
 from math import hypot
 from .evidence import event, profile, stream
-from . import dynamics, humans, municipal
+from . import dynamics, humans, municipal, allegados
 
 JOBS = {
     "Docencia": (municipal.TEACH, 17, 8.5),
@@ -131,12 +131,9 @@ def compatible(w, a, b):
     d = w["lab"]["dynamics"]
     if a["home"] == b["home"] or a["district"] != b["district"]:
         return False
-    if any(
-        str(x["id"]) in d["partners"]
-        or x.get("absent")
-        or len(w["homes"][x["home"] - 1]["members"]) < 2
-        for x in (a, b)
-    ):
+    if any(str(x["id"]) in d["partners"] or x.get("absent") for x in (a, b)):
+        return False
+    if not allegados.someone_stays(w, a, b):
         return False
     if d["origin"].get(str(a["id"]), a["home"]) == d["origin"].get(
         str(b["id"]), b["home"]
@@ -317,7 +314,10 @@ def opportunities(w, by, where):
         for i, j, *_ in w["lab"].get("meetings", []):
             if i in active and j in active and active[i]["home"] != active[j]["home"]:
                 yield from pair(active[i], active[j], "conversación")
+    if t == allegados.ASK:
+        yield from allegados.evening(w, active, pair)
     if t == 1170 and w["lab"]["flags"]["demography"]:
+        family = allegados.enabled(w) and allegados.full(w["lab"]["dynamics"])
         for a in active.values():
             u = a["uid"]
             p = ps[u]
@@ -325,10 +325,14 @@ def opportunities(w, by, where):
                 continue
             if p.get("dating"):
                 b = by.get(p["dating"])
+                if family and b and (a.get("absent") or b.get("absent")):
+                    continue  # está de viaje: se ven cuando vuelva
                 if b and ps[b["uid"]].get("dating") == u and compatible(w, a, b):
                     if d - p["since"] >= 21:
                         if d % 7 == 0:
-                            yield from pair(a, b, "hogar")
+                            # Sin sitio para casa nueva, solo hablan de casarse si ya tienen dónde vivir.
+                            ready = not family or allegados.agreed(w, a, b)
+                            yield from pair(a, b, "hogar" if ready else "encuentro de pareja")
                     else:
                         yield from pair(a, b, "encuentro de pareja")
                     continue
@@ -591,6 +595,8 @@ def finish(w, bridge):
                 "omitida",
             ):
                 raise RuntimeError("Identidad o términos del diálogo alterados")
+            if r["kind"] == allegados.KIND:
+                allegados.answered(w, by[r["source"]], by[r["target"]], r["status"])
             if r["status"] != "omitida":
                 apply(w, by, where, r)
     book["processed"] = w["tick"]

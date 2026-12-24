@@ -153,6 +153,10 @@ def households(w, b, by):
         for x in (a, c):
             x["role"] = "Separado/a"
         p["strain"] = 0
+        from . import civil
+        civil.fact(w, "separacion", [a["uid"], c["uid"]], a["home"])
+        from . import allegados
+        allegados.separated(w, a, c)
         record(
             w,
             b,

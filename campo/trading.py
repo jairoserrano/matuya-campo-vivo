@@ -1,7 +1,7 @@
 """Mercado minorista. Cantidades en kg equivalentes y pagos en UM."""
 
 from .incertidumbre import knob, intensity
-from . import empresas, transporte
+from . import empresas, escala, externo, transporte
 from .society import BASE, EPS, inventory, move, record
 
 # Participación de la canasta y costo mayorista de los complementos.
@@ -137,7 +137,7 @@ class Exchange:
         self.cost = {k: w["society"]["market"]["prices"][k] for k in BASE}
         self.left *= 1 - .8*intensity(w,"ambiental")
         factor = 1 + knob(w,"volatility")*intensity(w,"económico")
-        self.cost.update({k: c*factor for k, (_, c) in EXTRAS.items()})
+        self.cost.update({k: escala.price(w, k, c)*factor for k, (_, c) in EXTRAS.items()})
         self.s["prices"] = {
             k: round(p * (1 + self.s["markup"]), 4) for k, p in self.cost.items()
         }
@@ -158,6 +158,10 @@ class Exchange:
         self.s["cash"] += -value if incoming else value
         self.ledger.append((kind, party, k, amount, price, value))
         self.flow[k][kind] += amount
+        if kind == "exports":
+            externo.entrada(self.w, "venta de cosecha fuera", value)
+        elif kind == "imports":
+            externo.salida(self.w, "comida de fuera", value)
         return value
 
     def open(self):
@@ -240,14 +244,14 @@ class Exchange:
         }
         cargo["corn"] = max(0, self.gap - sum(self.stock[k] for k in BASE))
         freight = 1.2 if wet else 1.05
-        cost = sum(q * self.cost[k] * freight for k, q in cargo.items())
+        cost = sum(q * escala.outside(self.w, k, self.cost[k]) * freight for k, q in cargo.items())
         ratio = min(
             1,
             self.left / max(EPS, sum(cargo.values())),
             1 if self.stores.all else self.cash() / max(EPS, cost),
         )
         for k, q in cargo.items():
-            price = self.cost[k] * freight
+            price = escala.outside(self.w, k, self.cost[k]) * freight
             qty = self.stores.supply(k,q*ratio,price)
             if self.stores.all:
                 qty=min(qty,self.cash()/price)

@@ -6,6 +6,7 @@
    paseo:['Paseo 3D','paseo.html','M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10'],
    repeticion:['Repetición','campo.html?replay=last','M3 10a9 9 0 1 1 1 7 M3 4v6h6 M12 7v5l3 2'],
    generaciones:['Generaciones','generaciones.html','M15.5 6.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M5 21v-1a7 7 0 0 1 14 0v1 M3 6a3 3 0 0 0 1 6 M21 6a3 3 0 0 1-1 6'],
+   registro:['Registro y cuentas','registro.html','M6 3h12v18H6z M9 3v18 M12 8h3 M12 12h3 M12 16h3'],
    red:['Red de vida','vida-red.html','M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M22 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M6 15l5-7 M13 8l5 7 M8 18h8'],
    analisis:['Observatorio','analisis.html','M3 3v18h18 M7 16v-5 M13 16V5 M19 16V9'],
    estudio:['Estudio social','estudio.html','M12 6C9 3 6 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2v15'],
@@ -17,7 +18,7 @@
  }
  const groups=[
    ['Recorridos',['campo','paseo','repeticion']],
-   ['Población',['generaciones','red']],
+   ['Población',['generaciones','registro','red']],
    ['Investigación',['analisis','estudio','metas','parametros']],
    ['Proyecto',['novedades','fuentes']]
  ]

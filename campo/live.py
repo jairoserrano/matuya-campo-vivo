@@ -595,8 +595,13 @@ class World:
             ):
                 if k in p:
                     memo[id(p[k])] = p[k]
+        # Los renglones de los libros solo se agregan al final del minuto.
+        if "libros" in self.state:
+            memo[id(self.state["libros"])] = self.state["libros"]
         # La memoria y los acuerdos provisionales se publican al responder BESA.
         w = deepcopy(self.state, memo)
+        if "lab" in w:
+            lab.libros.open_books(w)
         w["tick"] += 1
         w["minute"] = (w["minute"] + 1) % 1440
         if w["minute"] == 0:
@@ -686,6 +691,8 @@ class World:
                 ):
                     if k in old:
                         f[k] = old[k]
+            if "libros" in w:
+                lab.libros.open_books(w, only_people=True)
             lab.after(w, accounts)
             self.record_steps(w)
         if "care" in w:
@@ -800,7 +807,9 @@ class World:
             lab.memoria.update(w)
             lab.memoria.observe(w)
             lab.cementerio.past(w, self.history)
+            lab.civil.observe(w, self.history)
             lab.energia.observe(w, self.history)
+            lab.libros.observe(w, self.history)
             if self.history:
                 self.history.journal.record(w, accounts)
                 self.history.archive.record(w)

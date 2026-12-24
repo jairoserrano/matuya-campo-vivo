@@ -14,7 +14,7 @@ Valores marcados (D): propuesta delegada, funcional mientras el modelador no la 
 """
 
 from .evidence import event
-from . import externo
+from . import escala, externo
 
 EPS = 1e-9
 SHOP_CAPITAL = 1200.0  # capital de origen de trading.setup (M: capital inicial hasta este valor)
@@ -41,7 +41,7 @@ def capital(w):
     if s.get("capitalized"):
         return
     s["capitalized"] = w["day"]
-    gap = SHOP_CAPITAL - s["cash"]
+    gap = escala.food(w, SHOP_CAPITAL) - s["cash"]
     if gap > EPS:
         s["cash"] += gap
         externo.entrada(w, "capital inicial de tienda", gap)
@@ -50,7 +50,7 @@ def capital(w):
 
 def spendable(w, cash):
     """Caja que la tienda puede usar para comprar mercancía."""
-    return max(0.0, cash - SHOP_RESERVE) if enabled(w) else cash
+    return max(0.0, cash - escala.food(w, SHOP_RESERVE)) if enabled(w) else cash
 
 
 def distribute(w):
@@ -58,7 +58,7 @@ def distribute(w):
     if not enabled(w):
         return
     for i, g in enumerate(w["society"]["groups"]):
-        excess = g["cash"] - GROUP_RESERVE
+        excess = g["cash"] - escala.food(w, GROUP_RESERVE)
         if excess <= EPS:
             continue
         pool = excess * GROUP_RELEASE

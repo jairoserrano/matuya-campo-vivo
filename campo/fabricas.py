@@ -20,7 +20,7 @@ Valores marcados (D, por verificar): propuesta delegada, funcional mientras el m
 """
 
 from .evidence import event
-from . import externo, panaderia, talleres
+from . import escala, externo, panaderia, talleres
 
 EPS = 1e-9
 KINDS = ("bloquera", "compostera", "quesera", "molino", "trapiche")
@@ -152,7 +152,7 @@ def room(w, p):
     if kind == "trapiche":
         need = sum((h.get("food") or {}).get("need", 0.0) for h in w["homes"]) * 0.01
         return min(p["stock"], max(0.0, OIL_DAYS * need - shop["stock"].get("oil", 0.0)),
-                   spendable(w, shop["cash"]) / OIL_PRICE)
+                   spendable(w, shop["cash"]) / escala.price(w, "oil", OIL_PRICE))
     from . import ferreteria
     item = "materiales" if kind in MATERIAL else "compost"
     stock = ferreteria.state(w)[item]
@@ -198,7 +198,7 @@ def day(w):
             p["stock"] += made
             p["made"] += made
         elif kind == "quesera":
-            milk = buy_from_homes(w, side, "milk", MILK_PER_DAY * share, MILK_PRICE, a)
+            milk = buy_from_homes(w, side, "milk", MILK_PER_DAY * share, escala.price(w, "rawMilk", MILK_PRICE), a)
             pantry = w["homes"][a["home"] - 1]["pantry"]
             own = min(pantry.get("milk", 0.0), MILK_PER_DAY * share - milk)
             pantry["milk"] = pantry.get("milk", 0.0) - own
@@ -206,7 +206,7 @@ def day(w):
             p["made"] += cheese
             if cheese > EPS:
                 # El queso lo recoge el camión de fuera en la vía (frontera del modelo).
-                value = cheese * CHEESE_PRICE
+                value = cheese * escala.price(w, "cheese", CHEESE_PRICE)
                 a["cash"] += value
                 p["sold"] += cheese
                 p["income"] += value
@@ -226,10 +226,11 @@ def day(w):
                 # Lo que no cabe en la tienda lo recoge el camión de fuera (frontera del modelo).
                 extra = p["stock"] - 3 * PALM_FRUIT_PER_DAY * OIL_YIELD
                 p["stock"] -= extra
-                a["cash"] += extra * OIL_PRICE
+                value = extra * escala.price(w, "oil", OIL_PRICE)
+                a["cash"] += value
                 p["sold"] += extra
-                p["income"] += extra * OIL_PRICE
-                externo.entrada(w, "venta de aceite", extra * OIL_PRICE)
+                p["income"] += value
+                externo.entrada(w, "venta de aceite", value)
         p["ready"] = room(w, p) or panaderia.requested(w, p)
 
 
@@ -248,7 +249,7 @@ def deliver(w, p, a):
         price = w["society"]["market"]["prices"].get("corn", 2.0) * MILL_MARGIN
         shop["stock"]["corn"] = shop["stock"].get("corn", 0.0) + qty
     elif kind == "trapiche":
-        price = OIL_PRICE
+        price = escala.price(w, "oil", OIL_PRICE)
         shop["stock"]["oil"] = shop["stock"].get("oil", 0.0) + qty
     else:
         from . import ferreteria

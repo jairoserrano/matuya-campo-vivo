@@ -1,7 +1,7 @@
 """Movilidad personal y colectivo escolar. Las transacciones ocurren en el servidor."""
 
 from math import hypot
-from . import paradero
+from . import externo, paradero
 from .evidence import profile
 
 WEST, EAST, LANE = -22, 17, 6.5
@@ -57,6 +57,15 @@ def rider(w, a, row):
         )
 
 
+def outside(w, b, concept, amount):
+    """Plata del transporte que se va del pueblo; con signo menos, la que entra."""
+    b["external"] += amount
+    if amount > 0:
+        externo.salida(w, concept, amount)
+    else:
+        externo.entrada(w, concept, -amount)
+
+
 def maintain(w, b, by):
     mechanic = w.get("village", {}).get("contracts", {}).get("Mecánica", {}).get("uid")
     worker = by.get(mechanic)
@@ -69,7 +78,7 @@ def maintain(w, b, by):
             charge = round((4 - v["fuel"]) * 0.5, 4)
             a["cash"] -= charge
             v["fuel"] = 4
-            b["external"] += charge
+            outside(w, b, "gasolina", charge)
             note(w, "Combustible", a["uid"], charge)
         if (
             slots
@@ -83,7 +92,7 @@ def maintain(w, b, by):
             a["cash"] -= 2
             worker["cash"] += 1.5
             worker["earnings"] += 1.5
-            b["external"] += 0.5
+            outside(w, b, "repuestos de motos y bicicletas", 0.5)
             v["condition"] = min(100, v["condition"] + 35)
             note(w, "Taller", a["uid"], 2, peer=mechanic)
 
@@ -231,7 +240,7 @@ def dispatch(w, b, by, offers):
     gov["budget"] += fares - 0.84
     driver["cash"] += 0.60
     driver["earnings"] += 0.60
-    b["external"] += 0.24
+    outside(w, b, "combustible del bus", 0.24)
     if not back:
         b.update(outbound=riders, outDay=w["day"])
     trip = dict(
@@ -278,7 +287,7 @@ def settle(w):
                 continue
             reserved.add(a["home"])
             a["cash"] -= price
-            b["external"] += price
+            outside(w, b, "motos y bicicletas", price)
             b["fleet"][uid] = dict(
                 owner=uid,
                 kind=kind,
@@ -326,7 +335,7 @@ def inherit(w, old, new):
             # Liquidación al proveedor de la segunda unidad.
             value = v["price"] * v["condition"] / 100
             next(a for a in w["farmers"] if a["uid"] == new)["cash"] += value
-            b["external"] -= value
+            outside(w, b, "motos y bicicletas", -value)
             note(w, "Venta heredada", new, value)
         else:
             v["owner"] = new

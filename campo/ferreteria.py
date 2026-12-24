@@ -70,6 +70,12 @@ def target(w, item):
     return max(ITEMS[item]["floor"], COVER * asked)
 
 
+def capital(w):
+    """UM que le faltan a la tienda para tener en el estante lo que le piden, al costo de fuera."""
+    stock = state(w)
+    return sum(max(0.0, target(w, k) - stock[k]) * price(w, k, "cost") for k, x in ITEMS.items() if not x.get("local"))
+
+
 def restock(w):
     """Cada mañana: la tienda compra fuera lo que le van a pedir, con su caja."""
     if not enabled(w) or "shop" not in w:

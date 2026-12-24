@@ -108,6 +108,21 @@ TABLES = {
         semilla_um="valor de la semilla", insumos_um="abono, fitosanitarios y combustible",
         dias="días entre siembra y cosecha",
         completa="0 si ya estaba sembrada al encender la opción: faltan costos por anotar")),
+    "libros": ("Libros de cuentas (opción libros): un renglón por libro y día. No se compara entre días antes y después "
+               "de encender escalaReal.", dict(
+        libro="de quién es: tienda, alcaldia, vereda:<0|1>, energia, banco, comprador:<n>, garantia (ventas a plazo por "
+              "cobrar), anticipos y carrotanque (pagado por adelantado), fondo, negocio:<n>, barrio:<hogar>, junta:<nombre>, obra:<n> o casa:<hogar> (la plata de todas las "
+              "personas de la casa y su ahorro para construir)",
+        abre_um="saldo al empezar el día", entra_um="entradas del día", sale_um="salidas del día", cierra_um="saldo al cierre",
+        sin_anotar_um="cambio de la caja que ningún renglón explica; debe ser 0")),
+    "asientos": ("Lo que entró y salió de cada libro por concepto y día (opción libros).", dict(
+        libro="igual que en libros", concepto="nombre del movimiento (libros.CONCEPTOS)", entra_um="entradas", sale_um="salidas")),
+    "actas": ("Registro civil (opción registroCivil): un renglón por acta. `dia` es cuándo se registró.", dict(
+        acta="libro y número: N nacimiento, M matrimonio, S separación, D defunción", tipo="clase de acta",
+        personas="identificadores separados por espacio", hogar="casa del hecho", ocurrio="día en que pasó",
+        tarde="1 si se registró después del plazo del Decreto 1260 de 1970", declara="quien lo declaró",
+        firma="quien ocupaba el cargo de Administración", testigos="si no hubo certificado", soporte="con qué se probó",
+        origen="declarada, o reconstruida del historial al encender la opción")),
     "canastas": ("Comida de cada hogar por día: de dónde salió y qué faltó.", dict(
         necesidad_kg="lo que necesitaba", propio_kg="de sus parcelas", comunidad_kg="de la vereda o vecinos",
         sin_stock_kg="faltó porque no había en la tienda", sin_dinero_kg="faltó por falta de dinero",

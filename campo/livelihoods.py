@@ -3,7 +3,7 @@
 from .evidence import profile, event, SERIES, month
 from .trading import wallet, pay
 from .society import BASE
-from . import externo
+from . import escala, externo
 
 
 def setup(w):
@@ -137,7 +137,7 @@ def day(w, people):
             continue
         h = w["homes"][debt["home"] - 1]
         members = [people[i] for i in h["members"]]
-        amount = min(debt["amount"], max(0, wallet(members) - 4))
+        amount = min(debt["amount"], max(0, wallet(members) - escala.food(w, 4)))
         pay(members, amount)
         if debt["source"]:
             deposit(w, w["homes"][debt["source"] - 1], people, amount)
@@ -164,10 +164,11 @@ INFORMAL_WEEK = 0.025  # interés semanal de un préstamo entre vecinos (D); la 
 
 def credit(w, h, people):
     members = [people[i] for i in h["members"]]
-    if h["debt"] or not members or wallet(members) >= 3:
+    if h["debt"] or not members or wallet(members) >= escala.food(w, 3):
         return
-    need = min(6, max(0, h["food"]["missing"] * 2 - wallet(members)))
-    if need < 0.1:
+    f = escala.factor(w)
+    need = min(6 * f, max(0, h["food"]["missing"] * 2 * f - wallet(members)))
+    if need < 0.1 * f:
         return
     src = 0
     for i in profile(w, members[0])["contacts"]:
@@ -177,13 +178,13 @@ def credit(w, h, people):
         if (
             b["home"] != h["id"]
             and profile(w, b)["solidarity"] > 0.62
-            and b["cash"] >= need + 20
+            and b["cash"] >= need + 20 * f
         ):
             src = b["home"]
             b["cash"] -= need
             break
     if not src:
-        if w["shop"]["cash"] < need + 20:
+        if w["shop"]["cash"] < need + 20 * f:
             return
         w["shop"]["cash"] -= need
     deposit(w, h, people, need)

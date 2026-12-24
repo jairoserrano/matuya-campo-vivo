@@ -206,6 +206,11 @@ TABLES = {
     # Bienestar con educación y soberanía alimentaria (campo/amplio.py) y cuentas por cosecha (campo/finca.py).
     "bienestar": ("hogar", "educacion", "soberania", "bienestar_amplio"),
     "cosechas": ("parcela", "cultivo", "kg", "valor_um", "jornales", "semilla_um", "insumos_um", "dias", "completa"),
+    # Libros de cuentas (campo/libros.py): un renglón por libro y día, y uno por concepto.
+    "libros": ("libro", "abre_um", "entra_um", "sale_um", "cierra_um", "sin_anotar_um"),
+    "asientos": ("libro", "concepto", "entra_um", "sale_um"),
+    # Registro civil (campo/civil.py): `dia` es el día en que se registró y `ocurrio` el del hecho.
+    "actas": ("acta", "tipo", "personas", "hogar", "ocurrio", "tarde", "declara", "firma", "testigos", "soporte", "origen"),
     "decisiones": ("tipo", "agente", "hogar", "parcela", "detalle", "cantidad"),
     "eventos": ("tipo", "detalle"),
 }
@@ -492,6 +497,16 @@ class History:
                     [(*base, h["id"], round(m["hoy"], 3), round(m["solar"], 3), m["sinHoy"], round(m["deuda"], 3),
                       int(m["corte"])) for h in w["homes"] if (m := h.get("luz"))],
                 )
+        except sqlite3.Error as exc:
+            self.error = str(exc)
+
+    def daily(self, w, table, rows):
+        """Renglones que un módulo entrega al cerrar el día."""
+        base = (self.run, int(time.time()), w["tick"], w["day"], w["minute"])
+        slots = ",".join("?" * (len(base) + len(TABLES[table])))
+        try:
+            with self.db:
+                self.db.executemany(f"INSERT INTO {table} VALUES ({slots})", [base + tuple(row) for row in rows])
         except sqlite3.Error as exc:
             self.error = str(exc)
 

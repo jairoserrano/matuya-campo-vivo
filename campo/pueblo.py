@@ -187,6 +187,7 @@ def region(w, b, by):
             amount = qty * s["prices"].get(product, 0)
             if amount > 0:
                 s["cash"] += amount
+                externo.entrada(w, "venta a visitantes", amount)
                 s["stock"][product] -= qty
                 trade["exports"] += qty
                 trade["revenue"] += amount

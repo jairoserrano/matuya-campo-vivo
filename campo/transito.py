@@ -233,7 +233,7 @@ def dispatch(w, b, s, by, offers):
         else:
             pay = 0.6
             gov["budget"] += total - 0.84
-            b["external"] += 0.24
+            movilidad.outside(w, b, "combustible del bus", 0.24)
         by[driver]["cash"] += pay
         by[driver]["earnings"] += pay
         c = dict(

@@ -65,7 +65,7 @@ def occupy(v, lot, h):
 
 def plan(w, sites, crowded):
     v = w["village"]
-    first = w["lab"]["dynamics"]["weddings"]
+    first = w["lab"]["dynamics"]["weddings"] - w["lab"]["dynamics"].get("withFamily", 0)
     vacant = stock(v)
     partners = w["lab"]["dynamics"].get("partners", {})
     possible = {

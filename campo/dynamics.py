@@ -241,6 +241,8 @@ def death(w, a, cause="vejez"):
     grief(w,h,a["uid"])
     from . import cementerio
     cementerio.died(w, a, h, cause)
+    from . import civil
+    civil.died(w, a, h["id"], cause)
     due=w.get("village",{}).get("due",{})
     if a["uid"] in due:
         due[heir["uid"]] = due.get(heir["uid"],0)+due.pop(a["uid"])
@@ -266,8 +268,10 @@ def death(w, a, cause="vejez"):
 
 def wedding(w, a, b):
     d = w["lab"]["dynamics"]
+    from . import allegados
+    crowded = allegados.full(d)
     if (
-        d["weddings"] >= len(SITES)
+        (crowded and not allegados.enabled(w))
         or a["district"] != b["district"]
         or a["home"] == b["home"]
     ):
@@ -275,10 +279,11 @@ def wedding(w, a, b):
     if any(
         str(p["id"]) in d["partners"]
         or p["age"] < 18
-        or len(w["homes"][p["home"] - 1]["members"]) < 2
         or p.get("absent")
         for p in (a, b)
     ):
+        return False
+    if not allegados.someone_stays(w, a, b):
         return False
     if d["origin"].get(str(a["id"]), a["home"]) == d["origin"].get(
         str(b["id"]), b["home"]
@@ -286,7 +291,13 @@ def wedding(w, a, b):
         return False
     if {a["uid"], *a.get("parents", [])} & {b["uid"], *b.get("parents", [])}:
         return False
-    x, y = SITES[d["weddings"]]
+    if crowded:
+        place = allegados.agreed(w, a, b)
+        if not place:
+            return False
+        h = allegados.move(w, *place)
+        return married(w, a, b, h["id"], f"C{a['id']} y C{b['id']} se casan y viven con la familia en H{h['id']}")
+    x, y = SITES[allegados.used(d)]
     n = len(w["homes"]) + 1
     h = dict(
         id=n,
@@ -314,24 +325,33 @@ def wedding(w, a, b):
     )
     v = w.get("village",{})
     if v and w["lab"]["flags"].get("infrastructure"):
-        inmuebles.occupy(v,d["weddings"],h)
+        inmuebles.occupy(v,allegados.used(d),h)
         if h.get("unfinished") and not h.get("newUnit") and vivienda.enabled(w):
             h["privateUntil"]=w["day"]+3
     w["homes"].append(h)
-    for p, q in [(a, b), (b, a)]:
+    for p in (a, b):
         d["origin"].setdefault(str(p["id"]), p["home"])
+        p["home"] = n
+    return married(w, a, b, n, f"C{a['id']} y C{b['id']} forman H{n}")
+
+
+def married(w, a, b, n, text):
+    d = w["lab"]["dynamics"]
+    for p, q in [(a, b), (b, a)]:
         d["partners"][str(p["id"])] = q["id"]
-        p.update(home=n, role="Cónyuge")
+        p["role"] = "Cónyuge"
     d["weddings"] += 1
     w["townRevision"] = w.get("townRevision", 0) + 1
     event(
         w,
         "matrimonio",
-        f"C{a['id']} y C{b['id']} forman H{n}",
+        text,
         agent=a["id"],
         peer=b["id"],
         home=n,
     )
+    from . import civil
+    civil.fact(w, "matrimonio", [a["uid"], b["uid"]], n)
     refresh(w)
     if w["lab"].get("titlesInitialized"):
         vivienda.register(w)
@@ -366,6 +386,8 @@ def birth(w, h):
     h["lastBirth"] = w["day"]
     h["target"] = sum(map(families.needs, h["relatives"]))
     w["lab"]["dynamics"]["births"] += 1
+    from . import civil
+    civil.born(w, baby, h["id"])
     lifecourse.milestone(
         w,
         baby,
@@ -379,6 +401,7 @@ def birth(w, h):
 
 
 def population(w):
+    from . import allegados
     d = w["lab"]["dynamics"]
     day = w["day"]
     for a in w["farmers"][:]:
@@ -399,6 +422,8 @@ def population(w):
                 grief(w,h,r["uid"])
                 from . import cementerio
                 cementerio.died(w, r, h, "vejez")
+                from . import civil
+                civil.died(w, r, h["id"], "vejez")
                 h["relatives"].remove(r)
                 d["deaths"] += 1
                 lifecourse.milestone(w, r, h["id"], "fallecimiento", r["role"])
@@ -468,7 +493,7 @@ def population(w):
                     )
                 ]
         h["target"] = sum(map(families.needs, h["relatives"]))
-        pair = [
+        adults = [
             a
             for a in w["farmers"]
             if a["home"] == h["id"] and d["partners"].get(str(a["id"])) in h["members"]
@@ -479,25 +504,30 @@ def population(w):
                 birth(w, h)
             else:
                 h.pop("dueDay", None)
-                h.pop("expectedParents", None)
+                parents = h.pop("expectedParents", None) or []
                 h["lastBirth"] = day
-        if (
-            len(pair) == 2
-            and "dueDay" not in h
-            and any(a["sex"] == "F" and 20 <= a["age"] < 43 for a in pair)
-            and any(a["sex"] == "M" for a in pair)
-            and day - h.get("lastBirth", -730) >= 730
-            and stream(w, "birth", day, h["id"]).random() < 0.09 / 365
-        ):
-            h.update(dueDay=day + 280, expectedParents=[a["uid"] for a in pair])
-            for a in pair:
-                event(
-                    w,
-                    "gestación",
-                    f"Se espera un nacimiento el día {day + 280}",
-                    a["id"],
-                    h["id"],
-                )
+                if h.get("allegados"):
+                    for a in adults:
+                        if a["uid"] in parents:
+                            a["lostBirth"] = day
+        for n, pair in enumerate(allegados.pairs(w, h, adults)):
+            if (
+                len(pair) == 2
+                and "dueDay" not in h
+                and any(a["sex"] == "F" and 20 <= a["age"] < 43 for a in pair)
+                and any(a["sex"] == "M" for a in pair)
+                and day - allegados.last_birth(w, h, pair) >= 730
+                and stream(w, "birth", day, h["id"], *([n] if n else [])).random() < 0.09 / 365
+            ):
+                h.update(dueDay=day + 280, expectedParents=[a["uid"] for a in pair])
+                for a in pair:
+                    event(
+                        w,
+                        "gestación",
+                        f"Se espera un nacimiento el día {day + 280}",
+                        a["id"],
+                        h["id"],
+                    )
     if day % 7 == 0 and not w["lab"]["flags"].get("socialLife"):
         pool = [
             a

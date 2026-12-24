@@ -138,7 +138,7 @@ def send_school(w, b, by, offers):
     gov["budget"] -= 0.84
     a["cash"] += 0.60
     a["earnings"] += 0.60
-    b["external"] += 0.24
+    movilidad.outside(w, b, "combustible del bus", 0.24)
     w["bus"] = dict(day=w["day"], start=w["minute"] + 1, back=True, driver=a["uid"], adults=[], children=[],
                     fares=0.0, subsidy=0.84, empty=True, x=EAST, y=LANE)
     movilidad.note(w, "Traslado vacío", a["uid"], 0.60)

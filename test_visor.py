@@ -70,6 +70,32 @@ class Viewer(unittest.TestCase):
         self.assertIn("finca", r.json)
         self.assertNotIn("known", r.json["madera"])
 
+    def test_registry_and_ledgers_have_their_own_address(self):
+        w = self.world
+        self.assertEqual(self.client.get("/civil").json, {"activo": False})
+        self.assertEqual(self.client.get("/libros").json, {"activo": False})
+        for k in ("libros", "registroCivil"):
+            w.request(dict(op="lab", key=k, value=True), user="prueba")
+        for _ in range(3):
+            w.advance(checkpoint=False)
+        for headers in ({}, VIEW):
+            live = self.client.get("/live", headers=headers).json
+            self.assertNotIn("libros", live)
+            self.assertNotIn("civil", live)
+        self.assertEqual(len(self.client.get("/civil").json["personas"]), len(w.state["civil"]["docs"]))
+        books = self.client.get("/libros").json["libros"]
+        self.assertIn("tienda", [b["libro"] for b in books])
+        self.assertEqual(self.client.get("/libros?libro=tienda").json["nombre"], "Tienda del pueblo")
+        self.assertEqual(self.client.get("/libros?libro=casa:99999").status_code, 404)
+        # La partida se guarda y se vuelve a abrir como cualquier otra.
+        w.save()
+        again = World(w.path, population=50)
+        self.addCleanup(again.close)
+        for _ in range(2):
+            again.advance(checkpoint=False)
+        lost = [r for rows in again.state["libros"]["lineas"].values() for r in rows if r[2] == "Sin anotar"]
+        self.assertEqual(lost, [])
+
     def test_only_the_field_receives_changes_of_transport(self):
         self.world.mounts = [(3, {"C1": "Moto"}, []), (8, {}, [])]
         self.assertNotIn("mounts", self.client.get("/live").json)

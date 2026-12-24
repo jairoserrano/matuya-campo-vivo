@@ -34,7 +34,7 @@ MODULES = (
     "semillas", "ferreteria", "fabricas", "abasto", "circulacion", "externo", "banco", "faenas",
     "gobierno", "auxilio", "vivienda", "empresas", "emociones", "indices", "poblacion",
     "recursos", "plaza", "tendero", "viajes", "salud", "siembra", "respuesta", "paradero", "metasbdi", "perturbaciones", "capacitacion",
-    "cementerio", "madera", "energia", "piramide", "cultivos", "hato", "linderos", "aperos", "amplio", "finca",
+    "cementerio", "madera", "energia", "piramide", "cultivos", "hato", "linderos", "aperos", "amplio", "finca", "escala", "civil", "allegados",
 )
 SKIP = {"EPS"}  # tolerancias numéricas, no son del modelo
 SKIP_PREFIX = ("KEEP_",)  # cuánto historial se guarda: no cambia la simulación

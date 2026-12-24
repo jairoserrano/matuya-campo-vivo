@@ -9,6 +9,39 @@ P<n> es una parcela (`parcela` = n; 0 = ninguna). UM es la unidad monetaria del 
 
 Columnas comunes: `sesion`: identificador de la ejecución del servidor que escribió la fila; `utc_s`: hora real de escritura (segundos Unix); no es tiempo simulado; `paso`: minuto simulado absoluto desde el inicio (tick); `dia`: día simulado (1 = 1 de enero de 2025 en el calendario del modelo); `minuto`: minuto del día simulado, 0 a 1439 (540 = 9:00)
 
+## actas
+
+Registro civil (opción registroCivil): un renglón por acta. `dia` es cuándo se registró.
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `acta` | libro y número: N nacimiento, M matrimonio, S separación, D defunción |
+| `tipo` | clase de acta |
+| `personas` | identificadores separados por espacio |
+| `hogar` | casa del hecho |
+| `ocurrio` | día en que pasó |
+| `tarde` | 1 si se registró después del plazo del Decreto 1260 de 1970 |
+| `declara` | quien lo declaró |
+| `firma` | quien ocupaba el cargo de Administración |
+| `testigos` | si no hubo certificado |
+| `soporte` | con qué se probó |
+| `origen` | declarada, o reconstruida del historial al encender la opción |
+
+## asientos
+
+Lo que entró y salió de cada libro por concepto y día (opción libros).
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `libro` | igual que en libros |
+| `concepto` | nombre del movimiento (libros.CONCEPTOS) |
+| `entra_um` | entradas |
+| `sale_um` | salidas |
+
 ## bienestar
 
 Bienestar ampliado por hogar y día (opción bienestarAmplio). No cambia la W de la tesis.
@@ -84,7 +117,7 @@ Filas: se llena desde que se enciende la opción.
 | `parcela` | P<n> |
 | `cultivo` | cultivo |
 | `kg` | kg |
-| `valor_um` | kg por el precio del día |
+| `valor_um` | kg por el precio del día. Al encender escalaReal cambian los precios de la comida: no comparar con filas anteriores |
 | `jornales` | trabajo puesto en la parcela, pagado o no, en jornales de 8 horas |
 | `semilla_um` | valor de la semilla |
 | `insumos_um` | abono, fitosanitarios y combustible |
@@ -321,6 +354,21 @@ Filas (aprox.): 159.457
 | `tramo` | tramo de canal |
 | `canal` | canal |
 | `reserva_dias` | reserva (días) |
+
+## libros
+
+Libros de cuentas (opción libros): un renglón por libro y día. No se compara entre días antes y después de encender escalaReal.
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `libro` | de quién es: tienda, alcaldia, vereda:<0|1>, energia, banco, comprador:<n>, garantia (ventas a plazo por cobrar), anticipos y carrotanque (pagado por adelantado), fondo, negocio:<n>, barrio:<hogar>, junta:<nombre>, obra:<n> o casa:<hogar> (la plata de todas las personas de la casa y su ahorro para construir) |
+| `abre_um` | saldo al empezar el día |
+| `entra_um` | entradas del día |
+| `sale_um` | salidas del día |
+| `cierra_um` | saldo al cierre |
+| `sin_anotar_um` | cambio de la caja que ningún renglón explica; debe ser 0 |
 
 ## medidores
 

@@ -205,6 +205,8 @@ def die(w, r, h, cause):
         grief(w, h, u)
         from . import cementerio
         cementerio.died(w, r, h, cause)
+        from . import civil
+        civil.died(w, r, h["id"], cause)
         h["relatives"].remove(r)
         w["lab"]["dynamics"]["deaths"] += 1
         lifecourse.milestone(w, r, h["id"], "fallecimiento", f"{u} · {r['age']} años")

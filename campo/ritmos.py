@@ -3,7 +3,7 @@
 from collections import defaultdict
 from math import hypot
 
-from . import panaderia
+from . import escala, panaderia
 from .evidence import profile, stream
 
 # Horario en minutos de la tarde de referencia. 1440 representa medianoche.
@@ -46,6 +46,7 @@ SITES = {
     "relevo": ("Ronda de madrugada", 1, 5, 1430, 1780, 3, 0, "Vigilando la plaza", ""),
 }
 PUBLIC = {"ronda", "relevo"}
+NIGHT_PAY = 0.012  # UM por minuto que la tienda paga en un turno de noche: unos 9.000 COP la hora (D)
 LOCAL = {
     "plaza": "Restaurante de la plaza",
     "cafe": "Café bar y música",
@@ -94,6 +95,8 @@ def build(w, people, day, previous):
         p = profile(w, a)
         if a["age"] >= 18 and not a.get("absent") and p["ill"] <= w["day"]:
             pool[u] = (p, rng.random())
+    from . import tendero
+    offered = tendero.night(w, previous, day)
     # Rotación, proximidad y continuidad de la mañana siguiente.
     for k, (name, x, y, start, end, n, _, job, _) in SITES.items():
 
@@ -118,7 +121,7 @@ def build(w, people, day, previous):
             and not people[u].get("absent")
             and hypot(people[u]["homeX"] - x, people[u]["homeY"] - y) <= 25
         ]
-        for i, u in enumerate(sorted(candidates, key=score)[:n]):
+        for i, u in enumerate(sorted(candidates, key=score)[:offered.get(k, n)]):
             pool.pop(u)
             p = plans[u]
             p.update(
@@ -345,7 +348,7 @@ def pay(w, a, p):
     key = "budget" if public else "cash"
     if public and not source["enabled"]:
         return
-    amount = min(max(0, source[key]), 0.015 if public else 0.012)
+    amount = min(max(0, source[key]), 0.015 if public else NIGHT_PAY)
     source[key] -= amount
     if public:
         source["spent"] += amount
@@ -375,7 +378,8 @@ def food(w, a, p):
     )
     if not product:
         return "empty"
-    amount = round(qty * s["prices"][product] * (1 if market else 1.4), 4)
+    amount = qty * s["prices"][product]
+    amount = round(amount if market else escala.served(w, amount * 1.4), 4)
     if amount <= 0:
         return "unpriced"
     if a["cash"] < amount:

@@ -4,6 +4,7 @@ Solo lee el mundo. No calcula nada nuevo: usa la misma información con que la p
 no muestra lo que ella no sabe.
 """
 
+from . import escala
 from .evidence import profile
 from .metas import GOALS
 
@@ -64,7 +65,7 @@ def market(w, a, h, knew, wanted):
             wanted.append("Vender en la plaza lo que le sobra a la casa")
         for d in plaza.state(w)["debts"]:
             if d["borrower"] == h["id"]:
-                knew.append(f"Su casa le debe {d['amount']:.1f} UM a H{d['lender']}" + (" y lo paga con trabajo" if d["labor"] else ""))
+                knew.append(f"Su casa le debe {escala.money(w, d['amount'])} a H{d['lender']}" + (" y lo paga con trabajo" if d["labor"] else ""))
     if tendero.enabled(w):
         if tendero.state(w)["keeper"] == a["uid"]:
             wanted.append("Sacar adelante la tienda" + (": la caja está en rojo" if tendero.state(w).get("trouble") else ""))
@@ -123,7 +124,7 @@ def crops(w, a, knew, wanted, discarded):
         wanted.append(f"Sembrar {CROP.get(y['crop'], y['crop'])} en P{i + 1}: {y['reason']} ({days(w, y['day'])})")
         for k, v in sorted(y["values"].items(), key=lambda x: -x[1])[:3]:
             if k != y["crop"]:
-                discarded.append(f"Sembrar {CROP.get(k, k)} en P{i + 1}: esperaba {v:.0f} UM al día")
+                discarded.append(f"Sembrar {CROP.get(k, k)} en P{i + 1}: esperaba {escala.money(w, v, 0)} al día")
     b = profile(w, a).get("siembra", {}).get("kg", {})
     if b:
         knew.append("Sabe cuánto dan: " + ", ".join(f"{CROP.get(k, k)} {v:,.0f} kg".replace(",", ".") for k, v in sorted(b.items(), key=lambda x: -x[1])[:4]))

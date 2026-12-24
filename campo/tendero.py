@@ -10,7 +10,9 @@ La caja de la tienda se vació porque pagaba el turno de todo el que salía a tr
    que se encuentra o pide un préstamo en el banco de la cabecera, según su carácter.
 4. **Cerrar**: si pasan cuatro semanas sin ventas y nadie ayudó, cierra. Los clientes se enteran al
    encontrar la puerta cerrada.
-5. **La oportunidad de otro**: quien encontró la tienda cerrada y tiene con qué puede reabrirla. Y quien
+5. **Turnos de noche** (con `escalaReal`): quien atiende mira cada semana qué dejó cada puesto después de
+   pagar la mercancía y ofrece los turnos que esas ventas alcanzan a pagar.
+6. **La oportunidad de otro**: quien encontró la tienda cerrada y tiene con qué puede reabrirla. Y quien
    volvió varias veces de la plaza sin comida puede abrir una tienda de barrio en su casa: la surte
    comprando en los puestos y responde con su propia plata.
 
@@ -22,7 +24,7 @@ from math import hypot
 
 from .evidence import event, profile, stream
 from .society import BASE
-from . import externo
+from . import escala, externo
 
 EPS = 1e-9
 CLOSING = 1085  # 18:05: el tendero hace cuentas después del mercado (D)
@@ -46,6 +48,8 @@ STORE_STOCK = 120.0  # kg que caben en una tienda de barrio (D)
 STORE_LOAD = 50.0  # kg por viaje de surtido, en carretilla (D)
 SIGN = 5.0  # distancia a la que se ve el letrero (D)
 DIVIDEND_DAY = 28  # cada cuánto se reparte la ganancia (D)
+NIGHT_REVIEW = 7  # noches de cuentas antes de decidir los turnos de un puesto (D)
+NIGHT_RETRY = 28  # días que un puesto cerrado espera antes de probar otra vez con una persona (D)
 
 
 def enabled(w):
@@ -82,7 +86,7 @@ def hires(w, a, act):
     if st["hired"].get("day") != w["day"]:
         st["hired"] = dict(day=w["day"])
     n = st["hired"].get(act, 0)
-    if is_open(w) and w["shop"]["cash"] >= LOW_CASH and n < JOBS.get(act, 0):
+    if is_open(w) and w["shop"]["cash"] >= escala.food(w, LOW_CASH) and n < JOBS.get(act, 0):
         st["hired"][act] = n + 1
         return True
     profile(w, a)["noWork"] = w["day"] + NO_WORK
@@ -91,6 +95,52 @@ def hires(w, a, act):
 
 def discouraged(w, p):
     return enabled(w) and p.get("noWork", 0) > w["day"]
+
+
+def night(w, plans, day):
+    """Cuántos turnos ofrece esta noche en cada puesto. Vacío: los de siempre (ritmos.SITES).
+
+    `plans` es la noche anterior. Solo usa lo que quien atiende ve en su cuaderno: lo vendido, lo que
+    costó la mercancía, los turnos que dio y a cuánta gente no se alcanzó a atender.
+    """
+    if not enabled(w) or "escala" not in w or not is_open(w) or not state(w)["keeper"]:
+        return {}
+    from . import ritmos
+    prices = w["society"]["market"]["prices"]
+    book = state(w).setdefault("noches", {})
+    for k, (name, _, _, start, end, most, *_) in ritmos.SITES.items():
+        if k in ritmos.PUBLIC:
+            continue
+        r = book.setdefault(k, dict(turnos=most, desde=day, noches=0, dados=0, ventas=0.0, mercancia=0.0, sinAtender=0))
+        here = [p for p in plans.values() if p.get("site") == k]
+        if here and r["turnos"]:
+            r["noches"] += 1
+            r["dados"] += sum(1 for p in here if p["staff"])
+            for p in here:
+                sale = p.get("purchase")
+                if sale:
+                    r["ventas"] += sale["amount"]
+                    r["mercancia"] += sale["qty"] * prices.get(sale["product"], 0.0)
+                elif not p["staff"] and p.get("minutes", 0) >= 3 and "refused" not in p:
+                    r["sinAtender"] += 1
+        before = r["turnos"]
+        if not before:
+            if day - r["desde"] < NIGHT_RETRY:
+                continue
+            r["turnos"] = 1
+        elif r["noches"] < NIGHT_REVIEW:
+            continue
+        else:
+            pays = (r["ventas"] - r["mercancia"]) / r["noches"] / (ritmos.NIGHT_PAY * (end - start))
+            if pays < before:
+                r["turnos"] = max(0, int(pays))
+            elif pays >= before + 1 and r["sinAtender"] and before < most:
+                r["turnos"] = before + 1
+        r.update(desde=day, noches=0, dados=0, ventas=0.0, mercancia=0.0, sinAtender=0)
+        if r["turnos"] != before:
+            a = person(w, state(w)["keeper"])
+            tell(w, f"{name}: " + (f"pasa de {before} a {r['turnos']} turnos por noche" if r["turnos"] else "cierra, no paga ni un turno"), a)
+    return {k: r["turnos"] for k, r in book.items()}
 
 
 # ---- Las cuentas del día ----
@@ -134,10 +184,10 @@ def day(w):
     prices(w, s, sold)
     repay(w, s)
     dividends(w, s, a)
-    st["trouble"] = s["cash"] < LOW_CASH
+    st["trouble"] = s["cash"] < escala.food(w, LOW_CASH)
     if st["trouble"]:
         rescue(w, s, a)
-    if s["cash"] < LOW_CASH and w["day"] - st["lastSale"] >= QUIET:
+    if s["cash"] < escala.food(w, LOW_CASH) and w["day"] - st["lastSale"] >= QUIET:
         close(w, s, a)
 
 
@@ -156,6 +206,13 @@ def invest(w, a, amount):
     st["partners"][a["uid"]] = round(st["partners"].get(a["uid"], 0.0) + amount, 4)
 
 
+def goal(w):
+    """Capital de trabajo. Con `escalaReal`, el de la comida más lo que cuesta surtir la ferretería."""
+    from . import ferreteria
+    extra = ferreteria.capital(w) if "escala" in w and ferreteria.enabled(w) else 0.0
+    return escala.food(w, GOAL_CASH) + extra
+
+
 def rescue(w, s, a):
     """Un intento por día, en el orden que le sale a cada persona."""
     st = state(w)
@@ -164,8 +221,8 @@ def rescue(w, s, a):
                    key=lambda x: -x[1])
     for way, _ in order:
         if way == "own" and st.get("ownDay", -99) + QUIET <= w["day"]:
-            amount = min(GOAL_CASH - s["cash"], a["cash"] * OWN_SHARE)
-            if amount >= 10:
+            amount = min(goal(w) - s["cash"], a["cash"] * OWN_SHARE)
+            if amount >= escala.food(w, 10):
                 st["ownDay"] = w["day"]
                 invest(w, a, amount)
                 tell(w, f"C{a['id']} puso {amount:.0f} UM de su bolsillo en la tienda", a, amount)
@@ -215,8 +272,10 @@ def repay(w, s):
 def dividends(w, s, a):
     """La ganancia por encima del capital de trabajo se reparte según lo que puso cada quien."""
     st = state(w)
-    extra = s["cash"] - GOAL_CASH
-    if w["day"] % DIVIDEND_DAY or extra <= 1 or not st["partners"]:
+    extra = s["cash"] - goal(w)
+    if "escala" in w and st["loan"]:
+        return  # el préstamo del banco es mayor que el capital de la tienda: primero se paga
+    if w["day"] % DIVIDEND_DAY or extra <= escala.food(w, 1) or not st["partners"]:
         return
     live = {u: v for u, v in st["partners"].items() if person(w, u)}
     total = sum(live.values())
@@ -242,13 +301,14 @@ def reopen(w):
     options = [a for a in w["farmers"]
                if w["day"] - profile(w, a).get("sawClosed", -999) <= SEEN and a["age"] >= 18
                and not a.get("absent") and not a.get("contract") and profile(w, a)["ambition"] >= OPEN_AMBITION
-               and a["cash"] >= GOAL_CASH]
+               and a["cash"] >= escala.food(w, GOAL_CASH)]
     if not options:
         return
     a = max(options, key=lambda a: (profile(w, a)["ambition"], a["id"]))
     st.update(closed=0, keeper=a["uid"], lastSale=w["day"])
-    invest(w, a, GOAL_CASH / 2)
-    tell(w, f"C{a['id']} reabrió la tienda con {GOAL_CASH / 2:.0f} UM", a, GOAL_CASH / 2)
+    start = escala.food(w, GOAL_CASH / 2)
+    invest(w, a, start)
+    tell(w, f"C{a['id']} reabrió la tienda con {start:.0f} UM", a, start)
 
 
 # ---- Encuentros: el socio y el letrero ----
@@ -289,8 +349,8 @@ def meet(w):
         st["asked"][b["uid"]] = st["askedDay"] = w["day"]
         p = profile(w, b)
         from .plaza import trust
-        amount = min(GOAL_CASH - w["shop"]["cash"], b["cash"] * PARTNER_SHARE)
-        if (p["risk"] + p["ambition"]) / 2 >= PARTNER_RISK and trust(w, b, a) >= 0.5 and amount >= 10:
+        amount = min(goal(w) - w["shop"]["cash"], b["cash"] * PARTNER_SHARE)
+        if (p["risk"] + p["ambition"]) / 2 >= PARTNER_RISK and trust(w, b, a) >= 0.5 and amount >= escala.food(w, 10):
             invest(w, b, amount)
             tell(w, f"C{b['id']} entró de socio de la tienda con {amount:.0f} UM", b, amount)
         else:
@@ -315,7 +375,7 @@ def purse(w, home):
 
 def restocks(w, s):
     """¿Sale hoy a surtir? Hace falta un dueño, plata en la caja y espacio en los estantes."""
-    return bool(person(w, s["owner"])) and sum(s["stock"].values()) <= STORE_STOCK / 2 and s["cash"] >= 10
+    return bool(person(w, s["owner"])) and sum(s["stock"].values()) <= STORE_STOCK / 2 and s["cash"] >= escala.food(w, 10)
 
 
 def household(w, h):
@@ -384,6 +444,7 @@ def stores_day(w):
     if not plaza.enabled(w):
         return
     st = state(w)
+    capital = escala.food(w, STORE_CAPITAL)
     by = {h["id"]: h for h in w["homes"]}
     for s in st["stores"][:]:
         for k in s["stock"]:
@@ -416,14 +477,14 @@ def stores_day(w):
             continue
         a = next((a for a in w["farmers"] if a["home"] == h["id"] and a["age"] >= 18 and not a.get("absent")
                   and not a.get("contract") and profile(w, a)["ambition"] >= OPEN_AMBITION
-                  and a["cash"] >= STORE_CAPITAL * STORE_SAVINGS), None)
+                  and a["cash"] >= capital * STORE_SAVINGS), None)
         if not a:
             continue
-        a["cash"] -= STORE_CAPITAL
+        a["cash"] -= capital
         m["empty"] = 0
-        st["stores"].append(dict(home=h["id"], owner=a["uid"], cash=STORE_CAPITAL, stock={}, markup=0.15,
+        st["stores"].append(dict(home=h["id"], owner=a["uid"], cash=capital, stock={}, markup=0.15,
                                  since=w["day"], lastSale=w["day"], sales=0.0))
-        tell(w, f"C{a['id']} abrió una tienda de barrio en su casa con {STORE_CAPITAL:.0f} UM", a, STORE_CAPITAL)
+        tell(w, f"C{a['id']} abrió una tienda de barrio en su casa con {capital:.0f} UM", a, capital)
 
 
 def morning(w):

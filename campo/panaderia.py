@@ -5,6 +5,7 @@ comprarla. La deuda con el productor nace y se paga en la misma venta.
 No se crea dinero ni se usan existencias que sigan en el molino.
 """
 
+from . import escala
 from .evidence import event
 
 KG = 0.08  # ración de ritmos.food
@@ -144,7 +145,7 @@ def sale(w, a, plan, b):
     if not b["bread"]:
         return phase(b)
     price = w["shop"]["prices"].get("corn", 0)
-    amount = round(price * KG * 1.4, 4)
+    amount = round(escala.served(w, price * KG * 1.4), 4)
     piece = b["bread"][0]
     if amount <= 0 or piece and piece["cost"] > amount:
         return "unpriced"
