@@ -4,7 +4,7 @@ import * as T from 'three'
 import {instances} from './instancias.js'
 import {drawing,ruralMaterials,block,plaster,timber,rod,ball,tip,rough,halfTurn} from './piezas-rurales.js'
 import {label} from './escenas.js'
-import {network} from './red-electrica.js'
+import {facade,network} from './red-electrica.js'
 import {course} from './ribera.js'
 
 const POLE=2.5
@@ -56,14 +56,15 @@ function cemetery(p,site,st,day){
    p(rough,0x8a6239,at.x+.02,at.y+.36,.05*part,.3,.16,.26*part)
  }
 }
-function pole(p,x,y,z,meters,tilt=0){
+function pole(p,x,y,z,meters,flat,tilt=0){
  if(tilt){
    p(rod,0x8b6a47,x+1.1,y,z+.09,.06,.06,POLE,0,halfTurn*.97)
    p(rod,0x8b6a47,x,y,z+.16,.07,.07,.32,0,.2);return
  }
  p(rod,0x8b6a47,x,y,z+POLE/2,.062,.062,POLE)
- p(timber,0x6f5236,x,y,z+POLE-.16,.46,.045,.05)
- for(const s of [-1,0,1])p(rod,0xdfe6e2,x+s*.19,y,z+POLE-.1,.035,.035,.07)
+ // La cruceta va atravesada a la línea.
+ p(timber,0x6f5236,x,y,z+POLE-.16,flat?.045:.46,flat?.46:.045,.05)
+ for(const s of [-1,0,1])p(rod,0xdfe6e2,x+(flat?0:s*.19),y+(flat?s*.19:0),z+POLE-.1,.035,.035,.07)
  // Los medidores de las casas van en el poste, como en buena parte de la región.
  for(let i=0;i<Math.min(6,meters.length);i++)
    p(block,meters[i]?0x4c5a58:0xb8412f,x+(i%2?.055:-.055),y-.045,z+1.02+.13*Math.floor(i/2),.08,.045,.1)
@@ -149,7 +150,7 @@ export function utilities(scene,floor,{physics,land,coating}){
      }
      const byId=new Map(homes.map(h=>[h.id,h])),down=fallen?1+fallen%(grid.poles.length-1):-1
      grid.poles.forEach((q,i)=>{
-       pole(p,q.x,q.y,q.z,q.homes.map(id=>!byId.get(id)?.luz?.corte),i===down)
+       pole(p,q.x,q.y,q.z,q.homes.map(id=>!byId.get(id)?.luz?.corte),q.flat,i===down)
        spots.push({kind:'pole',x:q.x,y:q.y,r:.3,homes:q.homes,down:i===down})
      })
      const top=q=>[q.x,q.y,q.z+POLE-.05]
@@ -157,7 +158,10 @@ export function utilities(scene,floor,{physics,land,coating}){
      grid.poles.forEach((q,i)=>{
        if(i!==down)for(const id of q.homes){
          const h=byId.get(id)
-         if(h&&!h.luz?.corte)wire(points,[q.x,q.y,q.z+POLE-.35],[h.x,h.y,floor.height(h.x,h.y)+1.12],.1)
+         if(!h||h.luz?.corte)continue
+         // La acometida llega a la fachada, bajo el alero.
+         const at=facade(h,q)
+         wire(points,[q.x,q.y,q.z+POLE-.35],[at.x,at.y,floor.height(h.x,h.y)+.98],.1)
        }
      })
      for(const h of homes)if(h.luz?.panel)panel(p,h,floor.height(h.x-1.02,h.y+.92))
