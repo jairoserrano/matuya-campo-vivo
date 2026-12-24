@@ -6,7 +6,7 @@ from .metas import GOALS
 from . import aprendizaje as learn, criterios, obras, metasbdi
 from .incertidumbre import knob
 from .evidence import event
-from . import inmuebles, biografia, ferreteria, emociones, viajes
+from . import inmuebles, biografia, ferreteria, emociones, viajes, piramide
 
 # Las actividades exclusivas permiten confirmar la llegada y separar el viaje.
 TASKS = {
@@ -204,6 +204,7 @@ def agenda(w, a, p):
     learn.offer(w, a, options)
     obras.propose(w, a, options, TASKS[obras.JOB])
     options = viajes.reachable(w, a, options)
+    piramide.reorder(w, a, options)
     biografia.recall(w,a,p,options)
     joy, safe, hope = p["axes"]
     fuzzy = emociones.active(w, "difuso")
@@ -211,7 +212,10 @@ def agenda(w, a, p):
         o["lambda"] = emociones.susceptibility(o["id"])
     if "phi" not in p:
         p["phi"] = emociones.phi(tuple(p["axes"]))
-    return dict(happiness=joy, security=safe, hope=hope, fuzzy=fuzzy, phi=p["phi"], options=options)
+    result = dict(happiness=joy, security=safe, hope=hope, fuzzy=fuzzy, phi=p["phi"], options=options)
+    if piramide.integral(w):
+        result["weights"] = list(piramide.WEIGHTS)
+    return result
 
 
 def schedule(w, people):

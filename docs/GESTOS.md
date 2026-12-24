@@ -100,6 +100,12 @@ El motor marca a cada persona adentro o afuera, sin nada en medio. A velocidad a
 
 La rueda va por delante y marca el camino; el cuerpo la sigue ([empuje.js](../web/empuje.js)). El giro es continuo: mira por dónde va a pasar la rueda, busca el ángulo libre más cercano junto a un muro y conserva el lado que eligió. La carretilla aparece y se va cuando el cuerpo llega a ese minuto, no cuando cambia el rótulo. Si la persona para a almorzar, beber, asearse o descansar sin haber entregado, la deja parada a su lado y la retoma. El encargo pendiente es el del motor; el dibujo no lo crea ni lo cierra.
 
+## Animales
+
+Las crías usan la malla de la vaca adulta, reducida según su edad hasta el destete. El ganado y los búfalos de las
+fincas vecinas aparecen dentro de la parcela que invadieron. «Espantando ganado ajeno» y «Cercando la parcela» llevan
+herramienta en la mano; «Reclamando al vecino» es una conversación.
+
 ## Compás del dibujo
 
 Las entregas del servidor llegan a destiempo. Con el reloj a una hora por día, el mismo minuto tarda entre 1,7 y 3,1 segundos. [compas.js](../web/compas.js) mide cuánto dura un paso y guarda una reserva de algo más de media entrega, así nadie se queda quieto esperando la siguiente. Personas y vehículos usan el mismo plazo. A cambio, lo que se ve va entre una y dos entregas por detrás del reloj.

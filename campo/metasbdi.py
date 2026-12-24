@@ -84,6 +84,9 @@ def crops(w):
     out = ["corn", "rice", "beans", "yam"]
     if w["lab"]["flags"].get("yuca") and "cassava" in PROFILES:
         out.append("cassava")
+    from . import cultivos
+    if cultivos.enabled(w):
+        out += [k for k in cultivos.NEW if k in PROFILES]
     return out
 
 
@@ -95,7 +98,8 @@ def offers(w, a, p, offer):
     from .credito import um
     h = w["homes"][a["home"] - 1]
     plots = own_plots(w, a["home"])
-    if recursos.needs_tools(w, h):
+    from . import aperos
+    if recursos.needs_tools(w, h) or aperos.wants(w, h):
         offer("ObtainToolsGoal", PRICE_C, SHOP)
     if recursos.needs_water(w, h):
         offer("ObtainWaterGoal", PRICE_C, SHOP)
@@ -112,7 +116,7 @@ def offers(w, a, p, offer):
         offer("ObtainSuppliesGoal", PRICE_C, SHOP)
     if granja.enabled(w) and wants_animals(w, h):
         offer("ObtainLivestockGoal", PRICE_C, SHOP)
-    empty = [(i, z) for i, z in plots if z["crop"] == "empty" and z.get("use") != "potrero"
+    empty = [(i, z) for i, z in plots if z["crop"] == "empty" and not z.get("use")
              and not z.get("waitingSeed") and z.get("soilFit", True)]
     if empty:
         i, z = empty[0]
@@ -183,7 +187,9 @@ def execute(w, a, d, option):
     h = w["homes"][a["home"] - 1]
     family = [x for x in w["farmers"] if x["home"] == a["home"]]
     if key == "ObtainToolsGoal":
-        recursos.buy_tool(w, a)
+        from . import aperos
+        if recursos.needs_tools(w, h) or not aperos.buy(w, a):
+            recursos.buy_tool(w, a)
     elif key == "ObtainWaterGoal":
         recursos.buy_water(w, a)
     elif key == "ObtainSeedsGoal":
@@ -255,7 +261,8 @@ def expected(w, p, crop):
     from .agro import PROFILES
     prices = (p.get("quote") or w.get("shop", {}).get("prices") or {})
     x = PROFILES[crop]
-    return x["yieldKg"] * prices.get(crop, 0.0) / x["days"]
+    from .cultivos import reference
+    return reference(w, crop) * prices.get(crop, 0.0) / x["days"]
 
 
 def plant(w, a, i, d):
@@ -266,6 +273,9 @@ def plant(w, a, i, d):
     z = w["plots"][i]
     p = w["lab"]["socialBook"]["people"][a["uid"]]
     crop = max(crops(w), key=lambda c: (expected(w, p, c), c))
+    from . import cultivos, siembra
+    if crop in cultivos.NEW and not siembra.stakes(w, a, crop):
+        return
     z["crop"] = crop
     z.pop("use", None)
     want = semillas.need(z) if semillas.enabled(w) else 0.0

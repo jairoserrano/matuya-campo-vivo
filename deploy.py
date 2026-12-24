@@ -561,6 +561,17 @@ def application(world, clock, monitor=None, cuentas=None):
                 if cache.get("tag") != tag:
                     # La memoria individual se consulta bajo demanda en /census.
                     state = world.state
+                    if viewer and "lab" in state:
+                        # Lo que no se dibuja viaja resumido.
+                        from campo import finca, hato, linderos, madera
+                        brief = dict(madera=madera.summary(state)) if "madera" in state else {}
+                        if "finca" in state:
+                            brief["finca"] = finca.report(state)
+                        if hato.enabled(state):
+                            brief["hato"] = hato.summary(state)
+                        if "linderos" in state:
+                            brief["linderos"] = dict(linderos.summary(state), inside=state["linderos"]["inside"])
+                        state = dict(state, **brief)
                     if "lab" in state:
                         steps = getattr(world, "walks" if viewer else "steps", [])
                         state = dict(

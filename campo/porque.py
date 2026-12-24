@@ -7,7 +7,7 @@ no muestra lo que ella no sabe.
 from .evidence import profile
 from .metas import GOALS
 
-CROP = dict(yam="ñame", rice="arroz", banana="plátano", corn="maíz", beans="fríjol", cassava="yuca")
+CROP = dict(yam="ñame", rice="arroz", banana="plátano", corn="maíz", beans="fríjol", cassava="yuca", ahuyama="ahuyama")
 
 
 def days(w, d):
@@ -106,9 +106,13 @@ def plan(w, a, wanted, discarded):
     if chosen:
         state = "lo logró" if d.get("done") else "en eso está" if d["day"] == w["day"] else "no lo logró"
         wanted.append(f"{goal(chosen)} (decidido {days(w, d['day'])}; {state})")
+        # Pirámide que cambia (campo/piramide.py): por qué subió esa meta.
+        if chosen.get("shift") and chosen["tier"] < chosen["tierBase"]:
+            wanted[-1] += f". Pesó más porque {chosen['shift']}"
     for o in sorted((o for o in d["options"] if o["id"] != d["selected"]), key=lambda o: -o.get("base", 0))[:4]:
         first = " · era su primera idea, pero tardaba demasiado" if o["id"] == d.get("initial") else ""
-        discarded.append(goal(o) + first)
+        later = f" · {o['shift']}" if o.get("shift") and o["tier"] > o["tierBase"] else ""
+        discarded.append(goal(o) + first + later)
 
 
 def crops(w, a, knew, wanted, discarded):

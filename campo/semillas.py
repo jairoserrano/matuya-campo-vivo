@@ -14,7 +14,7 @@ Valores marcados (D): propuesta delegada, funcional mientras el modelador no la 
 """
 
 from .evidence import event
-from . import externo, ferreteria, choques
+from . import externo, ferreteria, choques, aperos, finca
 
 EPS = 1e-9
 # Semilla por parcela como fracción del rendimiento de referencia de crops.json (D, por verificar):
@@ -51,7 +51,7 @@ def reconcile(z):
     if "waitingSeed" not in z:
         return False
     missing = z["waitingSeed"]
-    if (z.get("cycle") or z.get("use") == "potrero" or not 0 < missing <= need(z)
+    if (z.get("cycle") or z.get("use") or not 0 < missing <= need(z)
             or z.get("seedCrop", z["crop"]) != z["crop"]
             or z.get("seedVersion", z.get("version")) != z.get("version")):
         return False
@@ -206,7 +206,8 @@ def control(w, z, a):
         h = w["homes"][payer["home"] - 1]
         if h.get("inputs", 0) >= 1:
             h["inputs"] -= 1
-            return True
+            finca.spend(w, z, "insumos", INPUT_PRICE)
+            return aperos.spray(w, z, payer)
         h["needInput"] = True
         event(w, "faltante", f"P{w['plots'].index(z) + 1} sin insumo guardado para la plaga",
               payer["id"], payer["home"], w["plots"].index(z), amount=INPUT_PRICE)
@@ -219,4 +220,5 @@ def control(w, z, a):
     payer["cash"] -= INPUT_PRICE
     s["cash"] += INPUT_PRICE - INPUT_COST
     externo.salida(w, "insumos fitosanitarios", INPUT_COST)
-    return True
+    finca.spend(w, z, "insumos", INPUT_PRICE)
+    return aperos.spray(w, z, payer)

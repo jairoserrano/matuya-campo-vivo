@@ -212,7 +212,7 @@ def refresh(w):
     perception.connect(w)
 
 
-def death(w, a):
+def death(w, a, cause="vejez"):
     h = w["homes"][a["home"] - 1]
     heirs = [b for b in w["farmers"] if b["home"] == a["home"] and b != a]
     if not heirs:
@@ -239,6 +239,8 @@ def death(w, a):
     )
     from .memoria import grief
     grief(w,h,a["uid"])
+    from . import cementerio
+    cementerio.died(w, a, h, cause)
     due=w.get("village",{}).get("due",{})
     if a["uid"] in due:
         due[heir["uid"]] = due.get(heir["uid"],0)+due.pop(a["uid"])
@@ -395,6 +397,8 @@ def population(w):
             ):
                 from .memoria import grief
                 grief(w,h,r["uid"])
+                from . import cementerio
+                cementerio.died(w, r, h, "vejez")
                 h["relatives"].remove(r)
                 d["deaths"] += 1
                 lifecourse.milestone(w, r, h["id"], "fallecimiento", r["role"])

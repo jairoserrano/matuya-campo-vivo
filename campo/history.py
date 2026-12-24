@@ -182,6 +182,30 @@ TABLES = {
         "sin_minimo",
     ),
     "ejes": ("agente", "uid", "felicidad", "seguridad", "esperanza", "phi", "factor"),
+    # Contadores de la red (campo/energia.py): un renglón por día y uno por casa y día.
+    "energia": (
+        "diesel_kwh",
+        "solar_kwh",
+        "casas_kwh",
+        "publico_kwh",
+        "talleres_kwh",
+        "perdidas_kwh",
+        "pico_kw",
+        "servicio_min",
+        "falla_min",
+        "casas_sin_luz",
+        "acpm_gal",
+        "tanque_gal",
+        "caja_um",
+        "facturado_um",
+        "pagado_um",
+        "agua_m3",
+        "paneles",
+    ),
+    "medidores": ("hogar", "kwh", "solar_kwh_total", "sin_luz_min", "deuda_um", "suspendido"),
+    # Bienestar con educación y soberanía alimentaria (campo/amplio.py) y cuentas por cosecha (campo/finca.py).
+    "bienestar": ("hogar", "educacion", "soberania", "bienestar_amplio"),
+    "cosechas": ("parcela", "cultivo", "kg", "valor_um", "jornales", "semilla_um", "insumos_um", "dias", "completa"),
     "decisiones": ("tipo", "agente", "hogar", "parcela", "detalle", "cantidad"),
     "eventos": ("tipo", "detalle"),
 }
@@ -308,11 +332,19 @@ class History:
                     sum(max(0, h["target"] - h["provided"]) for h in homes),
                 )
             if not kind and w["minute"] == 1080:
+                for crop, rows in (w.get("finca") or {}).items():
+                    for r in rows:
+                        # Lo cosechado desde el cierre de ayer.
+                        if (r["day"], r["minuto"]) > (w["day"] - 1, 1080):
+                            insert("cosechas", r["plot"] + 1, crop, r["kg"], r["valor"], r["jornales"], r["semilla"],
+                                   r["insumos"], r["dias"], int(r["completa"]))
                 t = w.get("tesis")
                 if "lab" in w and t and t.get("day") == w["day"]:
                     for row in t["rows"]:
                         insert("tesis", row["home"], row["health"], row["money"], row["harvest"], row["plots"],
                                row["P"], row["W"], row["balance"], row["factor"], int(row["unmet"]))
+                        if "W4" in row:
+                            insert("bienestar", row["home"], row["educacion"], row["soberania"], row["W4"])
                     from .emociones import factor as _factor
                     book = w["lab"]["socialBook"]["people"]
                     ids = {a["uid"]: a["id"] for a in fs if "uid" in a}
@@ -440,6 +472,25 @@ class History:
                         )
                         for r in rows
                     ],
+                )
+        except sqlite3.Error as exc:
+            self.error = str(exc)
+
+    def energy(self, w, row):
+        """Cierre diario de los contadores: el pueblo y cada medidor."""
+        base = (self.run, int(time.time()), w["tick"], row["day"], 1439)
+        try:
+            with self.db:
+                self.db.execute(
+                    f"INSERT INTO energia VALUES ({','.join('?' * 22)})",
+                    (*base, *(row.get(k, 0) for k in (
+                        "diesel", "solar", "casas", "publico", "talleres", "perdidas", "pico", "servicio", "falla",
+                        "sinLuz", "galones", "tanque", "caja", "facturado", "pagado", "agua", "paneles"))),
+                )
+                self.db.executemany(
+                    f"INSERT INTO medidores VALUES ({','.join('?' * 11)})",
+                    [(*base, h["id"], round(m["hoy"], 3), round(m["solar"], 3), m["sinHoy"], round(m["deuda"], 3),
+                      int(m["corte"])) for h in w["homes"] if (m := h.get("luz"))],
                 )
         except sqlite3.Error as exc:
             self.error = str(exc)

@@ -112,14 +112,15 @@ rod.userData.caster=true
 // Su sombra de contacto acompaña a los pies sin recalcular la luz solar.
 export function drawing(put){
  const v=new T.Vector3(),matrix=new T.Matrix4(),euler=new T.Euler(0,0,0,'ZYX')
- let x=0,y=0,z=0,heading=0,c=1,s=0
- function origin(u,v,w,a=0){
-   x=u;y=v;z=w;heading=a;c=Math.cos(a);s=Math.sin(a)
+ let x=0,y=0,z=0,heading=0,c=1,s=0,k=1
+ // size reduce la pieza completa: las crías usan la misma malla del adulto.
+ function origin(u,v,w,a=0,size=1){
+   x=u;y=v;z=w;heading=a;k=size;c=k*Math.cos(a);s=k*Math.sin(a)
  }
  function part(geo,color,u,vv,w,dx,dy,dz,turn=0,pitch=0,roll=0,joint){
    matrix.makeRotationFromEuler(euler.set(roll,pitch,heading+turn))
-   matrix.scale(v.set(dx,dy,dz))
-   matrix.setPosition(x+c*u-s*vv,y+s*u+c*vv,z+w)
+   matrix.scale(v.set(k*dx,k*dy,k*dz))
+   matrix.setPosition(x+c*u-s*vv,y+s*u+c*vv,z+k*w)
    put(geo,matrix,color,joint)
  }
  return {origin,part}

@@ -19,7 +19,8 @@ Valores marcados (D): propuesta delegada, funcional mientras el modelador no la 
 from math import hypot
 
 from .evidence import event, profile
-from . import externo
+from . import cultivos, externo
+from .porque import CROP as NAMES
 
 EPS = 1e-9
 SEEN = 8.0  # distancia a la que se ve cómo le fue al vecino (D)
@@ -49,9 +50,9 @@ def crops(w):
     return [*base(w), "banana"]
 
 
-def reference(crop):
-    from .agro import PROFILES
-    return PROFILES[crop]["yieldKg"]
+def reference(w, crop):
+    from .cultivos import reference as expected
+    return expected(w, crop)
 
 
 def learn(w, a, crop, kg, weight):
@@ -91,7 +92,8 @@ def around(w, z):
 
 def seed_ready(w, z, crop, home):
     from .semillas import SEED_RATE
-    want = reference(crop) * SEED_RATE.get(crop, 0.0)
+    from .agro import PROFILES
+    want = PROFILES[crop]["yieldKg"] * SEED_RATE.get(crop, 0.0)  # la semilla depende del área
     return z.get("savedSeed", {}).get(crop, 0.0) + home["pantry"].get(crop, 0.0) >= want
 
 
@@ -101,7 +103,7 @@ def value(w, a, z, crop, view):
     b, p = beliefs(w, a), profile(w, a)
     kg = b["kg"].get(crop)
     if kg is None:
-        kg = reference(crop) * (1 - DOUBT * (1 - p["risk"]))
+        kg = reference(w, crop) * (1 - DOUBT * (1 - p["risk"]))
     price = b["price"].get(crop, 0.0) * (1 - CROWD * view.get(crop, 0.0))
     home = w["homes"][a["home"] - 1]
     bonus = 1 + (TRADITION * p["tradition"] if home.get("tradition") == crop else 0)
@@ -143,7 +145,7 @@ def decide(w, i, crop, kg):
         return
     z = w["plots"][i]
     a = holder(w, z)
-    if a is None or z["crop"] != crop or crop == "empty" or z.get("use") == "potrero":
+    if a is None or z["crop"] != crop or crop == "empty" or z.get("use"):
         return
     home = w["homes"][a["home"] - 1]
     home.setdefault("tradition", crop)
@@ -159,26 +161,28 @@ def decide(w, i, crop, kg):
         st = w.setdefault("siembra", dict(changes=0, log=[]))
         st["changes"] += 1
         st["log"] = [dict(row, plot=i), *st["log"][:KEEP * 5 - 1]]
-        event(w, "siembra distinta", f"C{a['id']} cambia {crop} por {new} en P{i + 1}: {reason}", a["id"], a["home"], i)
+        event(w, "siembra distinta", f"C{a['id']} cambia {NAMES.get(crop, crop)} por {NAMES.get(new, new)} en P{i + 1}: {reason}", a["id"], a["home"], i)
     else:
         z["why"] = dict(row, crop=crop, reason="no consiguió la semilla")
 
 
-def stakes(w, a):
-    """Estacas de yuca: de alguien conocido que la tenga, o compradas fuera del pueblo."""
+def stakes(w, a, crop="cassava"):
+    """Estacas de yuca o semilla de un cultivo nuevo: de alguien conocido que lo tenga, o compradas fuera."""
+    what = "estacas de yuca" if crop == "cassava" else f"semilla de {cultivos.NEW[crop]['nombre']}"
+    cost = STAKES if crop == "cassava" else cultivos.NEW[crop]["semillaUM"]
     contacts = set(profile(w, a)["contacts"])
     for y in w["plots"]:
-        if y["crop"] != "cassava" or not y.get("cycle"):
+        if y["crop"] != crop or not y.get("cycle"):
             continue
         h = holder(w, y)
         if h and (h["home"] == a["home"] or h["id"] in contacts):
             if h["home"] != a["home"]:
-                event(w, "ayuda", f"C{h['id']} le regaló estacas de yuca a C{a['id']}", h["id"], h["home"], peer=a["id"])
+                event(w, "ayuda", f"C{h['id']} le regaló {what} a C{a['id']}", h["id"], h["home"], peer=a["id"])
             return True
-    if a["cash"] < STAKES:
+    if a["cash"] < cost:
         return False
-    a["cash"] -= STAKES
-    externo.salida(w, "estacas de yuca", STAKES)
+    a["cash"] -= cost
+    externo.salida(w, what, cost)
     return True
 
 
@@ -186,7 +190,7 @@ def switch(w, i, a, new):
     from . import semillas
     from .agro import Agronomy
     z = w["plots"][i]
-    if new == "cassava" and not stakes(w, a):
+    if (new == "cassava" or new in cultivos.NEW) and not stakes(w, a, new):
         return False
     if semillas.enabled(w):
         if "waitingSeed" in z:

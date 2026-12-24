@@ -18,7 +18,7 @@ def farm(**traits):
     w["lab"]["people"]["1"].update(dict(curiosity=.2, risk=.5, tradition=0.0), **traits)
     w["lab"]["people"]["2"].update(curiosity=.1, risk=.5, tradition=0.0)
     for i in "12":
-        w["lab"]["people"][i]["siembra"] = dict(kg={k: siembra.reference(k) * .5 for k in ("corn", "beans", "rice", "yam", "banana")},
+        w["lab"]["people"][i]["siembra"] = dict(kg={k: siembra.reference(w, k) * .5 for k in ("corn", "beans", "rice", "yam", "banana")},
                                                 seen={}, price={})
     return w
 

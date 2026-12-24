@@ -21,7 +21,7 @@ Adaptaciones de Matuya (D):
 """
 
 from .evidence import stream
-from . import salud
+from . import salud, amplio
 
 HEALTH_START = 100.0  # tesis (PeasantFamilyProfile.yml, health: 100)
 HEALTH_LOSS = 5.0  # puntos por día sin mínimo vital (tesis, decreaseHealth)
@@ -126,4 +126,5 @@ def day(w):
         P=mid("P"), W=mid("W"), balance=round(sum(r["balance"] for r in rows) / len(rows), 4),
         rows=rows,
     )
+    amplio.day(w, rows, nb, ns)
     return rows

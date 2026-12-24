@@ -57,6 +57,31 @@ pueden.
   En una pantalla angosta queda en el botón **¿Por qué?** para no taparla
   (`campo/porque.py`, ruta `/porque?uid=`). Solo usa lo que esa persona sabe.
 
+## Servicios, madera y despedida
+
+Tres opciones más, pedidas el 2026-12-23. También vienen apagadas de fábrica.
+
+| Opción | Módulo | Qué cambia |
+|---|---|---|
+| `cementerio` | `campo/cementerio.py` | Velorio, ataúd, tumba, cortejo y visitas. Quienes ya habían muerto reciben su tumba |
+| `madera` | `campo/madera.py` | Lo que se tumba deja troncos y ramas: aserradero, tablas, madera para la propia casa, leña y postes |
+| `energia` | `campo/energia.py` | Zona no interconectada: planta diésel, cupo fijo, contador en cada casa, facturas y paneles |
+
+**La madera** se pudre si nadie la saca. El aserradero lo monta alguien que vio los troncos, tiene la plata y
+consigue el permiso de venta. Sin aserradero, un hogar puede sacar hasta 20 m³ al año para su propia casa y no los
+puede vender (Decreto 1791 de 1996). Por la tarde alguien de la casa la arregla con lo que haya guardado, madera o
+bloques.
+
+**La energía** tiene un cupo que sale de la norma y del número de usuarios (Resolución MinMinas 40239 de 2022). Con
+164 casas son 10 horas al día y 525 kWh. La planta se apaga cuando se gasta el cupo, cuando falta ACPM, cuando se daña
+o cuando nadie fue a encenderla. Cada cuarto de hora se cumple planta + paneles = casas + públicos + talleres + pérdidas.
+Los contadores están en la pestaña **Vida**, y en el historial en las tablas `energia` y `medidores`.
+
+**El agua** también lleva contador. Un caudal en cero dice por qué: acueducto dañado o embalse vacío.
+
+Límites: los talleres trabajan aunque no haya luz, porque son rudimentarios, y la luz no decide a qué casas llega el
+agua. Las pérdidas de la red, el costo del servicio y la tarifa están marcados «por verificar».
+
 ## Límites conocidos
 
 - Los valores marcados (D) son una propuesta y esperan revisión del modelador. Se ven y se cambian en la

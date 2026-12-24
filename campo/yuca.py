@@ -37,6 +37,11 @@ def register():
 def ensure(w):
     """Cada inventario del mundo tiene la clave de la yuca."""
     register()
+    stock(w, CROP)
+
+
+def stock(w, crop):
+    """La clave de un cultivo en cada inventario y en cada lista de precios (también cultivos.py)."""
     from .society import BASE
     stores = [h.get("pantry") for h in w.get("homes", [])]
     stores += [g.get("stock") for g in w.get("society", {}).get("groups", [])]
@@ -45,10 +50,10 @@ def ensure(w):
     stores += [gov.get("stock"), w.get("shop", {}).get("stock")]
     for s in stores:
         if isinstance(s, dict):
-            s.setdefault(CROP, 0.0)
+            s.setdefault(crop, 0.0)
     for prices in (market.get("prices"), w.get("shop", {}).get("prices")):
         if isinstance(prices, dict):
-            prices.setdefault(CROP, BASE[CROP])
+            prices.setdefault(crop, BASE[crop])
 
 
 def unregister():

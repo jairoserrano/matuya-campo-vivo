@@ -85,6 +85,29 @@ TABLES = {
              "esperanza en [−1,1]), su ϕ difuso y su factor de productividad.", dict(
         agente="C<n> (0 si es familiar sin agente de trabajo)", uid="identificador BESA",
         phi="salida del operador difuso de 13 reglas, 0-1", factor="1,12 / 1,06 / 1,00 / 0,90")),
+    "energia": ("Contadores de la zona no interconectada al cierre de cada día (opción energia): lo que generó la "
+                "planta diésel, a dónde fue y la caja de la empresa.", dict(
+        diesel_kwh="generado por la planta", solar_kwh="lo que las casas usaron de sus paneles y baterías",
+        casas_kwh="consumo de las casas, de la red y de sus paneles", publico_kwh="alumbrado, bombeo del acueducto, puesto de salud y tienda",
+        talleres_kwh="fábricas y aserradero", perdidas_kwh="perdido en las líneas",
+        pico_kw="mayor potencia pedida a la planta", servicio_min="minutos con la planta encendida",
+        falla_min="minutos de servicio sin planta y con cupo: daño, falta de combustible o nadie la encendió",
+        casas_sin_luz="casas que pasaron cuatro horas o más sin luz en horario de servicio", acpm_gal="combustible gastado",
+        tanque_gal="combustible al cierre", caja_um="caja de la empresa", facturado_um="facturado ese día",
+        pagado_um="pagado ese día", agua_m3="agua entregada por el acueducto", paneles="casas con panel")),
+    "medidores": ("Contador de cada casa por día (opción energia).", dict(
+        hogar="número del hogar", kwh="consumo de la red", solar_kwh_total="usado de su panel desde que lo tiene",
+        sin_luz_min="minutos sin luz en horas de servicio", deuda_um="facturas sin pagar",
+        suspendido="1 si le cortaron el servicio")),
+    "bienestar": ("Bienestar ampliado por hogar y día (opción bienestarAmplio). No cambia la W de la tesis.", dict(
+        hogar="número del hogar", educacion="0-1: asistencia a clase de los menores y destreza de los adultos",
+        soberania="0-1: parte de la comida que no vino de fuera ni faltó, promedio de unas cuatro semanas",
+        bienestar_amplio="W4 = ¼[Norm(balance)+Norm(salud)+educacion+soberania]")),
+    "cosechas": ("Cuentas de cada cosecha (opción cuentasFinca): qué se recogió y qué costó.", dict(
+        parcela="P<n>", valor_um="kg por el precio del día", jornales="trabajo puesto en la parcela, pagado o no, en jornales de 8 horas",
+        semilla_um="valor de la semilla", insumos_um="abono, fitosanitarios y combustible",
+        dias="días entre siembra y cosecha",
+        completa="0 si ya estaba sembrada al encender la opción: faltan costos por anotar")),
     "canastas": ("Comida de cada hogar por día: de dónde salió y qué faltó.", dict(
         necesidad_kg="lo que necesitaba", propio_kg="de sus parcelas", comunidad_kg="de la vereda o vecinos",
         sin_stock_kg="faltó porque no había en la tienda", sin_dinero_kg="faltó por falta de dinero",

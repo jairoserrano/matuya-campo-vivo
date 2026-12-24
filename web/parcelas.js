@@ -2,7 +2,7 @@ import * as T from 'three'
 import {buildFence} from './estates.js'
 import {planting,foliage,inside,cropMaterial,gridOf,workRows} from './plantas.js'
 import {laneOptions,noLanes} from './surcos.js'
-import {phaseOf,cropLevel,development,moistureOf,ripening} from './fenologia.js'
+import {seen,phaseOf,cropLevel,development,moistureOf,ripening} from './fenologia.js'
 import {cropAtlas,cell,soilDetail} from './superficies.js'
 import {finishId} from './materiales.js'
 import {coatSoil} from './paisaje.js'
@@ -322,7 +322,7 @@ export function parcels(scene,zones,boot,grid){
      if(index>=0)label.geometry=new T.BufferGeometry().setFromPoints(plots[index].pts)
      label.position.z=.026
    }
-   current=w
+   current=w.plots.some(z=>z.use==='palma')?{...w,plots:w.plots.map(z=>seen(z,w.day))}:w
    const occupied=new Map()
    if(w.lab?.flags?.sinMagia)for(const b of Object.values(w.fabricas?.plants||{})){
      if(b.x==null||b.plot==null)continue
@@ -330,7 +330,7 @@ export function parcels(scene,zones,boot,grid){
      occupied.get(b.plot).push(b)
    }
    for(const [i,p] of plots.entries()){
-     const z=w.plots[i]
+     const z=current.plots[i]
      p.buildings=occupied.get(i)
      const plan=p.buildings?.map(b=>[b.x,b.y,b.workX,b.workY,b.halfWidth,b.halfDepth].join(',')).join('/')
      if(p.field&&(p.kind!==z.crop||plan!==p.plan))discard(p)

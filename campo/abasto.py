@@ -24,7 +24,7 @@ from .evidence import event
 
 EPS = 1e-9
 ITEMS = ("materiales", "herramientas", "abono", "compost")
-LOCAL = {"materiales": "bloquera", "compost": "compostera"}  # quién lo produce en el pueblo
+LOCAL = {"materiales": ("bloquera", "aserradero"), "compost": ("compostera",)}  # quién lo produce en el pueblo
 COMPOST_PER_ABONO = 4  # bultos de compost con la fertilidad de un bulto de abono (ferreteria: 10 / 2,5)
 ERRANDS = (600, 900)  # 10:00–15:00: se va a recoger lo comprado (D)
 WHAT = dict(materiales="bloques", herramientas="herramientas", abono="abono", compost="compost")
@@ -68,8 +68,13 @@ def pending(w, home, item):
 
 
 def plants(w, kind, side=None):
-    ps = [p for p in w.get("fabricas", {}).get("plants", {}).values() if p["kind"] == kind and "x" in p]
+    kinds = (kind,) if isinstance(kind, str) else kind
+    ps = [p for p in w.get("fabricas", {}).get("plants", {}).values() if p["kind"] in kinds and "x" in p]
     return sorted(ps, key=lambda p: (p.get("side") != side, -p["stock"]))
+
+
+def the(place):
+    return f"{'el' if place == 'aserradero' else 'la'} {place}"
 
 
 def unit_price(item):
@@ -110,9 +115,9 @@ def direct(w, item, qty, payers, home):
         p["sold"] += n
         p["income"] += value
         got += n
-        name = "Bloquera" if kind == "bloquera" else "Compostera"
-        errand(w, home, item, n, p["x"], p["y"], name.lower())
-        event(w, "abasto", f"H{home} compra {n:.1f} de {item} directo en la {name.lower()} de C{owner['id']}",
+        name = p["kind"]
+        errand(w, home, item, n, p["x"], p["y"], name)
+        event(w, "abasto", f"H{home} compra {n:.1f} de {item} directo en {the(name)} de C{owner['id']}",
               home=home, amount=value, peer=owner["id"])
         if got >= qty - EPS:
             break
@@ -191,10 +196,12 @@ def schedule(w, people):
             continue
         h = w["homes"][e["home"] - 1]
         if e["leg"] == 1:
-            action = f"Recogiendo {WHAT[e['item']]} en la {e['place']}"
+            what = "tablas" if e["place"] == "aserradero" else WHAT[e["item"]]
+            action = f"Recogiendo {what} en {the(e['place'])}"
             x, y = (shop if e["place"] == "tienda" else (e["x"], e["y"]))
         else:
-            action = f"Llevando {WHAT[e['item']]} a la casa"
+            what = "tablas" if e["place"] == "aserradero" else WHAT[e["item"]]
+            action = f"Llevando {what} a la casa"
             x, y = h["x"], h["y"]
         e["action"] = action
         a = faenas.pick(w, e["home"], action)

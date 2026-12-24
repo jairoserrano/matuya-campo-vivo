@@ -32,7 +32,7 @@ def holder_home(w, z):
 
 def validate(z):
     """Una labor solo es válida en la versión y el uso que la originaron."""
-    if not z.get("cycle") or z.get("use") == "potrero" or z.get("prepared") != z.get("version"):
+    if not z.get("cycle") or z.get("use") or z.get("prepared") != z.get("version"):
         z.pop("prep", None)
         z.pop("prepared", None)
 
@@ -42,7 +42,7 @@ def mark(w):
     piden preparación una vez por versión."""
     for z in w["plots"]:
         validate(z)
-        if (z.get("cycle") and z.get("use") != "potrero" and z.get("age", 0) <= 1
+        if (z.get("cycle") and not z.get("use") and z.get("age", 0) <= 1
                 and z.get("prepared") != z.get("version")):
             z["prep"] = WORK
             z["prepared"] = z.get("version")
@@ -111,6 +111,9 @@ def observe(w):
         # Tesis: el factor de productividad escala el avance del trabajo (emociones.py).
         from .emociones import productivity
         z["prep"] -= sum(productivity(w, a["uid"]) if "uid" in a else 1.0 for a in crew)
+        from . import aperos, finca
+        finca.work(w, z, len(crew))
+        z["prep"] -= aperos.boost(w, z, crew, recursos.home_of(w, z))
         if z["prep"] <= 0:
             z.pop("prep")
             from .agro import Agronomy

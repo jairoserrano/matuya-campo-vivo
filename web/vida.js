@@ -1,3 +1,5 @@
+import {counters,burials,woodReport} from './contadores.js'
+import {farm,animals,neighbours,wellbeing} from './finca.js'
 import {workDescription} from './vallas.js'
 const $=id=>document.getElementById(id)
 const time=m=>Math.floor(m/60)+' h '+m%60+' min'
@@ -58,6 +60,7 @@ export function lifePanel(boot,edit){
  let current
  member.onchange=()=>render(current)
  $('gathering').onchange=e=>edit({op:'gathering',id:Number(member.value),value:e.target.value})
+ const meters=counters($('meterBlock')),accounts=farm($('farmBlock'))
  function render(w){
    current=w
    const pin=document.querySelector('#landmarks [data-site="school"]')
@@ -91,6 +94,14 @@ export function lifePanel(boot,edit){
      const report=wasteReport(s)
      $('waste').textContent=report.inventory
      $('wasteOrigin').textContent=report.origin
+   }
+   meters(w)
+   const graves=burials(w),timber=woodReport(w)
+   $('graveBlock').hidden=!graves;$('graveData').textContent=graves
+   $('woodBlock').hidden=!timber;$('woodData').textContent=timber
+   accounts(w)
+   for(const [id,text] of [['herd',animals(w)],['edge',neighbours(w)],['well',wellbeing(w)]]){
+     $(id+'Block').hidden=!text;$(id+'Data').textContent=text
    }
    const family=w.homes.flatMap(h=>h.relatives)
    $('entropyTown').textContent='Pueblo · '+diversity([...w.farmers,...family])

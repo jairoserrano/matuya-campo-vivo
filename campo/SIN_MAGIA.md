@@ -262,3 +262,16 @@ Auditoría del 19 de diciembre de 2026, ordenada por impacto. Cada etapa entra d
 | 7 | Cuentas negativas | La empresa paga sueldos sin revisar su caja. Las citas pagadas con el presupuesto pueden dejarlo en negativo. | Revisar el saldo antes de pagar. |
 
 Fronteras aceptadas por ahora: el camión mayorista, la venta de combustible y de vehículos vienen de fuera con existencias ilimitadas, y su dinero queda registrado como externo.
+
+## Energía, madera y animales
+
+Tres cosas que aparecían sin que nadie las proveyera. Cada una tiene su opción:
+
+| Recurso | Antes | Ahora |
+|---|---|---|
+| Energía (`energia`) | Las casas tenían luz sin que nadie la generara | Una planta diésel con cupo fijo. El ACPM llega en camión y lo paga la empresa del pueblo con las facturas y el subsidio de la Nación |
+| Madera (`madera`) | Los árboles tumbados se quedaban en el suelo; el fogón no gastaba leña | Los troncos y las ramas tienen existencias. Las tablas salen de un aserradero con dueño; la leña se recoge o se compra, y el gas se paga |
+| Leche y huevos (`hato`) | Una vaca comprada daba leche para siempre y no moría | La leche necesita una cría reciente. Las gallinas envejecen y se reponen con pollos |
+
+El ACPM, el gas, los paneles, la droga veterinaria y el pago de las fincas vecinas vienen de fuera del pueblo. Su
+dinero queda en la cuenta externa.

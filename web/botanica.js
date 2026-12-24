@@ -350,7 +350,44 @@ function stake({tube}){
  tube([vec(),vec(0,0,metresPerUnit)],[metresPerUnit,metresPerUnit],0xf2ecc9,6,-1)
 }
 
-const recipes={banana:plantain,corn:maize,rice,yam,cassava,beans,verge,stake}
+// Ahuyama. Bejuco rastrero de hojas anchas; los frutos descansan en el suelo.
+function squash({blade,strand,tube},phase,level){
+ const near=level===3,far=level===1,arms=phase===0?2:4,steps=phase===0?1:far?2:4
+ for(let i=0;i<arms;i++){
+   const a=i*2*PI/arms+.4
+   let last=vec(0,0,.02)
+   for(let j=1;j<=steps;j++){
+     const p=at(vec(),a+.16*j*(i%2?1:-1),.24*j,.03)
+     strand(last,p,near?.009:.014,0x7d9440,a+PI/2)
+     const stem=at(p,a+j*2.1,.09,.2+.05*sin(i+j))
+     strand(p,stem,.008,0x86a04b,a)
+     blade(stem,a+j*2.1,.27,.13,.02,.05,(i+j)%3?0x4f8437:0x6d9a43,far?2:near?6:4,3,.2*sin(j*3+i))
+     if(phase===2&&near&&j===2)for(let k=0;k<4;k++)blade(at(p,a,.05,.06),k*PI/2,.07,.03,.05,.01,0xf0b32c,3,4)
+     last=p
+   }
+   if(phase>=2&&i%2===0){
+     const r=phase===3?.13:.075,p=at(vec(),a+.7,.42,0)
+     tube([at(p,0,0,.01),at(p,0,0,r*.45),at(p,0,0,r),at(p,0,0,r*1.35)],[r*.6,r,r*.85,.02],phase===3?0xc9803a:0x8b9c4a,near?9:5)
+   }
+ }
+}
+
+// Palma de aceite joven: estípite corto y corona de hojas largas y arqueadas.
+function oilPalm({blade,tube},phase,level){
+ const near=level===3,far=level===1,trunk=[.25,.6,1.25,1.7][phase]
+ tube([vec(),vec(0,0,trunk*.5),vec(0,0,trunk)],[.3,.27,.23],0x5d4a33,far?4:near?9:6)
+ const fronds=far?9:near?22:14
+ for(let i=0;i<fronds;i++){
+   const f=i/(fronds-1),a=i*golden,foot=at(vec(),a,.13,trunk-.1)
+   blade(foot,a,2.75-.9*f,.24,-.45+2.1*f,.72-.3*f,[0x2f5f2c,0x477a34,0x5b8c3c][i%3],far?3:near?9:5,1,.3*sin(i))
+ }
+ if(phase>=2&&!far)for(let i=0;i<3;i++){
+   const p=at(vec(),i*2.1,.27,trunk-.16)
+   tube([p,at(p,i*2.1,.05,.1),at(p,i*2.1,.02,.22)],[.05,.1,.02],0x8c2f1c,near?7:4)
+ }
+}
+
+const recipes={banana:plantain,corn:maize,rice,yam,cassava,beans,ahuyama:squash,palma:oilPalm,verge,stake}
 const cache=new Map()
 export function botanicalMesh(kind,phase,level){
  const name='agricultura/'+kind+'/'+phase+'/'+level

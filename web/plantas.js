@@ -22,7 +22,8 @@ export function inside(x,y,points,margin){
 // Entre filas, dentro de fila, margen, salto de fila y salto en la fila.
 const layout={
  banana:[3.02,2.94,2.14,1,1],corn:[.86,.34,.81,2,3],rice:[.47,.43,.39,3,3],
- cassava:[1,.96,.54,2,2],yam:[1,.5,.43,2,2],beans:[.65,.44,.35,2,2]
+ cassava:[1,.96,.54,2,2],yam:[1,.5,.43,2,2],beans:[.65,.44,.35,2,2],
+ ahuyama:[1.6,1.3,.8,1,2],palma:[6.4,6.1,2.6,1,1]
 }
 export function gridOf(kind,{min,max}){
  const [spacing,interval,edge]=Object.hasOwn(layout,kind)?layout[kind]:[.86,.43,.46]
@@ -141,8 +142,8 @@ function borderPlants(pts,index,plans){
 // Recorte por tramos contiguos de un surco. Cada tramo es una vista del
 // mismo búfer. Alejar la cámara o cambiar de fase no copia sus vértices.
 function segments(field,kind,dx){
- const step=units(kind==='corn'?.81:kind==='banana'?2.14:.42)
- const top=units({rice:1.35,banana:4.8,corn:2.1,yam:1.9,cassava:2,beans:.85}[kind])
+ const step=units(kind==='corn'?.81:kind==='banana'?2.14:kind==='palma'?3.4:kind==='ahuyama'?1.1:.42)
+ const top=units({rice:1.35,banana:4.8,corn:2.1,yam:1.9,cassava:2,beans:.85,ahuyama:.7,palma:4.6}[kind])
  const {matrix,colors,count}=field,result=[]
  for(let i=0;i<count;){
    const x=matrix[16*i+12],y=matrix[16*i+13]

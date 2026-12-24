@@ -3,7 +3,7 @@
 from .incertidumbre import knob, intensity
 from .evidence import event, stream
 from .dynamics import SITES
-from . import inmuebles, gobierno
+from . import inmuebles, gobierno, energia
 
 ASSETS = {
     "Acueducto": (2, 8, "Mecánica"),
@@ -91,17 +91,20 @@ def start(w):
         inmuebles.damage(
             unit, knob(w, "wear") / 0.3 * (0.08 + 0.005 * w["weather"]["rain"])
         )
-    available = 520 * v["assets"]["Red eléctrica"]["condition"] / 100
-    used = 0
-    for h in sorted(households, key=lambda h: (h["id"] + day) % len(households)):
-        h["powerOK"] = used + h["powerDemand"] <= available
-        if h["powerOK"]:
-            used += h["powerDemand"]
-    v.update(
-        power=round(used, 2),
-        demand=round(demand, 2),
-        outages=sum(not h["powerOK"] for h in households),
-    )
+    if energia.enabled(w):
+        energia.supply(w, households, v)
+    else:
+        available = 520 * v["assets"]["Red eléctrica"]["condition"] / 100
+        used = 0
+        for h in sorted(households, key=lambda h: (h["id"] + day) % len(households)):
+            h["powerOK"] = used + h["powerDemand"] <= available
+            if h["powerOK"]:
+                used += h["powerDemand"]
+        v.update(
+            power=round(used, 2),
+            demand=round(demand, 2),
+            outages=sum(not h["powerOK"] for h in households),
+        )
     # Dos sectores urbanos y la periferia, con límites fijados por la geometría.
     for label in ("Norte", "Sur", "Rural"):
         homes = [h for h in households if sector(h) == label]

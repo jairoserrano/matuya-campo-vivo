@@ -8,6 +8,8 @@ en que el dueño puede trabajar (presente, sano, con energía), con insumos que 
 - compostera: residuos de cosecha de su vereda. Vende bultos de compost a la ferretería.
 - quesera: compra la leche que les sobra a los hogares, hace queso y lo vende fuera.
 - molino: compra el maíz que les sobra a los hogares, lo muele y vende la harina a la tienda.
+- aserradero: no viene con la dotación; lo monta alguien del pueblo (madera.py). Vende tablas a la
+  ferretería, que cuentan como material de construcción igual que los bloques.
 - trapiche: aceite de palma del palmar de su dueño (María la Baja es zona palmera). Vende el
   aceite a la tienda y lo que sobra, fuera.
 
@@ -22,6 +24,7 @@ from . import externo, panaderia, talleres
 
 EPS = 1e-9
 KINDS = ("bloquera", "compostera", "quesera", "molino", "trapiche")
+MATERIAL = ("bloquera", "aserradero")  # talleres cuya producción es material de construcción
 BLOCKS_PER_DAY = 40.0  # unidades de material por día de trabajo (D)
 BLOCKS_MAX = 200.0  # deja de producir con esta existencia sin vender (D)
 BLOCK_PRICE = 0.28  # UM por unidad, más barata que la importada (0,32) (D)
@@ -151,7 +154,7 @@ def room(w, p):
         return min(p["stock"], max(0.0, OIL_DAYS * need - shop["stock"].get("oil", 0.0)),
                    spendable(w, shop["cash"]) / OIL_PRICE)
     from . import ferreteria
-    item = "materiales" if kind == "bloquera" else "compost"
+    item = "materiales" if kind in MATERIAL else "compost"
     stock = ferreteria.state(w)[item]
     want = max(0.0, ferreteria.target(w, item) - stock) if item == "materiales" else max(0.0, 10.0 - stock)
     price = BLOCK_PRICE if item == "materiales" else COMPOST_BAG_PRICE
@@ -185,6 +188,9 @@ def day(w):
                 made = BLOCKS_PER_DAY * share
                 p["stock"] += made
                 p["made"] += made
+        elif kind == "aserradero":
+            from . import madera
+            madera.saw(w, p, share)
         elif kind == "compostera":
             kg = min(st["residues"][side], COMPOST_PER_DAY * share)
             st["residues"][side] -= kg
@@ -246,12 +252,12 @@ def deliver(w, p, a):
         shop["stock"]["oil"] = shop["stock"].get("oil", 0.0) + qty
     else:
         from . import ferreteria
-        item = "materiales" if kind == "bloquera" else "compost"
+        item = "materiales" if kind in MATERIAL else "compost"
         price = BLOCK_PRICE if item == "materiales" else COMPOST_BAG_PRICE
         ferreteria.state(w)[item] += qty
     value = qty * price
     from . import abasto
-    if kind in ("bloquera", "compostera") and abasto.enabled(w):
+    if kind in (*MATERIAL, "compostera") and abasto.enabled(w):
         # Consignación: se paga cuando la tienda lo venda (ferreteria.consigned).
         lots = shop.setdefault("consigna", {}).setdefault(item, [])
         lots.append(dict(owner=a["id"], qty=qty, price=price, day=w["day"]))
@@ -271,7 +277,7 @@ def deliver(w, p, a):
 
 def local_stock(w, item):
     """Lo que las fábricas del pueblo tienen listo de `item` (para no importarlo)."""
-    kind = {"materiales": "bloquera", "compost": "compostera"}.get(item)
-    if not enabled(w) or kind is None:
+    kinds = {"materiales": MATERIAL, "compost": ("compostera",)}.get(item)
+    if not enabled(w) or kinds is None:
         return 0.0
-    return sum(p["stock"] for p in state(w)["plants"].values() if p["kind"] == kind)
+    return sum(p["stock"] for p in state(w)["plants"].values() if p["kind"] in kinds)

@@ -18,7 +18,7 @@ Valores marcados (D): propuesta delegada, funcional mientras el modelador no la 
 
 from math import ceil
 from .evidence import event
-from . import externo
+from . import externo, finca
 
 EPS = 1e-9
 # precio de venta y costo al proveedor de fuera, en UM por unidad (D)
@@ -281,6 +281,7 @@ def fertilize(w, z, holder):
             bags += buy(w, "abono", want, [holder], "Abono", holder["home"], i)
             points += bags * FERTILITY_PER_BAG
     if points > EPS:
+        finca.spend(w, z, "abono", bags * ITEMS["abono"]["price"] + bought * ITEMS["compost"]["price"])
         faenas.carry(w, z, holder["home"], points, "abono" if bags else "compost")
         event(w, "abono", f"P{i + 1} por abonar · compost propio {kg:.0f} kg · {bought:.0f} bultos de compost · {bags:.0f} bultos de abono",
               holder["id"], holder["home"], i, amount=bags * ITEMS["abono"]["price"])

@@ -9,7 +9,9 @@ export const workshops={
  compostera:{name:'Compostera',wall:0xb68451,roof:0x496448,trim:0x464c31},
  quesera:{name:'Quesera',wall:0xfff3d5,roof:0x407693,trim:0x1b5169},
  molino:{name:'Molino',wall:0xf5d092,roof:0xb44c28,trim:0x7a3926},
- trapiche:{name:'Trapiche',wall:0xe4b055,roof:0x7a3e2f,trim:0x336a58}
+ trapiche:{name:'Trapiche',wall:0xe4b055,roof:0x7a3e2f,trim:0x336a58},
+ aserradero:{name:'Aserradero',wall:0xc99a62,roof:0x5b6f4c,trim:0x6b3f22},
+ planta:{name:'Planta de energía',wall:0xdfe3da,roof:0x59666a,trim:0xc98a1c}
 }
 const wood=0x784325,iron=0x354343,steel=0xb2c5c6,linen=0xf4e5ba
 
@@ -124,6 +126,21 @@ function spares(p,kind,trim,top,stock){
    p(rod,steel,.515,.317,.583,.195,.195,.012)
    p(rod,0x373b36,.515,.317,.59,.173,.173,.006)
    p(block,iron,.579,.317,.211,.07,.081,.049,0,.21)
+ }else if(kind==='aserradero'){
+   // Tablas arrumadas con separadores y el banco con su disco.
+   for(let i=0;i<stock;i++)for(let j=0;j<3;j++)p(timber,[0xd9a866,0xcb9552,0xe2b679][(i+j)%3],.507,-.4+j*.083,.091+i*.041,.19,.076,.024)
+   p(timber,wood,.517,.3,.24,.2,.3,.03)
+   for(const a of [-1,1])for(const b of [-1,1])p(timber,wood,.517+a*.08,.3+b*.12,.155,.026,.026,.16)
+   p(rod,steel,.517,.3,.27,.17,.17,.008,0,0,halfTurn)
+   p(block,iron,.517,.3,.17,.09,.12,.08)
+ }else if(kind==='planta'){
+   // Tanque de ACPM con su nivel, y el escape del motor.
+   p(rod,0xe8ebe6,.507,-.3,.27,.2,.2,.38);p(rod,trim,.507,-.3,.12,.206,.206,.03);p(rod,trim,.507,-.3,.43,.206,.206,.03)
+   p(block,iron,.609,-.3,.27,.008,.03,.3)
+   if(stock)p(block,0xe04f2c,.615,-.3,.13+.034*stock,.005,.018,.068*stock)
+   p(block,0x3d6b58,.52,.31,.19,.2,.26,.22);p(block,0xf0c23c,.622,.31,.22,.006,.09,.09)
+   for(const s of [-1,1])p(rod,steel,.52,.31+s*.07,.33,.03,.03,.07)
+   p(rod,iron,-.35,.3,top+.38,.07,.07,.5)
  }else if(kind==='trapiche'){
    // En Matuya se procesa fruto de palma. Volante, eje, prensa y bidón.
    p(rod,steel,-.396,.273,top+.6,.148,.148,.045)
@@ -162,7 +179,7 @@ export function workshop(p,kind,detail,stock=0){
  if(kind==='trapiche')p(rod,iron,-.396,.273,top+.278,.128,.128,.665)
  if(!detail){
    if(stock){
-     const color={bloquera:0xa8a39a,compostera:0x553a24,quesera:0xf6d982,molino:linen,trapiche:0xd99429}
+     const color={bloquera:0xa8a39a,compostera:0x553a24,quesera:0xf6d982,molino:linen,trapiche:0xd99429,aserradero:0xd9a866,planta:0xe8ebe6}
      p(block,color[kind]||iron,.511,-.32,.076+.035*stock,.16,.17,.07*stock)
    }
    return
@@ -206,7 +223,7 @@ export function workshop(p,kind,detail,stock=0){
  spares(p,kind,trim,top,stock)
 }
 
-const loads={bloques:0x969082,compost:0x553a24,harina:linen,aceite:0xe69e22,abono:0x676335,herramientas:0xba522c}
+const loads={bloques:0x969082,compost:0x553a24,harina:linen,aceite:0xe69e22,abono:0x676335,herramientas:0xba522c,tablas:0xd9a866,troncos:0x7a5233}
 export const tyreRadius=wheelbarrow.radius
 // Desplazamiento desde los pies del porteador. El centro del eje y el
 // ángulo de la rueda se calculan a partir del avance real de la persona.

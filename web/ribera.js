@@ -8,6 +8,8 @@ const smooth=T.MathUtils.smoothstep
 const profile=[-1.4,-1.1,-1,-.83,-.54,0,.54,.83,1,1.1,1.4]
 const palette=[0x768947,0x8f7953,0x87966a,0x578a77,0x3a7a77,0x316c72].map(c=>new T.Color(c))
 
+// Curso del arroyo que bordea el pueblo por el sur, al pie del monte.
+export const course=(half,x)=>-half+3.1+.55*Math.cos(x*.31)+.36*Math.sin(x*.72)
 export function bank(x,side,extent){
  const wave=sin(.81*x+side*1.4)*.084+sin(2.02*x-side*.6)*.059+cos(4*x+side)*.024
  const scale=1+.67*smooth(abs(x)-extent,0,37.5)

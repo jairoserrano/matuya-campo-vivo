@@ -13,7 +13,7 @@ COPY --from=java /opt/jre /opt/jre
 COPY --from=java /app/.deps/bin .deps/bin/
 COPY --from=java /app/.deps/lib .deps/lib/
 COPY --from=java /app/campo/build campo/build/
-COPY campo/*.py campo/besa.sh campo/jdk.sh campo/confbesa.xml campo/crops.json campo/series.json campo/ecv.json campo/
+COPY campo/*.py campo/besa.sh campo/jdk.sh campo/confbesa.xml campo/crops.json campo/cultivos.json campo/series.json campo/ecv.json campo/
 COPY web/ web/
 COPY deploy.py .
 ENV PATH="/opt/jre/bin:${PATH}" CAMPO_PRECOMPILED=1 CAMPO_STATE=/data/world.json PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

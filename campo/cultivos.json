@@ -1,0 +1,19 @@
+{
+  "nota": "Para sumar un cultivo al motor basta un renglón en `nuevos`. El visor necesita además su nombre y su dibujo.",
+  "bolivar": {
+    "corn":    {"kg": 2150,  "medio": 0.52},
+    "rice":    {"kg": 3800,  "medio": 0.55},
+    "cassava": {"kg": 9890,  "medio": 0.58},
+    "yam":     {"kg": 11150, "medio": 0.55},
+    "banana":  {"kg": 7510,  "medio": 0.60},
+    "beans":   {"kg": 1230,  "medio": 0.50}
+  },
+  "nuevos": {
+    "ahuyama": {
+      "nombre": "ahuyama", "dias": 120, "kg": 9200, "medio": 0.55, "kc": 0.77,
+      "fao": {"zr": 1.0, "p": 0.35, "kc": [0.50, 1.00, 0.80], "base": 10},
+      "precioSobreArroz": 0.6, "dano": 0.004, "semillaUM": 1.0,
+      "fuente": "Rendimiento: EVA 2022 de Bolívar, 21.540 t en 2.337 ha (UPRA). Kc, p y raíz: FAO-56, tablas 12 y 22. Días, precio, daño y semilla: D, por verificar."
+    }
+  }
+}

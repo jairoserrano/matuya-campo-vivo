@@ -202,7 +202,7 @@ def pantry(w, own_food=None):
             + sum(0.5 if p["age"] < 12 else 1 for p in h["relatives"])
         )
         garden = min(
-            demand, h["garden"] / 30 * (1.5 if w["weather"]["rain"] > 2 else 0.9)
+            demand, h["garden"] / 30 * (1.5 if w["weather"]["rain"] > 2 else 0.9) + h.pop("stew", 0.0)  # hato: sancocho
         )
         h["food"] = dict(
             day=w["day"], need=demand, garden=garden, received=0, missing=0

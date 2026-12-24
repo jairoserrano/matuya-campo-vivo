@@ -33,8 +33,9 @@ LABEL = dict(
     quesera="Haciendo queso",
     molino="Moliendo maíz",
     trapiche="Prensando palma",
+    aserradero="Aserrando madera",
 )
-CARGO = dict(bloquera="bloques", compostera="compost", molino="harina", trapiche="aceite")
+CARGO = dict(bloquera="bloques", compostera="compost", molino="harina", trapiche="aceite", aserradero="tablas")
 
 
 def enabled(w):
@@ -113,7 +114,8 @@ def schedule(w, people):
         for h in w["homes"]:
             animals = h.get("animals") or {}
             if milking and animals.get("vacas") and h.get("pasture") is not None:
-                if done(w, "ordeño", h["id"]):
+                from . import hato
+                if done(w, "ordeño", h["id"]) or not hato.giving(w, h):
                     continue
                 z = w["plots"][h["pasture"]]
                 a = pick(w, h["id"], "Ordeñando")

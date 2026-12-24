@@ -169,7 +169,7 @@ async function parse(text){
  for(const [i,f] of d.frames.entries()){
    if(!Number.isSafeInteger(f.tick)||!Number.isSafeInteger(f.minute))invalid()
    if(f.tick!==d.frames[0].tick+i||!Object.hasOwn(d.layouts,f.layout)||f.actors.length>2500||f.crops.length!==d.layouts[f.layout].plots.length)invalid()
-   for(const [k,g] of f.crops)if(!['empty','rice','corn','yam','beans','banana','cassava'].includes(k)||!finite(g))invalid()
+   for(const [k,g] of f.crops)if(!['empty','rice','corn','yam','beans','banana','cassava','ahuyama'].includes(k)||!finite(g))invalid()
    for(const a of f.actors)if(!/^[A-Za-z]\d+$/.test(a[0])||!finite(a[8])||!finite(a[1])||a[4]!=null&&(!finite(a[4])||!finite(a[5])))invalid()
    if(!Array.isArray(f.events)||!Array.isArray(f.places)||!f.counts)invalid()
  }

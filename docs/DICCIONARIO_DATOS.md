@@ -9,6 +9,19 @@ P<n> es una parcela (`parcela` = n; 0 = ninguna). UM es la unidad monetaria del 
 
 Columnas comunes: `sesion`: identificador de la ejecución del servidor que escribió la fila; `utc_s`: hora real de escritura (segundos Unix); no es tiempo simulado; `paso`: minuto simulado absoluto desde el inicio (tick); `dia`: día simulado (1 = 1 de enero de 2025 en el calendario del modelo); `minuto`: minuto del día simulado, 0 a 1439 (540 = 9:00)
 
+## bienestar
+
+Bienestar ampliado por hogar y día (opción bienestarAmplio). No cambia la W de la tesis.
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `hogar` | número del hogar |
+| `educacion` | 0-1: asistencia a clase de los menores y destreza de los adultos |
+| `soberania` | 0-1: parte de la comida que no vino de fuera ni faltó, promedio de unas cuatro semanas |
+| `bienestar_amplio` | W4 = ¼[Norm(balance)+Norm(salud)+educacion+soberania] |
+
 ## caja
 
 Caja diaria de la tienda.
@@ -59,6 +72,24 @@ Filas (aprox.): 1.522.860
 | Columna | Significado |
 |---|---|
 | `posicion` | posicion |
+
+## cosechas
+
+Cuentas de cada cosecha (opción cuentasFinca): qué se recogió y qué costó.
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `parcela` | P<n> |
+| `cultivo` | cultivo |
+| `kg` | kg |
+| `valor_um` | kg por el precio del día |
+| `jornales` | trabajo puesto en la parcela, pagado o no, en jornales de 8 horas |
+| `semilla_um` | valor de la semilla |
+| `insumos_um` | abono, fitosanitarios y combustible |
+| `dias` | días entre siembra y cosecha |
+| `completa` | 0 si ya estaba sembrada al encender la opción: faltan costos por anotar |
 
 ## decisiones
 
@@ -119,6 +150,32 @@ Filas (aprox.): 296.651
 | `estres` | 0-100 |
 | `conexion` | 0-100 |
 | `motivacion` | 0-100 |
+
+## energia
+
+Contadores de la zona no interconectada al cierre de cada día (opción energia): lo que generó la planta diésel, a dónde fue y la caja de la empresa.
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `diesel_kwh` | generado por la planta |
+| `solar_kwh` | lo que las casas usaron de sus paneles y baterías |
+| `casas_kwh` | consumo de las casas, de la red y de sus paneles |
+| `publico_kwh` | alumbrado, bombeo del acueducto, puesto de salud y tienda |
+| `talleres_kwh` | fábricas y aserradero |
+| `perdidas_kwh` | perdido en las líneas |
+| `pico_kw` | mayor potencia pedida a la planta |
+| `servicio_min` | minutos con la planta encendida |
+| `falla_min` | minutos de servicio sin planta y con cupo: daño, falta de combustible o nadie la encendió |
+| `casas_sin_luz` | casas que pasaron cuatro horas o más sin luz en horario de servicio |
+| `acpm_gal` | combustible gastado |
+| `tanque_gal` | combustible al cierre |
+| `caja_um` | caja de la empresa |
+| `facturado_um` | facturado ese día |
+| `pagado_um` | pagado ese día |
+| `agua_m3` | agua entregada por el acueducto |
+| `paneles` | casas con panel |
 
 ## escenas
 
@@ -264,6 +321,21 @@ Filas (aprox.): 159.457
 | `tramo` | tramo de canal |
 | `canal` | canal |
 | `reserva_dias` | reserva (días) |
+
+## medidores
+
+Contador de cada casa por día (opción energia).
+
+Filas: se llena desde que se enciende la opción.
+
+| Columna | Significado |
+|---|---|
+| `hogar` | número del hogar |
+| `kwh` | consumo de la red |
+| `solar_kwh_total` | usado de su panel desde que lo tiene |
+| `sin_luz_min` | minutos sin luz en horas de servicio |
+| `deuda_um` | facturas sin pagar |
+| `suspendido` | 1 si le cortaron el servicio |
 
 ## mercado
 
@@ -456,4 +528,3 @@ Filas (aprox.): 980
 | `formacion_min` | formacion (minutos) |
 | `religion_min` | religion (minutos) |
 | `vecinal_min` | vecinal (minutos) |
-

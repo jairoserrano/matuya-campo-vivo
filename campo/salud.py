@@ -199,10 +199,12 @@ def die(w, r, h, cause):
     from . import dynamics, lifecourse
     u = r["uid"]
     if r.get("id"):
-        done = dynamics.death(w, r)
+        done = dynamics.death(w, r, cause)
     else:
         from .memoria import grief
         grief(w, h, u)
+        from . import cementerio
+        cementerio.died(w, r, h, cause)
         h["relatives"].remove(r)
         w["lab"]["dynamics"]["deaths"] += 1
         lifecourse.milestone(w, r, h["id"], "fallecimiento", f"{u} · {r['age']} años")

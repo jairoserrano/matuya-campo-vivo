@@ -1,3 +1,4 @@
+import {lit} from './red-electrica.js'
 import * as T from 'three'
 import {texture} from './superficies.js'
 import {counter,serves} from './paso-libre.js'
@@ -95,8 +96,7 @@ export function nightScene(scene,panes,menu,focus){
      for(const a of w.farmers)if(a.indoors&&a.action!=='Durmiendo')awake.add(a.home)
      // El reparto eléctrico pertenece al motor. Un corte antiguo sin
      // powerOK conserva la regla original de ocupación y horario.
-     if(w.lab?.flags?.infrastructure)for(const h of w.homes||[])
-       if(h.powerOK===false)awake.delete(h.id)
+     for(const h of w.homes||[])if(!lit(w,h))awake.delete(h.id)
    }
    let dirty=false
    for(let i=0;i<panes.length;i++){

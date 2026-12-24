@@ -10,7 +10,9 @@ const up=new T.Vector3(0,0,1)
 const kinds=new Map([
  ['Regando','agua'],['Inspeccionando','lupa'],['Revisando','lupa'],
  ['Preparando terreno','azada'],['Volteando compost','azada'],['Tumbando monte','azada'],['Manteniendo vía','azada'],
- ['Cosechando','cosecha'],['En la huerta','azada'],['Sembrando','siembra'],
+ ['Cavando la tumba','azada'],['Sacando troncos del monte','azada'],['Sacando madera para la casa','azada'],
+ ['Cercando la parcela','azada'],['Espantando ganado ajeno','azada'],
+ ['Cosechando','cosecha'],['Recogiendo leña','cosecha'],['En la huerta','azada'],['Sembrando','siembra'],
  ['Juego compartido','pelota'],['En la cancha','pelota'],['Explorando','salto']
 ])
 export const usesHands=action=>kinds.has(action)||occupied(action)

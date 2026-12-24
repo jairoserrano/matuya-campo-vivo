@@ -53,6 +53,23 @@ class Viewer(unittest.TestCase):
         self.assertNotIn("socialBook", full["lab"])
         self.assertNotIn("steps", before)
 
+    def test_what_is_not_drawn_travels_summarised(self):
+        # Un resumen que falla deja el mapa sin datos: se prueba con todas las opciones puestas y a medianoche.
+        w = self.world
+        for k in ("sinMagia", "selva", "abasto", "cementerio", "madera", "energia", "piramide", "bdiIntegral",
+                  "cultivosBolivar", "hato", "linderos", "aperos", "bienestarAmplio", "cuentasFinca"):
+            w.request(dict(op="lab", key=k, value=True), user="prueba")
+        w.state["minute"] = 1435
+        for _ in range(12):
+            w.advance(checkpoint=False)
+        r = self.client.get("/live", headers=VIEW)
+        self.assertEqual(r.status_code, 200)
+        for k, field in dict(madera="monte", hato="vacas", linderos="entries").items():
+            self.assertIn(field, r.json[k])
+        self.assertIn("inside", r.json["linderos"])
+        self.assertIn("finca", r.json)
+        self.assertNotIn("known", r.json["madera"])
+
     def test_only_the_field_receives_changes_of_transport(self):
         self.world.mounts = [(3, {"C1": "Moto"}, []), (8, {}, [])]
         self.assertNotIn("mounts", self.client.get("/live").json)

@@ -3,7 +3,7 @@
 import * as T from 'three'
 
 const COLORS=['#d9583b','#e5a53b','#3f8f6b','#4a78b8','#b65a92','#8b6f3e','#5d9ca8','#c9743a']
-const FOOD={yam:'#8a6642',rice:'#efe5c4',banana:'#d8c13b',corn:'#efb92f',beans:'#8d2f2f',cassava:'#6d4b30'}
+const FOOD={yam:'#8a6642',rice:'#efe5c4',banana:'#d8c13b',corn:'#efb92f',beans:'#8d2f2f',cassava:'#6d4b30',ahuyama:'#c9803a'}
 const box=new T.BoxGeometry(),tube=new T.CylinderGeometry(.5,.5,1,14)
 const paint=new Map()
 const color=c=>{if(!paint.has(c))paint.set(c,new T.MeshStandardMaterial({color:c,roughness:.85}));return paint.get(c)}
@@ -13,7 +13,7 @@ function piece(root,geo,c,x,y,z,a,b,h){
  root.add(m);return m
 }
 const labels=new Map()
-function label(text,tone='#193a30'){
+export function label(text,tone='#193a30'){
  const key=text+tone
  if(!labels.has(key)){
    const c=document.createElement('canvas');c.width=512;c.height=96
@@ -92,7 +92,7 @@ export function scenes(scene,floor){
      return p?'Obra: '+p.asset+'\n'+({convite:'Convite de '+Object.keys(p.given).length+' hogares',presupuesto:'Con presupuesto',junta:'Mantenimiento de la junta',gobernación:'Proyecto de la gobernación'}[p.source]||'')+'\nAvance '+n(100*p.done/p.work)+' %'+(p.broken?' · pasó la fecha prometida':''):''
    }
    const t=w.plaza?.stalls.find(t=>t.home===s.id)
-   const names={yam:'ñame',rice:'arroz',banana:'plátano',corn:'maíz',beans:'fríjol',cassava:'yuca'}
+   const names={yam:'ñame',rice:'arroz',banana:'plátano',corn:'maíz',beans:'fríjol',cassava:'yuca',ahuyama:'ahuyama'}
    return t?'Puesto de '+(w.homes[t.home-1]?.name||'H'+t.home)+(t.who?' · atiende C'+t.who:'')+'\n'+(Object.entries(t.stock).filter(([,q])=>q>.1).map(([k,q])=>n(q)+' kg de '+names[k]).join(', ')||'Se acabó todo')+'\nVendió '+n(t.sold)+' kg por '+n(t.earned,1)+' UM':''
  }
  // Lo que se agrega al rótulo de una casa.

@@ -185,7 +185,11 @@ class Agronomy:
             and z["age"] % 15 == 0
         ):
             z["pest"] = z["alert"] = True
-        potential = profile["yieldKg"] / z["cycle"]
+        if climate.get("cultivosBolivar"):
+            from .cultivos import potential as curve
+            potential = curve(z["crop"], min(z["age"], z["cycle"]), z["cycle"], profile["yieldKg"])
+        else:
+            potential = profile["yieldKg"] / z["cycle"]
         gain = (
             potential
             * (max(0.1, ks) if ks is not None else clamp(z["water"] / 30, 0.1, 1))

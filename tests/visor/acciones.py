@@ -51,8 +51,10 @@ def errands(catalogs):
     shop = {item.arg: item.value for item in catalogs["ferreteria", "ITEMS"].keywords}
     for product in products:
         item, label = product.arg, ast.literal_eval(product.value)
-        if item in local:
-            yield f"Recogiendo {label} en la {local[item]}"
+        for place in local.get(item, ()):
+            # abasto.schedule: de un aserradero salen tablas, no bloques.
+            yield ("Recogiendo tablas en el aserradero" if place == "aserradero" else
+                   f"Recogiendo {label} en la {place}")
         if not any(k.arg == "local" and ast.literal_eval(k.value) for k in shop[item].keywords):
             yield f"Recogiendo {label} en la tienda"
         yield f"Llevando {label} a la casa"
@@ -71,6 +73,9 @@ def python():
         for entry in src.body:
             if isinstance(entry, ast.Assign) and len(entry.targets) == 1 and isinstance(entry.targets[0], ast.Name):
                 catalogs[mod, entry.targets[0].id] = entry.value
+                if mod in ("cementerio", "madera", "energia", "linderos") and isinstance(entry.value, ast.Constant):
+                    if isinstance(entry.value.value, str) and " " in entry.value.value:
+                        yield entry.value.value
         for node in ast.walk(src):
             if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
                 key = node.targets[0].id
@@ -118,6 +123,7 @@ def python():
     yield from task_labels(catalogs, ("ebdi", "TASKS"))
     yield from task_labels(catalogs, ("aprendizaje", "ACTIONS"))
     yield from errands(catalogs)
+    yield "Llevando tablas a la casa"
     # Rótulos generados desde dos variables en transito y ferreteria.
     for vehicle in ("Bus", "Mototaxi"):
         yield "Conduciendo " + vehicle

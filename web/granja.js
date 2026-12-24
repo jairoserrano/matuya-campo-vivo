@@ -5,7 +5,7 @@ import {instances} from './instancias.js'
 import {drawing,ruralMaterials,lawn,earth,tuft,timber,contact} from './piezas-rurales.js'
 import {wheelbarrow,milking,doorSize} from './medidas.js'
 import {random} from './plantas.js'
-import {herds} from './ganado.js'
+import {herds,strays} from './ganado.js'
 import {ahead,steer,carriers,REACH} from './empuje.js'
 import {cow,hen,coats} from './corral.js'
 import {workshops,workshop,stockLevel,barrow,tyreRadius} from './talleres.js'
@@ -100,6 +100,14 @@ function decorate({part,origin},r){
    workshop(part,r.kind,level>0,r.stock)
    if(level)part(timber,0x704427,.618,0,boardZ,.016,.552,.148)
  }
+ if(type==='cerca'){
+   // Postes de cerca o estacas vivas, sin alambre: el paso lo decide el motor.
+   const height=r.live?.1+.32*r.grown:.27
+   for(let i=0;i<8;i++)for(const [u,v] of [[-1,i/4-1],[i/4-1,1],[1,1-i/4],[1-i/4,-1]]){
+     part(timber,r.live?0x6d5a35:0x7a5836,1.94*u,1.9*v,height/2,.034,.034,height)
+     if(r.live&&level>=1&&r.grown>.15)part(tuft,0x5f8f3a,1.94*u,1.9*v,height*.8,.16,.16,.1+.16*r.grown,i)
+   }
+ }
  if(type==='potrero'){
    part(lawn,0xa1c45c,0,0,.008,3.46,3.37,1)
    if(level>=1){
@@ -118,7 +126,7 @@ function decorate({part,origin},r){
    }
  }
  for(const a of r.animals){
-   origin(a.x,a.y,a.z,a.a)
+   origin(a.x,a.y,a.z,a.a,a.size)
    if(type==='patio'&&level>0)part(earth,0xcfa46e,0,0,.0004,.116,.098,1)
    if(level<2)r.pose(part,a.id,level,0)
  }
@@ -159,7 +167,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
    old?.plaque?.removeFromParent()
    const z=floor.height(x,y)
    const row={x,y,z,type,stamp,seen:revision,level:-1,animals:[],...make()}
-   const radius=type==='potrero'?2.72:type==='patio'?1.12:1.49
+   const radius=type==='potrero'||type==='intrusos'||type==='cerca'?2.72:type==='patio'?1.12:1.49
    row.sphere=new T.Sphere(new T.Vector3(x,y,z+(type==='taller'?.63:.16)),radius)
    if(type==='taller'){
      const name=workshops[row.kind]?.name||'Taller'
@@ -182,6 +190,9 @@ export function farmyard(scene,floor,{physics,coating,land}){
    if(!root.visible){cargo.clear();changed=true;return}
    if(!animalsReady){coats(materials);animalsReady=true}
    const plants=Object.entries(w.fabricas?.plants||{}).filter(([,p])=>Number.isFinite(p.x)&&Number.isFinite(p.y))
+   const power=w.lab.flags.energia&&w.energia?.plant
+   // El tanque de la planta usa el mismo rango de cuatro marcas que las bodegas.
+   if(power?.workX!=null)plants.push(['energia',{...power,kind:'planta',plot:null,stock:4**(4*(w.energia.fuel||0)/900)-1}])
    const byField=new Map()
    for(const [key,p] of plants){
      put('t'+key,'taller',p.x,p.y,p.kind+'/'+p.workX,()=>({
@@ -209,6 +220,19 @@ export function farmyard(scene,floor,{physics,coating,land}){
      put('p'+i,'potrero',p.x,p.y,stamp,()=>({
        animals:group.map(a=>({...a,z:floor.height(a.x,a.y)+milking.ground})),pose:cow,buildings
      }))
+   }
+   // Ganado ajeno y cercas de las parcelas (campo/linderos.py).
+   for(const [i,x] of Object.entries(w.linderos?.inside||{})){
+     const p=w.plots[i]
+     if(p)put('v'+i,'intrusos',p.x,p.y,x.kind+x.n,()=>({
+       animals:strays(p,x).map(a=>({...a,z:floor.height(a.x,a.y)})),pose:cow
+     }))
+   }
+   if(w.lab.flags.linderos)for(let i=0;i<w.plots.length;i++){
+     const p=w.plots[i],live=!(p.cerca>5)&&p.cercaViva
+     if(!live&&!(p.cerca>5))continue
+     const grown=live?Math.min(1,Math.floor(6*(w.day-p.cercaViva)/365)/6):1
+     put('c'+i,'cerca',p.x,p.y,(live?'v':'p')+grown,()=>({live:!!live,grown}))
    }
    for(const [key,r] of records)if(r.seen!==revision){
      r.sign?.removeFromParent();r.plaque?.removeFromParent();records.delete(key);changed=true
@@ -256,7 +280,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
      const l=size*(.58+.42*quality)
      const detail=l*(r.level===2?1.12:1),medium=l*(r.level>=1?1.12:1)
      const level=!visible?-1:r.type==='patio'?(medium<57?0:detail<132?1:2):
-       r.type==='potrero'?(medium<16?0:detail<76?1:2):Number(size>=32)
+       r.type==='potrero'||r.type==='intrusos'?(medium<16?0:detail<76?1:2):Number(size>=32)
      if(level===2)for(const a of r.animals){
        const inView=frustum.intersectsSphere(outline(a))
        if(inView!==a.inView){a.inView=inView;posesChanged=true}
@@ -345,7 +369,7 @@ export function farmyard(scene,floor,{physics,coating,land}){
      moving.begin();last=time;posed=revision;posesChanged=false
      for(const r of near)for(const a of r.animals){
        if(!a.inView)continue
-       dynamic.origin(a.x,a.y,a.z,a.a)
+       dynamic.origin(a.x,a.y,a.z,a.a,a.size)
        // Las aves del otro lado de una pared no reaccionan a la comida.
        if(r.careAt===revision&&a.checkedAt!==revision){
          a.checkedAt=revision

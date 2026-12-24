@@ -5,6 +5,7 @@ import {jointMaterial} from './cuerpo.js'
 import {contact} from './piezas-rurales.js'
 import {ruralAnatomy,bovineNeck,avianNeck} from './anatomia-rural.js'
 import {random} from './plantas.js'
+import {BUFFALO} from './ganado.js'
 
 const cows=[0x885439,0xf4ecdc,0xc3784b,0x52483d,0xe1b178]
 const hens=[0xeeddb8,0xc07343,0xfff7e4,0x795135,0xe6c798,0xb05836,0x655650]
@@ -51,7 +52,8 @@ export function coats(materials){
      vec2 coatUV=vec2(p.x+.75*p.y,p.z+.62*p.y+.28*p.x);
      vec2 speckle=texture2D(fibre,coatUV*vec2(2.1,10.)).rg-.5;
      vec3 scatter=texture2D(fibre,coatUV*.39).rgb-.5;
-     if (coatType>.5 && coatType<1.5) {
+     // Un búfalo no tiene manchas: su color llega más oscuro que el de cualquier vaca.
+     if (coatType>.5 && coatType<1.5 && accent.r>.055) {
        vec3 q=p*vec3(13.,13.,17.)+accent*2.7+patternOffset;
        float hide=sin(q.x+.9*sin(1.5*q.z+q.y))+.72*cos(1.63*q.z+2.*q.y)
          +.25*sin(3.*q.x+4.*q.y+2.*q.z)+.11*cos(6.*q.z+3.*q.x)
@@ -113,7 +115,7 @@ export function coats(materials){
 }
 
 export function cow(part,id,level,time,care=0,dark=0){
- const shapes=ruralAnatomy(),skin=cows[id%cows.length]
+ const shapes=ruralAnatomy(),skin=id>=BUFFALO?0x37302d:cows[id%cows.length]
  if(level<2){
    part(shapes.cows[level],skin,0,0,0,1,1,1)
    if(level===1)part(contact,0xffffff,0,0,.001,.84,.34,1)

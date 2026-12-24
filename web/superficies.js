@@ -14,8 +14,9 @@ export function texture(width,height,paint){
 }
 
 export const crops=['empty','rice','banana','yam','corn','beans']
-// Cultivos sin celda propia en el atlas: la yuca se ve como el ñame desde lejos.
-export const cell=k=>crops.indexOf(k==='cassava'?'yam':k)
+// Cultivos sin celda propia en el atlas: de lejos se ven como el más parecido.
+const alike={cassava:'yam',ahuyama:'beans',palma:'banana'}
+export const cell=k=>crops.indexOf(alike[k]||k)
 export const tints=['#995f39','#abc44e','#41904a','#6c973d','#bcc347','#78ab42']
 
 // Las filas lejanas se pintan una sola vez. Las seis celdas se filtran con

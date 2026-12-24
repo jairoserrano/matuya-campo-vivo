@@ -55,6 +55,13 @@ def bounds(w, p):
     for i, z in enumerate(w["plots"]):
         if i != p.get("plot"):
             yield z["x"], z["y"], 2.03, 2.03
+    grave = (w.get("cementerio") or {}).get("site")
+    if grave:
+        yield grave["x"], grave["y"], 2.03, 2.03
+    machine = (w.get("energia") or {}).get("plant")
+    if machine and machine is not p and "workX" in machine:
+        yield machine["x"], machine["y"], RX+.15, RY+.15
+        yield machine["workX"], machine["workY"], .36, .36
     for other in w["fabricas"]["plants"].values():
         if other is not p and "workX" in other:
             yield other["x"], other["y"], RX+.15, RY+.15

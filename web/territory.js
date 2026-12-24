@@ -13,7 +13,7 @@ import {collisionWorld} from './colisiones.js'
 import * as T from 'three'
 import {random} from './plantas.js'
 import {trunk,crown,spray} from './arbolado.js'
-import {bank,riverSection,riverMaterial,rushes} from './ribera.js'
+import {bank,course,riverSection,riverMaterial,rushes} from './ribera.js'
 
 // Coordenadas visuales locales. La posición de las parcelas sigue viniendo de Matuya.
 export const places=[
@@ -139,7 +139,7 @@ export function* territorySteps(scene,world,floor=null){
  const felled=(x,y)=>{const l=clearing(x,y);if(!l)return false
    const h=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;return h<l.cut}
  const base=town?new T.PlaneGeometry(town.half*2,town.half*2,160,160):new T.PlaneGeometry(130,110,180,150)
- const channel=x=>town?-town.half+3.1+.55*Math.cos(x*.31)+.36*Math.sin(x*.72):river(x)
+ const channel=x=>town?course(town.half,x):river(x)
  const vertex=base.attributes.position,colors=[]
  for(let i=0;i<vertex.count;i++){
    const x=vertex.getX(i),y=vertex.getY(i)
@@ -726,6 +726,12 @@ export function* territorySteps(scene,world,floor=null){
    reserved.push({x:p.x,y:p.y,a:.69,b:.59,top:p.kind==='trapiche'?1.57:1.22})
    if(p.workX!=null)reserved.push({x:p.workX,y:p.workY,a:.27,b:.27,top:.63})
  }
+ const burial=world.lab?.flags?.cementerio&&world.cementerio?.site,power=world.lab?.flags?.energia&&world.energia?.plant
+ if(burial)reserved.push({x:burial.x,y:burial.y,a:2.15,b:2.3,top:1.4})
+ if(power?.workX!=null){
+   reserved.push({x:power.x,y:power.y,a:.69,b:.59,top:1.5})
+   reserved.push({x:power.workX,y:power.workY,a:.27,b:.27,top:.63})
+ }
  for(const p of world.village?.vacant||[])reserved.push({x:p.x,y:p.y,a:1.12,b:.98,top:1.92})
  for(const row of saplings)plant(reserved,...row)
  const bark=new T.MeshStandardMaterial({roughness:1})
@@ -782,8 +788,11 @@ export function* territorySteps(scene,world,floor=null){
  // sin cambiar townRevision. Solo hace falta rehacer el arbolado si se
  // confirma una ubicación nueva y hay un árbol en ese sitio.
  grid.treeConflict=w=>{
-   for(const key in w.fabricas?.plants){
-     const p=w.fabricas.plants[key],old=world.fabricas?.plants?.[key]
+   const sites={...w.fabricas?.plants},before={...world.fabricas?.plants}
+   if(w.lab?.flags?.energia&&w.energia?.plant)sites.energia=w.energia.plant
+   if(world.lab?.flags?.energia&&world.energia?.plant)before.energia=world.energia.plant
+   for(const key in sites){
+     const p=sites[key],old=before[key]
      if(p.x==null||p.x===old?.x&&p.y===old?.y&&p.workX===old?.workX)continue
      if(trees.some(t=>Math.abs(t.x-p.x)<1.32+1.02*t.s&&Math.abs(t.y-p.y)<.62+1.02*t.s))return true
    }

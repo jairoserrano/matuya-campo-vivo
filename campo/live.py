@@ -17,7 +17,7 @@ from time import perf_counter, process_time
 ROOT = Path(__file__).resolve().parents[1]
 STATE = Path(os.environ.get("CAMPO_STATE", ROOT / "campo/world.json"))
 MAX_FARMERS = 50
-CROPS = tuple(k for k in PROFILES if k != lab.yuca.CROP) + ("empty",)
+CROPS = tuple(k for k in PROFILES if k != lab.yuca.CROP and k not in lab.cultivos.NEW) + ("empty",)
 
 
 class Bridge:
@@ -228,6 +228,7 @@ class World:
             json.loads(path.read_text()) if path.exists() else initial(population)
         )
         self.state.setdefault("harvests", 0)
+        lab.crops(self.state)
         self.agro = agro or Agronomy()
         self.climate = climate
         self.autosave = autosave
@@ -380,10 +381,15 @@ class World:
             # la opción de este mundo aunque otro la tenga activada.
             crops = CROPS
             if w.get("lab", {}).get("flags", {}).get("yuca"):
-                crops = (*CROPS, lab.yuca.CROP)
+                crops = (*crops, lab.yuca.CROP)
                 if op == lab.yuca.CROP:
                     lab.yuca.ensure(w)
                     w["yucaReady"] = True
+            if "lab" in w and lab.cultivos.enabled(w):
+                crops = (*crops, *lab.cultivos.NEW)
+                if op in lab.cultivos.NEW:
+                    lab.cultivos.ensure(w)
+                    w["cultivosReady"] = True
             if op in crops:
                 if z["crop"] == op:
                     raise ValueError("La parcela ya está así")
@@ -409,6 +415,7 @@ class World:
                     banana="Plátano",
                     beans="Fríjol",
                     empty="Cultivo retirado",
+                    **{k: c["nombre"].capitalize() for k, c in lab.cultivos.NEW.items()},
                 )[op]
             elif op == "add":
                 if len(w["farmers"]) >= self.capacity:
@@ -700,6 +707,7 @@ class World:
                 kg = self.agro.harvest(z)
                 if "lab" in w:
                     kg = lab.capacitacion.harvest(w, z, kg)
+                    lab.finca.harvest(w, i, z["crop"], kg)
                 if "lab" in w:
                     lab.indices.harvest(w, z, kg)
                 w["yieldKg"] += kg
@@ -791,6 +799,8 @@ class World:
                 lab.capacitacion.morning(w)
             lab.memoria.update(w)
             lab.memoria.observe(w)
+            lab.cementerio.past(w, self.history)
+            lab.energia.observe(w, self.history)
             if self.history:
                 self.history.journal.record(w, accounts)
                 self.history.archive.record(w)

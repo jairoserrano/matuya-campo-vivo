@@ -34,7 +34,7 @@ for(const [layout,tasks] of [
  [bag,['Clasificando residuos','Recogiendo residuos']],
  [flock,['Alimentando gallinas']],
  [bench,['Construyendo','Reparando vivienda','Autoconstrucción','Reparación concertada',
-          'Reparación por encargo','Conservando la vivienda']]
+          'Reparación por encargo','Conservando la vivienda','Arreglando la casa']]
 ])for(const action of tasks)footprints.set(action,layout)
 const offsets=[0,-1,1,-2,2,-3,3,4].map(i=>i*Math.PI/4)
 

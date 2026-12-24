@@ -14,7 +14,7 @@ Valores marcados (D, por verificar): propuesta delegada, funcional mientras el m
 """
 
 from .evidence import event, stream
-from . import externo
+from . import externo, hato
 
 EPS = 1e-9
 SPECIES = dict(
@@ -92,7 +92,7 @@ def settle(w, h, animals):
     cows = animals.get("vacas", 0)
     room = COWS_PER_PASTURE * len(pastures(w, h))
     if cows > room:
-        options = [i for i in held(w, h) if w["plots"][i].get("use") != "potrero"]
+        options = [i for i in held(w, h) if not w["plots"][i].get("use")]
         options.sort(key=lambda i: (w["plots"][i]["crop"] != "empty", w["plots"][i].get("growth", 0), i))
         while cows > room and options:
             convert(w, h, options.pop(0))
@@ -100,6 +100,7 @@ def settle(w, h, animals):
     if cows > room:
         extra = cows - room
         animals["vacas"] = room
+        hato.drop(w, h, extra)
         family = [a for a in w["farmers"] if a["home"] == h["id"]]
         value = extra * COW_SALE
         if family:
@@ -117,6 +118,7 @@ def day(w):
         return
     endow(w)
     from . import faenas
+    hato.day(w)
     g = w["granja"]
     want = got = 0.0
     for h in w["homes"]:
@@ -129,7 +131,8 @@ def day(w):
             n = animals.get(k, 0)
             if not n:
                 continue
-            need = n * x["feed"]
+            mouths, giving = hato.load(w, h, k) if hato.enabled(w) else (n, n)
+            need = mouths * x["feed"]
             if k == "gallinas" and not faenas.done(w, "gallinas", h["id"]):
                 # Nadie les dio de comer: buscan solas en el patio.
                 want += need
@@ -141,12 +144,12 @@ def day(w):
                 share = eaten / need if need > EPS else 1.0
             if k == "vacas" and not faenas.done(w, "ordeño", h["id"]):
                 # Sin ordeño no hay leche ese día; el estiércol sí queda en el potrero.
-                h["compost"] = h.get("compost", 0.0) + n * x["manure"] * share * COMPOST_FROM_MANURE
+                h["compost"] = h.get("compost", 0.0) + mouths * x["manure"] * share * COMPOST_FROM_MANURE
                 continue
-            out = n * x["output"] * share
+            out = giving * x["output"] * share
             pantry[x["product"]] = pantry.get(x["product"], 0.0) + out
             g["produced"][x["product"]] = g["produced"].get(x["product"], 0.0) + out
-            h["compost"] = h.get("compost", 0.0) + n * x["manure"] * share * COMPOST_FROM_MANURE
+            h["compost"] = h.get("compost", 0.0) + mouths * x["manure"] * share * COMPOST_FROM_MANURE
     g["fed"] = got / want if want > EPS else 1.0
     if w["day"] % 7 == BUY_DAY:
         fair(w)
@@ -182,6 +185,7 @@ def fair(w):
             cost = SPECIES["vacas"]["price"]
             pay(family, cost)
             animals["vacas"] += 1
+            hato.add(w, h, "vacas", 1)
             g["bought"]["vacas"] += 1
             externo.salida(w, "feria ganadera", cost)
             event(w, "granja", f"H{h['id']} compró una vaca", home=h["id"], amount=cost)
@@ -192,6 +196,7 @@ def fair(w):
             cost = n * SPECIES["gallinas"]["price"]
             pay(family, cost)
             animals["gallinas"] += n
+            hato.add(w, h, "gallinas", n)
             g["bought"]["gallinas"] += n
             externo.salida(w, "feria ganadera", cost)
             event(w, "granja", f"H{h['id']} compró {n} gallinas", home=h["id"], amount=cost)

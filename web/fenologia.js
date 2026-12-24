@@ -1,7 +1,9 @@
 // Lectura del estado confirmado. Esta escala solo parametriza las mallas.
 // Umbrales de etapa de Agronomy.stage en campo/agro.py. Los archivos de
 // repetición conservan cultivo, crecimiento y sequedad, sin ciclo ni humedad.
-const supported=new Set(['corn','banana','rice','yam','cassava','beans'])
+const supported=new Set(['corn','banana','rice','yam','cassava','beans','ahuyama','palma'])
+// La palma arrendada (campo/linderos.py) no es un cultivo del pueblo: se dibuja según los años del contrato.
+export const seen=(z,day)=>z.use==='palma'?{...z,crop:'palma',cycle:1,dry:false,growth:Math.min(84,20+(day-z.palmSince)/16)}:z
 export function phaseOf(z){
  if(!supported.has(z.crop)||z.use==='potrero'||z.prep||z.waitingSeed||
     (z.cycle!=null&&!(z.cycle>0))||!Number.isFinite(z.growth)||z.growth<=0)return -1
@@ -23,7 +25,7 @@ export function development(growth){
 // Variación de color dentro de la misma malla de maduración. Se conserva
 // el porte final y el verde del plátano, también cuando está para cortar.
 export function ripening(crop,growth){
- if(!(growth>85)||crop==='banana'||!supported.has(crop))return 0
+ if(!(growth>85)||crop==='banana'||crop==='palma'||!supported.has(crop))return 0
  const t=Math.min(1,(growth-85)/15)
  return t*t*(3-2*t)*(crop==='rice' ? 1 : crop==='corn' ? .65 : .5)
 }

@@ -248,11 +248,11 @@ def answer(w, p):
 
 
 def materials(w, p, share=MATERIALS):
-    """Los materiales se compran en la bloquera del pueblo; lo que falte viene de fuera."""
+    """Los materiales se compran en la bloquera o el aserradero del pueblo; lo que falte viene de fuera."""
     from . import abasto, fabricas
     left = min(p["fund"], p["cost"] * share)
     people = {a["id"]: a for a in w["farmers"]}
-    for plant in abasto.plants(w, "bloquera"):
+    for plant in abasto.plants(w, fabricas.MATERIAL):
         owner = people.get(plant["owner"])
         n = min(plant["stock"], left / fabricas.BLOCK_PRICE)
         if not owner or n <= EPS:

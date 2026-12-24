@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const fmt=n=>(Math.abs(n)<.005?0:n).toLocaleString('es-CO',{maximumFractionDigits:2})
-const products={corn:'Maíz',rice:'Arroz',beans:'Fríjol',yam:'Ñame',cassava:'Yuca',banana:'Plátano',eggs:'Huevos',milk:'Leche',oil:'Aceite'}
+const products={corn:'Maíz',rice:'Arroz',beans:'Fríjol',yam:'Ñame',cassava:'Yuca',ahuyama:'Ahuyama',banana:'Plátano',eggs:'Huevos',milk:'Leche',oil:'Aceite'}
 const sum=(rows,key)=>rows.reduce((n,row)=>n+row[key],0)
 const list=items=>Object.entries(items).filter(([,v])=>v>.00001).map(([k,v])=>products[k]+' '+fmt(v)+' kg').join(' · ')||'Sin existencias'
 

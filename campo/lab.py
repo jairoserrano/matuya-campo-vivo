@@ -5,7 +5,7 @@ from . import incertidumbre as risk
 from . import dynamics, perception, livelihoods, commons, households, initiatives
 from .evidence import event, profile, climate
 
-from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto, plaza, tendero, viajes, salud, siembra, respuesta
+from . import lifecourse, bonds, municipal, territorio, oficios, memoria, gobierno, banco, semillas, ferreteria, circulacion, granja, fabricas, faenas, selva, peligros, clima, plagas, credito, choques, preparacion, adjudicacion, via, baldios, parametros, emociones, indices, poblacion, perturbaciones, capacitacion, yuca, talleres, abasto, plaza, tendero, viajes, salud, siembra, respuesta, cementerio, madera, energia, piramide, cultivos, hato, linderos, aperos, amplio, finca
 
 FLAGS = dict(
     ebdi=True,
@@ -90,6 +90,17 @@ FLAGS = dict(
     respuesta=False,
     busReal=False,
     cedePaso=False,
+    cementerio=False,
+    madera=False,
+    energia=False,
+    piramide=False,
+    bdiIntegral=False,
+    cultivosBolivar=False,
+    hato=False,
+    linderos=False,
+    aperos=False,
+    bienestarAmplio=False,
+    cuentasFinca=False,
 )
 
 
@@ -176,6 +187,18 @@ def configure(w, c):
     event(w, "política", f"{k} → {v}")
 
 
+def crops(w):
+    """Al abrir un mundo guardado: sus cultivos entran a las tablas antes del primer paso.
+
+    A medianoche las plantas crecen antes de `before`, así que un reinicio en el minuto 1439 no los encontraba.
+    """
+    flags = (w.get("lab") or {}).get("flags", {})
+    if flags.get("yuca") or w.get("yucaReady"):
+        yuca.register()
+    if flags.get("cultivosBolivar") or w.get("cultivosReady"):
+        cultivos.register()
+
+
 def before(w):
     l = w["lab"]
     parametros.apply(w)
@@ -189,12 +212,14 @@ def before(w):
         if w["minute"] == 0 or not w.get("yucaReady"):
             yuca.ensure(w)
             w["yucaReady"] = True
+    cultivos.ready(w)
     if w["minute"] == 0 and flags["climate"]:
         w["weather"] = clima.weather(w) if flags.get("clima") else climate(w)
         w["weather"].update(fao56=bool(flags.get("fao56")), gdd=bool(flags.get("gradosDia")),
                             contagio=bool(flags.get("contagio")), radiacion=bool(flags.get("radiacion")),
                             anegamiento=bool(flags.get("anegamiento")),
-                            pAjustada=bool(flags.get("pAjustada")), biomasaTesis=bool(flags.get("biomasaTesis")))
+                            pAjustada=bool(flags.get("pAjustada")), biomasaTesis=bool(flags.get("biomasaTesis")),
+                            cultivosBolivar=bool(flags.get("cultivosBolivar")))
         choques.day(w)
         via.day(w)
         if flags.get("fao56"):
@@ -271,10 +296,15 @@ def schedule(w):
     selva.schedule(w, people)
     salud.schedule(w, people)
     respuesta.schedule(w, people)
+    linderos.schedule(w, people)
     plaza.schedule(w, people)
+    madera.schedule(w, people)
     faenas.schedule(w, people)
     abasto.schedule(w, people)
     preparacion.schedule(w, people)
+    # Al final: un entierro y encender la planta pasan por delante de las demás faenas.
+    energia.schedule(w, people)
+    cementerio.schedule(w, people)
 
 
 def after(w, accounts):
@@ -328,6 +358,10 @@ def after(w, accounts):
     tendero.observe(w)
     faenas.observe(w)
     abasto.observe(w)
+    cementerio.observe(w)
+    linderos.observe(w)
+    finca.observe(w)
+    madera.observe(w)
     preparacion.observe(w)
     peligros.observe(w)
     baldios.observe(w)
@@ -384,6 +418,8 @@ def bridge(w, data, engine):
         w.get("townRevision", 0),
         inmuebles.obstacles(w),
         talleres.walls(w),
+        cementerio.walls(w),
+        energia.walls(w),
         flags["closure"],
         fences,
         tuple(h.get("level", 1) for h in w["homes"]),
@@ -399,6 +435,7 @@ def road_walls(w, fences):
     walls = [[h["x"], h["y"], 0.86, 0.52] for h in w["homes"]]
     walls.extend([x,y,1,.85] for x,y in inmuebles.obstacles(w))
     walls.extend(talleres.walls(w))
+    walls.extend(list(r) for r in (*cementerio.walls(w), *energia.walls(w)))
     walls.extend(
         [
             [0, 0, 1.4, 1.4],

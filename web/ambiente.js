@@ -328,7 +328,7 @@ export function* environmentSteps(scene,grid,world,sun,hemi,renderer,sky){
  const fog=scene.fog=new T.Fog(0xc8e7e5,30,130)
  const direction=new T.Vector3()
  const shadow=sun.shadow.camera
- let span=0,darkness=0
+ let span=0,darkness=0,powered=true
  const dome=skyDome(scene,sun,hemi,clock,sky)
  const spring=world.town?fountain(scene,dome.uniforms,decorate,grid.beds):null
  let conditions=world.weather
@@ -338,8 +338,12 @@ export function* environmentSteps(scene,grid,world,sun,hemi,renderer,sky){
  }
  function light(hour,day=world.day){
    darkness=dome.light(hour,day,conditions,direction)
-   lights.nightLevel.value=darkness
+   lights.nightLevel.value=powered?darkness:0
    renderer.shadowMap.needsUpdate=true
+ }
+ // Sin energía en la red se apagan los faroles. La noche sigue igual.
+ function power(on){
+   powered=on;lights.nightLevel.value=on?darkness:0
  }
  function frame(camera,target,now,paused){
    terrain.frame()
@@ -354,7 +358,7 @@ export function* environmentSteps(scene,grid,world,sun,hemi,renderer,sky){
    fog.far=plan?502:Math.max(air?(189-71*humid)*range:260,reach*2.05)
    const padding=reach/Math.max(.32,camera.matrixWorld.elements[10])+5
    backdrop.visible=!plan||Math.abs(target.x)+padding>width*.5||Math.abs(target.y)+padding>height*.5
-   lamps(camera,target,darkness)
+   lamps(camera,target,powered?darkness:0)
    // Encajar la sombra en bandas evita recalcularla durante cada milímetro
    // del desplazamiento. El sol conserva el ángulo que corresponde a la hora.
    const next=reach<8?13:reach<19?28:reach<41?58:106
@@ -370,5 +374,5 @@ export function* environmentSteps(scene,grid,world,sun,hemi,renderer,sky){
    sun.position.copy(direction).add(sun.target.position)
  }
  function prepareSky(){if(air>0)dome.prepare()}
- return {light,quality,frame,weather,terrain,prepareSky,dispose(){spring?.dispose();dome.dispose();terrain.dispose();dispose()}}
+ return {light,power,quality,frame,weather,terrain,prepareSky,dispose(){spring?.dispose();dome.dispose();terrain.dispose();dispose()}}
 }

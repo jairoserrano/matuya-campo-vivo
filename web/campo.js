@@ -43,6 +43,8 @@ import {herds} from './ganado.js'
 import {farmyard} from './granja.js'
 import {hover,workshopMenu} from './tooltip.js'
 import {scenes} from './escenas.js'
+import {utilities} from './servicios.js'
+import {streetPower} from './red-electrica.js'
 import {reasons} from './porque.js'
 import {seats} from './asientos.js'
 import {loading,warmShaders} from './arranque.js'
@@ -189,6 +191,8 @@ await startup.stage('Preparando el horizonte…')
 const ambience=await startup.build(environmentSteps(scene,grid,boot,sun,hemi,renderer,$('sky')))
 const yard=farmyard(scene,floor,grid)
 const daily=scenes(scene,floor)
+const services=utilities(scene,floor,grid)
+const extra={describe:(w,x,y)=>daily.describe(w,x,y)||services.describe(w,x,y),house:(w,h)=>daily.house(w,h)+services.house(w,h)}
 function lighting(hour,day){
  ambience.light(hour,day)
  const change=T.MathUtils.smoothstep
@@ -231,12 +235,12 @@ function farmer(f){
  agents.set(id,a);return a
 }
 let state,selected=4,previous=''
-const names={yam:'Ñame',cassava:'Yuca',rice:'Arroz',banana:'Plátano',corn:'Maíz',beans:'Fríjol',empty:'Sin cultivo'}
+const names={yam:'Ñame',cassava:'Yuca',rice:'Arroz',banana:'Plátano',corn:'Maíz',beans:'Fríjol',ahuyama:'Ahuyama',empty:'Sin cultivo'}
 const kg=new Intl.NumberFormat('es-CO',{maximumFractionDigits:2})
 function fieldStatus(w,z){
  const grazing=z.use==='potrero',pending=z.waitingSeed>0,preparing=z.prep>0
  const animals=grazing?w.homes?.find(h=>h.pasture===selected)?.animals?.vacas||0:0
- const title=grazing?'Potrero'+(animals?' · '+animals+(animals===1?' vaca':' vacas'):''):names[z.crop]
+ const title=grazing?'Potrero'+(animals?' · '+animals+(animals===1?' vaca':' vacas'):''):z.use==='palma'?'Palma arrendada':names[z.crop]
  const stage=pending?'Pendiente de semilla':preparing?'Preparando terreno':z.stage+' · Día '+z.age+'/'+z.cycle
  const details=pending?'Faltan '+kg.format(z.waitingSeed)+' kg de '+title.toLowerCase()+
    (w.lab?.flags?.sinMagia?' · Próxima búsqueda a las 06:00':' · Búsqueda desactivada'):
@@ -397,6 +401,7 @@ function updateField(w){
  document.querySelectorAll('[data-op]').forEach(b=>{
    const op=b.dataset.op
    if(op==='cassava')b.hidden=!w.lab?.flags?.yuca
+   if(op==='ahuyama')b.hidden=!w.lab?.flags?.cultivosBolivar
    b.classList.toggle('active',op===current.crop)
    b.disabled=reader||op===current.crop||(!current.cycle&&['dry','alert','clear','urgent'].includes(op))||(op==='add'&&w.farmers.length>=(w.capacity??50))
  })
@@ -410,6 +415,8 @@ function updatePeople(w){
  grid.physics.displays(furniture.concat(bins))
  yard.draw(w,herd)
  daily.update(w)
+ services.update(w)
+ ambience.power(streetPower(w))
  trucks.update(w)
  sample(w,performance.now(),sidewalks)
  residents.update(w)
@@ -863,7 +870,7 @@ canvas.addEventListener('dblclick',e=>{
 let roots=[]
 const humanRoots=()=>roots
 const contextual=interaction(grid.physics,view,ask,choose)
-hover(canvas,{extra:daily,camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
+hover(canvas,{extra,camera:()=>camera,state:()=>state,plots,roots:humanRoots,view,physics:grid.physics,tracked:()=>tracked,walking:()=>$('cameraMode').value==='walk'})
 $('followWhy').onclick=()=>{const uid=chosen||tracked&&uidOf(tracked.person);if(uid)why.open(uid)}
 $('followWhy').hidden=!!cut
 const factoryDestinations=workshopMenu($('destinations'))
@@ -986,6 +993,7 @@ renderer.setAnimationLoop(now=>{
    a.screenX=pos.x;a.screenY=pos.y
    a.tag.style.left=(1+pos.x)*50+'%';a.tag.style.top=(1-pos.y)*50+'%'
  }
+ services.frame(people?roots:[])
  yard.frame(people?roots:[],detailView,camera,frustum,animationTime,stopped||reduced.matches,changed,q.foliage)
  figures.draw(animationTime)
  lab.frame(camera,agents)

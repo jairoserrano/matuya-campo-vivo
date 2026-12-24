@@ -113,6 +113,7 @@ section{overflow:hidden}
 #lifePanel select{font-size:13px;padding:6px;max-width:100%}
 #lifePanel .line{margin:7px 0;justify-content:space-between}
 #lifePanel .routeBox:target{outline:2px solid #2e8360}
+#farmBlock [hidden]{display:none}#farmBlock .scroll{overflow-x:auto}#farmBlock table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}#farmBlock th,#farmBlock td{padding:5px 4px;text-align:right;border-bottom:1px solid #cbd4bd}#farmBlock th:first-child,#farmBlock td:first-child{text-align:left}#farmBlock td button{background:none;border:0;padding:2px 0;color:#186147;text-decoration:underline;font:inherit;cursor:pointer}#farmBlock td button:disabled{color:inherit;text-decoration:none;cursor:default}#farmBlock .early{margin:6px 0}#farmBlock td button[aria-pressed=true]{font-weight:700;text-decoration:none}#farmBlock form{margin-top:10px}#farmBlock label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin:5px 0}#farmBlock input{width:84px}#farmBlock output{display:block;font-size:12px;line-height:1.5;margin-top:8px}#meterBlock progress{width:100%;margin:6px 0;accent-color:#2e8360}#meterBlock dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:6px 0 12px;font-size:12px}#meterBlock dt{color:#4b5c50}#meterBlock dd{margin:0;text-align:right}#meterBlock figure{margin:8px 0 14px}#meterBlock svg{display:block;width:100%;height:auto;touch-action:pan-y}#meterBlock .key{display:flex;gap:14px}#meterBlock .key small{display:inline-flex;align-items:center;gap:5px}#meterBlock .key i{width:10px;height:3px;border-radius:2px}#meterBlock .read{min-height:1.4em}
 #resourceButton{color:#c3f4db;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #resourceButton.warning,#resourceWarning{color:#a43316;background:#ffead2}
 #resourceButton svg{vertical-align:middle}
@@ -294,6 +295,13 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 <small id="crew"></small><small id="payroll"></small>
 <b>Aseo del pueblo</b><small id="waste"></small>
 <details><summary>Origen de los residuos</summary><small id="wasteOrigin"></small></details></div>
+<div class="routeBox" id="meterBlock" hidden></div>
+<div class="routeBox" id="woodBlock" hidden><b>Madera y cocina</b><small id="woodData"></small></div>
+<div class="routeBox" id="farmBlock" hidden></div>
+<div class="routeBox" id="herdBlock" hidden><b>Animales de la finca</b><small id="herdData"></small></div>
+<div class="routeBox" id="edgeBlock" hidden><b>Fincas vecinas</b><small id="edgeData"></small></div>
+<div class="routeBox" id="wellBlock" hidden><b>Bienestar ampliado</b><small id="wellData"></small></div>
+<div class="routeBox" id="graveBlock" hidden><b>Cementerio</b><small id="graveData"></small></div>
 <div class="routeBox" id="sportBlock"><b>Esparcimiento</b><small id="sportData"></small></div>
 <div class="routeBox" id="faithBlock"><b>Religión y vida vecinal</b><small id="faithData"></small></div>
 <h3>Por persona</h3><label class="line">Agente<select id="person"></select></label>
@@ -383,7 +391,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 <small>El aporte crea dinero nuevo en el experimento.</small>
 </details></div>
 <h3>Editar cultivo</h3><small id="editHint" hidden></small>
-<div class="grid"><button data-op="corn">Maíz</button><button data-op="banana">Plátano</button><button data-op="beans">Fríjol</button><button data-op="yam">Ñame</button><button data-op="cassava" hidden>Yuca</button><button data-op="rice">Arroz</button><button data-op="empty">Retirar cultivo</button></div>
+<div class="grid"><button data-op="corn">Maíz</button><button data-op="banana">Plátano</button><button data-op="beans">Fríjol</button><button data-op="yam">Ñame</button><button data-op="cassava" hidden>Yuca</button><button data-op="ahuyama" hidden>Ahuyama</button><button data-op="rice">Arroz</button><button data-op="empty">Retirar cultivo</button></div>
 <div class="grid"><button data-op="alert" id="alert">Crear alerta</button><button data-op="dry">Secar suelo</button></div><button data-op="urgent" style="width:100%;margin-top:6px">Marcar alerta urgente</button>
 <h3>Campesinos · BESA</h3>
 <div id="people"></div>
@@ -393,29 +401,41 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 </div></aside></main>
 <script type="importmap">{
   "imports": {
+    "./ribera.js": "./ribera.js?v=servicios1",
+    "./finca.js": "./finca.js?v=servicios1",
+    "./visita.js": "./visita.js?v=servicios1",
+    "./piezas-rurales.js": "./piezas-rurales.js?v=servicios1",
+    "./ganado.js": "./ganado.js?v=servicios1",
+    "./fenologia.js": "./fenologia.js?v=servicios1",
+    "./corral.js": "./corral.js?v=servicios1",
+    "./botanica.js": "./botanica.js?v=servicios1",
+    "./servicios.js": "./servicios.js?v=servicios1",
+    "./red-electrica.js": "./red-electrica.js?v=servicios1",
+    "./contadores.js": "./contadores.js?v=servicios1",
+    "./escenas.js": "./escenas.js?v=servicios1",
     "./movilidad.js": "./movilidad.js?v=buses1",
     "./carga.js": "./carga.js?v=seguir1",
-    "./trading.js": "./trading.js?v=buses1",
-    "./gestos.js": "./gestos.js?v=toques1",
+    "./trading.js": "./trading.js?v=servicios1",
+    "./gestos.js": "./gestos.js?v=servicios1",
     "./dominadas.js": "./dominadas.js?v=toques1",
     "./balon.js": "./balon.js?v=toques1",
     "./recreo.js": "./recreo.js?v=toques1",
-    "./plantas.js": "./plantas.js?v=caribe3",
+    "./plantas.js": "./plantas.js?v=servicios1",
     "three": "./vendor/three.js",
     "./arranque.js": "./arranque.js?v=1",
     "./actualizacion.js": "./actualizacion.js?v=arranque1",
-    "./tooltip.js": "./tooltip.js?v=buses1",
-    "./granja.js": "./granja.js?v=marcha1",
-    "./talleres.js": "./talleres.js?v=marcha1",
-    "./vida.js": "./vida.js?v=caribe3",
+    "./tooltip.js": "./tooltip.js?v=servicios1",
+    "./granja.js": "./granja.js?v=servicios1",
+    "./talleres.js": "./talleres.js?v=servicios1",
+    "./vida.js": "./vida.js?v=servicios1",
     "./acompanar.js": "./acompanar.js?v=seguir1",
     "./explore.js": "./explore.js?v=seguir1",
-    "./laboratory.js": "./laboratory.js?v=marcha1",
-    "./banderas.js": "./banderas.js?v=marcha1",
+    "./laboratory.js": "./laboratory.js?v=servicios1",
+    "./banderas.js": "./banderas.js?v=servicios1",
     "./tactil.js": "./tactil.js?v=visor1",
     "./navigation.js": "./navigation.js?v=pie1",
     "./asientos.js": "./asientos.js?v=1",
-    "./territory.js": "./territory.js?v=asientos1",
+    "./territory.js": "./territory.js?v=servicios1",
     "./equipamientos.js": "./equipamientos.js?v=astas1",
     "./astas.js": "./astas.js?v=astas1",
     "./caminata.js": "./caminata.js?v=calle2",
@@ -425,8 +445,8 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./tiendas.js": "./tiendas.js?v=calle2",
     "./obras.js": "./obras.js?v=calle2",
     "./colisiones.js": "./colisiones.js?v=plaza1",
-    "./noche.js": "./noche.js?v=calle2",
-    "./ambiente.js": "./ambiente.js?v=astas1",
+    "./noche.js": "./noche.js?v=servicios1",
+    "./ambiente.js": "./ambiente.js?v=servicios1",
     "./escala.js": "./escala.js?v=jardin1",
     "./families.js": "./families.js?v=visor1",
     "./horizonte.js": "./horizonte.js?v=plaza1",
@@ -434,7 +454,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./mototaxi.js": "./mototaxi.js?v=marcha1",
     "./empuje.js": "./empuje.js?v=marcha1",
     "./compas.js": "./compas.js?v=arranque1",
-    "./frente.js": "./frente.js?v=aseo1",
+    "./frente.js": "./frente.js?v=servicios1",
     "./filas.js": "./filas.js?v=asientos1",
     "./residuos.js": "./residuos.js?v=aseo1",
     "./acopio.js": "./acopio.js?v=aseo1",
@@ -442,12 +462,12 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./umbral.js": "./umbral.js?v=1",
     "./paraderos.js": "./paraderos.js?v=1",
     "./multitud.js": "./multitud.js?v=marcha1",
-    "./parcelas.js": "./parcelas.js?v=arranque1",
+    "./parcelas.js": "./parcelas.js?v=servicios1",
     "./paso-libre.js": "./paso-libre.js?v=calle2",
     "./resolucion.js": "./resolucion.js?v=visor2",
     "./rotulos.js": "./rotulos.js?v=visor1",
     "./separacion.js": "./separacion.js?v=calle2",
-    "./superficies.js": "./superficies.js?v=caribe3",
+    "./superficies.js": "./superficies.js?v=servicios1",
     "./suelo.js": "./suelo.js?v=asientos1",
     "./ruta-vial.js": "./ruta-vial.js?v=marcha1",
     "./transito.js": "./transito.js?v=seguir1",
@@ -456,7 +476,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./materiales.js": "./materiales.js?v=calle2",
     "./medidas.js": "./medidas.js?v=marcha1",
     "./oficios.js": "./oficios.js?v=aseo1",
-    "./ocupaciones.js": "./ocupaciones.js?v=vida1",
+    "./ocupaciones.js": "./ocupaciones.js?v=servicios1",
     "./utensilios.js": "./utensilios.js?v=abasto3",
     "./pisada.js": "./pisada.js?v=asientos1",
     "./cantera.js": "./cantera.js?v=jardin1",
@@ -465,4 +485,4 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./plaza.js": "./plaza.js?v=jardin1",
     "./rodaje.js": "./rodaje.js?v=plaza1"
   }
-}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=caribe3');else await import('./campo.js?v=seguir1')</script><script src="sesion.js?v=3"></script></html>
+}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=servicios1');else await import('./campo.js?v=servicios1')</script><script src="sesion.js?v=3"></script></html>

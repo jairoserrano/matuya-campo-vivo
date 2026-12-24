@@ -4,15 +4,17 @@ import * as T from 'three'
 import {places} from './territory.js'
 import {hitPerson} from './multitud.js'
 import {hitPlot} from './parcelas.js'
+import {status} from './contadores.js'
 
-const CROP={yam:'Ñame',rice:'Arroz',banana:'Plátano',corn:'Maíz',beans:'Fríjol',cassava:'Yuca',empty:'Sin cultivo'}
+const CROP={yam:'Ñame',rice:'Arroz',banana:'Plátano',corn:'Maíz',beans:'Fríjol',cassava:'Yuca',ahuyama:'Ahuyama',empty:'Sin cultivo'}
 const SIDE=['La Loma','La Vega']
 const PLANT={
  bloquera:['Bloquera','Hace bloques de cemento para reparar casas; los vende a la ferretería o directo a los hogares','bloques'],
  compostera:['Compostera','Hace compost con residuos de cosecha; sustituye al abono químico','bultos de compost'],
  quesera:['Quesera','Compra leche a los hogares y hace queso','kg de queso'],
  molino:['Molino','Muele maíz de los hogares para la tienda','kg de harina'],
- trapiche:['Trapiche','Prensa palma y saca aceite para la tienda','kg de aceite']
+ trapiche:['Trapiche','Prensa palma y saca aceite para la tienda','kg de aceite'],
+ aserradero:['Aserradero','Saca tablas de los troncos que quedan al abrir monte','unidades de tabla']
 }
 const ground=new T.Plane(new T.Vector3(0,0,1),0)
 const n=(v,d=0)=>Number(v||0).toLocaleString('es-CO',{maximumFractionDigits:d})
@@ -24,16 +26,17 @@ const factories=w=>w.lab?.flags?.sinMagia?w.fabricas?.plants:null
 export function workshopMenu(select){
  const entries=new Map()
  return w=>{
-   const plants=factories(w)
-   for(const [key,option] of entries)if(!located(plants?.[key])){
+   const plants={...factories(w)}
+   if(w.lab?.flags?.energia&&w.energia?.plant)plants.energia={...w.energia.plant,title:'Planta de energía'}
+   if(w.lab?.flags?.cementerio&&w.cementerio?.site)plants.cementerio={...w.cementerio.site,title:'Cementerio'}
+   for(const [key,option] of entries)if(!located(plants[key])){
      option.remove()
      entries.delete(key)
    }
-   if(!plants)return
    for(const [key,p] of Object.entries(plants)){
      if(!located(p))continue
      const value='fab:'+p.x+','+p.y
-     const title='Fábrica · '+(PLANT[p.kind]?.[0]||p.kind)+' · '+(SIDE[p.side]||'')
+     const title=p.title||'Fábrica · '+(PLANT[p.kind]?.[0]||p.kind)+' · '+(SIDE[p.side]||'')
      const option=entries.get(key)
      if(!option){
        const item=new Option(title,value)
@@ -70,13 +73,14 @@ export function hover(canvas,{extra,camera,state,plots,roots,view,physics,tracke
    const owner=w.farmers.find(f=>f.id===p.owner)
    const idle=p.workDay!=null&&w.day-p.workDay>2?'\nSin trabajar desde el día '+p.workDay:''
    const family=w.homes?.[owner?.home-1]?.name
-   return name+' de C'+p.owner+(family?' · '+family:'')+' · '+(SIDE[p.side]||'')+'\n'+what+'\nEn bodega: '+n(p.stock,1)+' '+unit+' · vendidos '+n(p.sold,1)+idle
+   return name+' de C'+p.owner+(family?' · '+family:'')+' · '+(SIDE[p.side]||'')+'\n'+what+'\nEn bodega: '+n(p.stock,1)+' '+unit+' · vendidos '+n(p.sold,1)+(p.kind==='aserradero'?' · '+n(p.logs,1)+' m³ de troncos en patio':'')+idle
  }
  function home(w,h){
    const b=h.bodega||{}
    const stored=['abono','compost','materiales','herramientas'].filter(k=>b[k]>0).map(k=>n(b[k],1)+' '+k).join(', ')
    const a=h.animals||{}
-   const animals=[a.vacas?a.vacas+' vacas':'',a.gallinas?a.gallinas+' gallinas':''].filter(Boolean).join(', ')
+   const calves=(h.herd||[]).filter(c=>w.day-c.born<270).length
+   const animals=[a.vacas?a.vacas+' vacas':'',calves?calves+(calves===1?' cría':' crías'):'',a.gallinas?a.gallinas+' gallinas':'',...Object.keys(h.aperos||{})].filter(Boolean).join(', ')
    return 'Casa '+h.name+' · '+(SIDE[h.side]||'')+'\n'+(h.members?.length||0)+' personas · vivienda '+n(h.condition)+' %'+(h.tools!=null?' · '+h.tools+' herramientas':'')+(animals?'\n'+animals:'')+(stored?'\nGuardado: '+stored:'')+(extra?.house(w,h)||'')
  }
  function plot(w,i){
@@ -86,7 +90,11 @@ export function hover(canvas,{extra,camera,state,plots,roots,view,physics,tracke
      const h=w.homes?.find(h=>h.pasture===i)
      return 'P'+(i+1)+' · Potrero'+(h?' de '+h.name+' · '+((h.animals||{}).vacas||0)+' vacas':'')+'\nPasto para el ganado · '+who
    }
-   return 'P'+(i+1)+' · '+(CROP[z.crop]||z.crop)+(z.stage&&z.crop!=='empty'?' · '+z.stage:'')+'\n'+who+' · suelo '+z.soil+'\nFertilidad '+n(z.fertility)+' % · agua '+n(z.water)+' %'+(z.pest?' · plaga':'')+(z.dry?' · seca':'')
+   const guests=w.linderos?.inside?.[i]
+   const edge=(guests?'\n'+guests.n+' '+(guests.kind==='ganado'?'reses':guests.kind)+' de una finca vecina se están comiendo el cultivo':'')+
+     (z.cerca>5?'\nCercada con postes · '+n(z.cerca)+' %':z.cercaViva?'\nCerca viva sembrada el día '+z.cercaViva:'')
+   if(z.use==='palma')return 'P'+(i+1)+' · Palma de aceite\n'+who+' · arrendada a una empresa hasta el día '+z.palmUntil
+   return 'P'+(i+1)+' · '+(CROP[z.crop]||z.crop)+(z.stage&&z.crop!=='empty'?' · '+z.stage:'')+'\n'+who+' · suelo '+z.soil+'\nFertilidad '+n(z.fertility)+' % · agua '+n(z.water)+' %'+(z.pest?' · plaga':'')+(z.dry?' · seca':'')+edge
  }
  function describe(e){
    const w=state()
@@ -106,6 +114,8 @@ export function hover(canvas,{extra,camera,state,plots,roots,view,physics,tracke
        return (kind==='Bus'?'Bus público':'Colectivo escolar')+(!trip?' · estacionado\nSale de aquí cuando hay viaje y alguien lo conduce':trip.empty?' · va vacío\nLo llevan al paradero del próximo viaje':' · '+people+' pasajeros')
    }
    for(const p of Object.values(factories(w)||{}))if(located(p)&&near(p.x,p.y,1.1))return plant(w,p)
+   const power=w.lab?.flags?.energia&&w.energia?.plant
+   if(located(power)&&near(power.x,power.y,1.1))return 'Planta de energía\n'+status(w)+'\nTanque: '+n(w.energia.fuel)+' galones de ACPM'+(w.energia.operators?.length?'\nLa operan '+w.energia.operators.map(i=>'C'+i).join(' y '):'')
    for(const h of w.homes||[]){
      if(w.lab?.flags?.sinMagia&&h.animals?.gallinas&&near(h.x+.9,h.y+1.1,.65))return 'Gallinero de '+h.name+'\n'+h.animals.gallinas+' gallinas · huevos para la casa'
      if(near(h.x,h.y,1.05))return home(w,h)

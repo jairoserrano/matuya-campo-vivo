@@ -96,6 +96,34 @@ día); ver [DICCIONARIO_DATOS.md](../docs/DICCIONARIO_DATOS.md).
   (1.000 / 1.100 COP). Rendimiento de 10.000 kg/ha: D, por verificar. Solo existe con la opción encendida;
   un mundo que ya la tuvo la conserva.
 
+## El trabajo futuro de la tesis
+
+La sección 8.2 de la tesis deja una lista de mejoras. Estas opciones la desarrollan. Vienen apagadas en el código y
+casi todos sus valores son D.
+
+| Lo que pide la tesis | Opción | Módulo | Qué hace |
+|---|---|---|---|
+| Pirámide de prioridades dinámica | `piramide` | [piramide.py](piramide.py) | El nivel de una meta cambia con la escasez, el cansancio, la holgura y el duelo |
+| BDI sin niveles excluyentes | `bdiIntegral` | [Ebdi.java](Ebdi.java) | Todas las metas compiten a la vez; el nivel pasa a ser un peso |
+| Crecimiento vegetal parametrizado y calibrado | `cultivosBolivar` | [cultivos.py](cultivos.py), [cultivos.json](cultivos.json) | Rendimiento de Bolívar (EVA 2022), curva en S y cultivos nuevos como un renglón de datos. El primero es la ahuyama |
+| Crecimiento animal | `hato` | [hato.py](hato.py) | Cada res tiene edad, preñez, leche y enfermedad; las gallinas van por camadas |
+| Monocultivos y otros vecinos invasores | `linderos` | [linderos.py](linderos.py) | Ganado y búfalos entran por donde se tumbó el monte; reclamos, cercas y arriendo para palma |
+| Más herramientas agrícolas | `aperos` | [aperos.py](aperos.py) | Fumigadora y guadaña: se compran, se prestan y se gastan |
+| Bienestar con más dimensiones | `bienestarAmplio` | [amplio.py](amplio.py) | Educación y soberanía alimentaria junto a la W de la tesis, que no cambia |
+| Análisis tecnoeconómico | `cuentasFinca` | [finca.py](finca.py) | Costo, margen y precio de equilibrio por cosecha |
+| Análisis dentro de la interfaz | — | [finca.js](../web/finca.js) | Pestaña **Vida**: cuentas por cultivo y prueba de una inversión (valor presente y años para recuperarla) |
+
+**Falta una pieza: más comunidades parametrizadas.** Matuya solo tiene el perfil de la tesis. Para otra comunidad
+hacen falta datos de campo que aquí no existen: afinidades, cultivos, herramientas, salud y dinero inicial de sus
+hogares. Inventarlos daría una comunidad falsa.
+
+Tres advertencias al leer resultados:
+
+- Lo que ya estaba sembrado al encender `cuentasFinca` se guarda con `completa = 0`: su costo no se conoce y no entra
+  en los promedios.
+- `cultivosBolivar` cambia el rendimiento de referencia. Las cosechas de antes y de después no se comparan.
+- La edad y el estado de los animales que ya había se reparten una sola vez al encender `hato` (condición inicial).
+
 ## Señales para el modelador
 
 Se reportan como salieron. No se ajustó ningún valor para que desaparezcan.
@@ -123,7 +151,7 @@ Se reportan como salieron. No se ajustó ningún valor para que desaparezcan.
 **Cobertura de la tesis.** Las fuentes especifican 42 mecanismos (agentes, metas, afecto, agroecosistema,
 mercado, banco, autoridad civil, perturbaciones e indicadores). Antes de este trabajo Matuya tenía 16
 completos, 5 parciales y 21 ausentes: un 44 % contando los parciales como medio. Ahora tiene los 42
-(100 %); uno, la biomasa absoluta, está apagado en producción.
+(100 %); uno, la biomasa absoluta, está apagado en producción. El trabajo futuro (sección 8.2) se cuenta aparte.
 
 **Lo que Matuya tiene y la tesis no.** El laboratorio tiene 86 opciones; 24 vienen de la tesis y 62 son
 propias de Matuya (tres de ellas son escenarios: sequía, vía cerrada y crisis de precios). Contando
@@ -131,6 +159,10 @@ solo los 59 mecanismos propios frente a los 42 de la tesis, Matuya tiene **un 14
 especificado. Además hay piezas que no son opciones: un agente BESA por persona (la tesis tiene uno por
 familia), el mundo 3D, la vida diaria por horas, el historial completo y su lector para modelos de
 lenguaje.
+
+*Cuenta al 23 de diciembre de 2026, con el trabajo futuro incluido:* el laboratorio tiene 106 opciones. De ellas 32
+vienen de la tesis (24 de lo que especifica y 8 de su sección 8.2) y 74 son propias, tres de ellas escenarios. Son 71
+mecanismos propios frente a 50 de la tesis: un 142 % más.
 
 **Tamaño del código** (líneas sin blancos ni comentarios): WPS tiene unas 13.000 (11.800 de Java, 700 de
 eBDIBESA y 500 del visor web). Matuya tiene unas 34.000 (20.500 de Python, 1.900 de Java, 10.400 de
