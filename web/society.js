@@ -5,7 +5,7 @@ const fmt=n=>n.toLocaleString('es-CO',{maximumFractionDigits:2})
 const sum=stock=>Object.values(stock).reduce((x,y)=>x+y,0)
 let previous='',roster=''
 export function initSociety(edit,draw){
- const tabs=['farm','social','rural','life']
+ const tabs=['farm','social','rural','life','books']
  function select(id){
    if(!tabs.some(name=>name+'Tab'===id))return
    for(const name of tabs){

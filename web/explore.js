@@ -118,7 +118,8 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
    $('destinations').value=''
    selected=null
  }
- for(const tab of ['farmTab','socialTab','lifeTab','ruralTab'])$(tab).addEventListener('click',clear)
+ const tabs=['farmTab','socialTab','lifeTab','ruralTab','booksTab']
+ for(const tab of tabs)$(tab).addEventListener('click',clear)
  for(const p of allPlaces){
    const label=document.createElement('button')
    label.textContent=p.name;label.className='pin'
@@ -149,14 +150,24 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
  }
  $('zoomIn').onclick=()=>zoomBy(1.35)
  $('zoomOut').onclick=()=>zoomBy(1/1.35)
- $('expand').onclick=()=>{
-   const expanded=document.body.classList.toggle('expanded')
-   $('expand').setAttribute('aria-pressed',expanded)
-   $('expand').title=expanded?'Mostrar panel':'Ampliar mapa'
+ // El menú lateral queda oculto hasta que alguien lo muestre. Elegir algo en el
+ // mapa solo deja un aviso en la pestaña del borde.
+ const folded=()=>document.body.classList.contains('expanded')
+ function fold(hide,news=false){
+   document.body.classList.toggle('expanded',hide)
+   $('expand').setAttribute('aria-pressed',hide)
+   $('expand').title=hide?'Mostrar el menú lateral':'Ampliar mapa'
+   const edge=$('panelToggle'),label=hide?'Mostrar el menú lateral'+(news?' · Hay información de lo que elegiste':''):'Ocultar el menú lateral'
+   edge.classList.toggle('news',news)
+   edge.setAttribute('aria-expanded',!hide);edge.setAttribute('aria-label',label);edge.title=label
  }
- for(const id of ['farmTab','socialTab','lifeTab','ruralTab'])$(id).addEventListener('click',()=>{
-   if(document.body.classList.contains('expanded'))$('expand').click()
- })
+ for(const id of ['expand','panelToggle'])$(id).onclick=e=>{
+   fold(!folded())
+   // Solo se recuerda lo que decidió la persona, no lo que abre el visor.
+   if(e.isTrusted)try{localStorage.setItem('matuya.menu',folded()?'oculto':'visible')}catch{}
+ }
+ fold(folded())
+ for(const id of tabs)$(id).addEventListener('click',()=>{if(folded())fold(true,true)})
  function hit(ray){
    let found,near=Infinity
    for(const s of sites){
@@ -198,7 +209,6 @@ export function explore(camera,controls,canvas,grid,plots,boot,choose,onCamera){
  controls.addEventListener('start',()=>{flight=null;onMap=false})
  window.addEventListener('keydown',e=>{
    if(document.querySelector('dialog[open]'))return
-   if(e.key==='Escape'&&$('foot').hidden&&document.body.classList.contains('expanded'))$('expand').click()
    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea'))return
    const key=e.key.toLowerCase()
    if(['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(key)){

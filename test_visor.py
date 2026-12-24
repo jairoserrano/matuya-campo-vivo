@@ -74,6 +74,7 @@ class Viewer(unittest.TestCase):
         w = self.world
         self.assertEqual(self.client.get("/civil").json, {"activo": False})
         self.assertEqual(self.client.get("/libros").json, {"activo": False})
+        self.assertEqual(self.client.get("/civil?breve=1").json, {"activo": False})
         for k in ("libros", "registroCivil"):
             w.request(dict(op="lab", key=k, value=True), user="prueba")
         for _ in range(3):
@@ -83,6 +84,14 @@ class Viewer(unittest.TestCase):
             self.assertNotIn("libros", live)
             self.assertNotIn("civil", live)
         self.assertEqual(len(self.client.get("/civil").json["personas"]), len(w.state["civil"]["docs"]))
+        full, brief = self.client.get("/civil").json, self.client.get("/civil?breve=1").json
+        self.assertNotIn("personas", brief)
+        self.assertEqual(brief["actas"], len(full["actas"]))
+        self.assertEqual(brief["ultimas"], [{k: x[k] for k in ("acta", "tipo", "personas", "dia", "origen")}
+                                            for x in full["actas"][:6]])
+        self.assertEqual(brief["pendientes"], len(full["pendientes"]))
+        for k in ("day", "minute", "funcionario", "atendiendo", "viajes", "perdidos"):
+            self.assertEqual(brief[k], full[k])
         books = self.client.get("/libros").json["libros"]
         self.assertIn("tienda", [b["libro"] for b in books])
         self.assertEqual(self.client.get("/libros?libro=tienda").json["nombre"], "Tienda del pueblo")

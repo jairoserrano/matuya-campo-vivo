@@ -468,6 +468,20 @@ def report(w):
         propiedad=property_book(w, uid))
 
 
+def brief(w, last=6):
+    """Lo que cabe en el menú lateral del visor: las cuentas y las últimas actas, sin recorrer el pueblo."""
+    if "civil" not in w:
+        return dict(activo=False)
+    st = w["civil"]
+    return dict(
+        activo=True, day=w["day"], minute=w["minute"], actas=len(st["actas"]),
+        declaradas=sum(x["origen"] == "declarada" for x in st["actas"]), pendientes=len(st["pendientes"]),
+        vencidas=sum(bool(p["limite"] and w["day"] > p["limite"]) for p in st["pendientes"]),
+        funcionario=w.get("village", {}).get("contracts", {}).get("Administración", {}).get("uid"),
+        atendiendo=clerk(w) is not None, viajes=st["viajes"], perdidos=st["perdidos"],
+        ultimas=[{k: x[k] for k in ("acta", "tipo", "personas", "dia", "origen")} for x in st["actas"][:-last - 1:-1]])
+
+
 def property_book(w, uid):
     """Quién es titular hoy de cada casa y de cada parcela."""
     rows = []

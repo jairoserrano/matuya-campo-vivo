@@ -3,6 +3,10 @@
 Dos opciones, apagadas de fábrica. Se ven en la página **Registro y cuentas** (`web/registro.html`), en el menú
 Población. La página solo lee.
 
+En Campo vivo, la sección **Libros** del menú lateral muestra un resumen: el último cierre, el libro que se elija y las
+últimas actas. Aparece cuando alguna de las dos opciones está encendida. Pide `/libros` y `/civil?breve=1` cada diez
+segundos y solo mientras está a la vista. En un corte histórico no aparece, porque los cortes no guardan los libros.
+
 | Opción | Módulo | Qué hace |
 |---|---|---|
 | `registroCivil` | `campo/civil.py` | Actas de nacimiento, matrimonio, separación y defunción, y documentos de identidad |

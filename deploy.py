@@ -508,9 +508,9 @@ def application(world, clock, monitor=None, cuentas=None):
 
     @app.get("/civil")
     def civil():
-        from campo.civil import report
+        from campo.civil import brief, report
         with world.lock:
-            return jsonify(report(world.state)), 200, {"Cache-Control": "private, no-store"}
+            return jsonify((brief if request.args.get("breve") else report)(world.state)), 200, {"Cache-Control": "private, no-store"}
 
     @app.get("/dialogues")
     @app.get("/milestones")

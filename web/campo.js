@@ -25,6 +25,7 @@ import {titles} from './estates.js'
 import {marketPanel} from './trading.js'
 import {lifePanel} from './vida.js'
 import {vereda} from './vereda.js'
+import {libreta} from './libreta.js'
 import {households} from './families.js'
 import {territorySteps} from './territory.js'
 import {environmentSteps} from './ambiente.js'
@@ -348,6 +349,7 @@ function updateField(w){
  barriers=workZones(w,grid.floor)
  drawWorks(w,grid.physics,grid.panes,grid.fronts,barriers)
  drawRural(w)
+ drawBooks(w)
  families.display(w)
  registry(w)
  renderSociety(w.society,names)
@@ -596,6 +598,7 @@ const selectTab=initSociety(edit,show)
 const drawShop=marketPanel(boot,edit,look)
 const drawLife=lifePanel(boot,edit)
 const drawRural=vereda(boot,edit)
+const drawBooks=libreta(cut)
 const families=households(boot,look,edit)
 function choose(i){
  selected=i;$('farmTab').click()

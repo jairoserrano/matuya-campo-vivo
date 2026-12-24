@@ -174,7 +174,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 #tour{position:absolute;z-index:14;bottom:100px;left:15px;background:#103c31f5;color:white;padding:15px;border-radius:14px;width:min(355px,calc(100% - 30px));box-shadow:0 5px 18px #10261e48}#tour b{display:block;font: bold 21px Georgia;margin:4px 0}#tour small{color:#d7ebae}#tourData{margin:6px 0 12px;line-height:1.45}#tour button{padding:6px 12px;background:#d9edaf;color:#103c31;border:1px solid #d9edaf;font-weight:600}#tour button:hover{background:#eef7d8}#tour button:focus-visible{outline:2px solid #fff;outline-offset:2px}#tour #tourEnd{background:transparent;color:#fff;border-color:#ffffffb3}#tour #tourEnd:hover{background:#ffffff1f}
 @media(max-width:810px){#tour{bottom:12px;font-size:12px;padding:10px}#tour b{font-size:17px}section:has(#tour:not([hidden])) #timebar{display:none}}
 </style>
-<link rel="stylesheet" href="visor.css?v=barra1">
+<link rel="stylesheet" href="visor.css?v=libros1">
 <link rel="stylesheet" href="selectores.css?v=1">
 <link rel="stylesheet" href="cabecera.css?v=1">
 </head>
@@ -216,7 +216,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 </div>
 <script type="module">if(!new URLSearchParams(location.search).has('replay'))await import('./metrics.js?v=visor2')</script>
 
-<dialog id="portraitDialog"><button id="closePortrait" aria-label="Cerrar">✕</button><div id="portraits"></div></dialog><main><section><div id="sky"></div><canvas id="worldCanvas" tabindex="0" aria-label="Mapa de Matuya" aria-describedby="tip"></canvas><svg id="paths" aria-hidden="true"></svg><div id="home" hidden></div><div id="labels"></div><div id="landmarks"></div>
+<dialog id="portraitDialog"><button id="closePortrait" aria-label="Cerrar">✕</button><div id="portraits"></div></dialog><script>try{if(!new URLSearchParams(location.search).has('replay')&&localStorage.getItem('matuya.menu')==='oculto')document.body.classList.add('expanded')}catch{}</script><main><section><div id="sky"></div><canvas id="worldCanvas" tabindex="0" aria-label="Mapa de Matuya" aria-describedby="tip"></canvas><svg id="paths" aria-hidden="true"></svg><div id="home" hidden></div><div id="labels"></div><div id="landmarks"></div>
 <svg id="mini" viewBox="-27 -19 54 38" aria-label="Minimapa interactivo" role="img"></svg>
 <details id="lens" hidden>
 <summary>Enfoque y capas</summary>
@@ -292,9 +292,22 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 <select id="until" aria-label="Avanzar hasta"><option value="">Avanzar hasta…</option><option value="90">01:30 · Panadería</option><option value="240">04:00 · Mercado de madrugada</option><option value="300">05:00 · Amanecer</option><option value="360">06:00 · Trabajo</option><option value="720">12:00 · Almuerzo</option><option value="840">14:00 · Retomar trabajo</option><option value="1020">17:00 · Mercado</option><option value="1080">18:00 · Regreso</option><option value="1260">21:00 · Vida nocturna</option><option value="1380">23:00 · Café y música</option></select></div>
 <input id="duration" list="marks" type="range" min="0" max="10" step="1" value="2" aria-label="Velocidad del tiempo">
 <datalist id="marks"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option><option value="10"></option></datalist><div class="line"><small>60 min · Lento</small><small id="equiv"></small><small>1 s · Rápido</small></div>
-</div></section>
-<aside>
-<div id="tabs"><button id="farmTab" aria-pressed="true">Parcelas</button><button id="socialTab" aria-pressed="false">Sociedad</button><button id="ruralTab" aria-pressed="false" hidden>Vereda</button><button id="lifeTab" aria-pressed="false" hidden>Vida</button></div>
+</div><button id="panelToggle" aria-controls="sidePanel" aria-expanded="true" aria-label="Ocultar el menú lateral" title="Ocultar el menú lateral"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L16 12 9 19"/></svg></button></section>
+<aside id="sidePanel">
+<div id="tabs"><button id="farmTab" aria-pressed="true">Parcelas</button><button id="socialTab" aria-pressed="false">Sociedad</button><button id="ruralTab" aria-pressed="false" hidden>Vereda</button><button id="lifeTab" aria-pressed="false" hidden>Vida</button><button id="booksTab" aria-pressed="false" hidden>Libros</button></div>
+<div id="booksPanel" hidden>
+<h2>Libros del pueblo</h2><small id="booksDay" role="status">Consultando los libros…</small>
+<div id="booksLedger" hidden>
+<div class="routeBox"><b id="booksBalance"></b><small id="booksFlow"></small></div>
+<h3>Libros de cuentas</h3><label class="line">Libro<select id="book"></select></label>
+<div class="cashCard"><small id="bookOwner"></small><b id="bookCash"></b></div>
+<table><thead><tr><th>Hoy</th><th>Entró</th><th>Salió</th></tr></thead><tbody id="bookToday"></tbody></table><small id="bookEmpty" hidden>Sin movimientos hoy.</small>
+<details><summary>Últimos renglones</summary><table><tbody id="bookLines"></tbody></table></details>
+<p><a id="bookLink" href="registro.html?vista=cuentas">Ver el libro completo ↗</a></p></div>
+<div id="booksActs" hidden><h3>Registro civil</h3><small id="actsCount"></small><small id="actsDesk"></small><div id="actsLast"></div>
+<p><a href="registro.html?vista=actas">Actas ↗</a> · <a href="registro.html?vista=personas">Personas y casas ↗</a> · <a href="registro.html?vista=propiedad">Propiedades ↗</a></p></div>
+<small>En UM, la moneda del modelo. Son para la investigación: ningún habitante lee estos libros.</small>
+</div>
 <div id="lifePanel" hidden>
 <h2>Bienestar social</h2><p><a href="estudio.html">Estudiar personas y hogares ↗</a> · <a href="estudio.html?view=work">Contratos y obras ↗</a> · <a href="observacion.html">Comparar metas entre cierres ↗</a></p><small id="works"></small><small id="lifeDay"></small><small id="welfare"></small>
 <div class="routeBox"><b>Diversidad de actividades</b>
@@ -376,7 +389,7 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
 </div><h3>Movimientos</h3><small id="history"></small>
 <small>UM = unidades monetarias simuladas. Los totales se acumulan desde la activación del modelo social.</small>
 </div>
-<div id="farmPanel"><details id="tip"><summary>Cómo explorar el mapa</summary>Pulsa a una persona para acompañarla con la cámara; suéltala con Esc. También puedes usar un mando de juego: conéctalo y pulsa un botón. En Estratégica arrastra para moverte y gira con dos dedos o el botón derecho. Mantén ⌘ en Mac o Ctrl y gira la rueda para acercar o alejar la zona bajo el puntero. También puedes mantener la tecla y arrastrar hacia arriba o abajo. En 3D libre arrastra para girar y desplaza con dos dedos. En A pie arrastra para mirar y usa las flechas o WASD. Pellizca para acercar. Vista general vuelve a Estratégica. Con trackpad desliza dos dedos para mover el mapa y pellizca para acercar. En Enfoque y capas puedes invertir el deslizamiento o elegir Ratón para usar la rueda como zoom. Pulsa un edificio o su nombre para abrirlo. ⇄ muestra intercambios, ⬡ activa hexágonos y ⛶ amplía el mapa.</details><small id="weather"><span id="rain"></span> <span id="evaporation"></span> <span id="harvest"></span></small>
+<div id="farmPanel"><details id="tip"><summary>Cómo explorar el mapa</summary>Pulsa a una persona para acompañarla con la cámara; suéltala con Esc. También puedes usar un mando de juego: conéctalo y pulsa un botón. En Estratégica arrastra para moverte y gira con dos dedos o el botón derecho. Mantén ⌘ en Mac o Ctrl y gira la rueda para acercar o alejar la zona bajo el puntero. También puedes mantener la tecla y arrastrar hacia arriba o abajo. En 3D libre arrastra para girar y desplaza con dos dedos. En A pie arrastra para mirar y usa las flechas o WASD. Pellizca para acercar. Vista general vuelve a Estratégica. Con trackpad desliza dos dedos para mover el mapa y pellizca para acercar. En Enfoque y capas puedes invertir el deslizamiento o elegir Ratón para usar la rueda como zoom. Pulsa un edificio o su nombre para abrirlo. ⇄ muestra intercambios, ⬡ activa hexágonos y ⛶ amplía el mapa. La pestaña del borde oculta y muestra este menú.</details><small id="weather"><span id="rain"></span> <span id="evaporation"></span> <span id="harvest"></span></small>
 <div class="line"><h2 id="title">Parcela</h2><button id="zoom"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4 M16 16L21 21 M8 11H14 M11 8V14"/></svg>Acercar</button></div>
 <div id="details">
  <div class="cropLine"><strong id="cropTitle"></strong> <span id="community"></span></div>
@@ -441,8 +454,11 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./granja.js": "./granja.js?v=servicios1",
     "./talleres.js": "./talleres.js?v=servicios1",
     "./vida.js": "./vida.js?v=servicios1",
+    "./libreta.js": "./libreta.js?v=1",
+    "./registro-datos.js": "./registro-datos.js?v=2",
+    "./society.js": "./society.js?v=libros1",
     "./acompanar.js": "./acompanar.js?v=seguir1",
-    "./explore.js": "./explore.js?v=monte1",
+    "./explore.js": "./explore.js?v=libros1",
     "./laboratory.js": "./laboratory.js?v=registro1",
     "./banderas.js": "./banderas.js?v=registro1",
     "./tactil.js": "./tactil.js?v=visor1",
@@ -499,4 +515,4 @@ section:has(#isolate:checked) canvas{mask-image:linear-gradient(to right,transpa
     "./plaza.js": "./plaza.js?v=jardin1",
     "./rodaje.js": "./rodaje.js?v=plaza1"
   }
-}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=monte1');else await import('./campo.js?v=monte1')</script><script src="sesion.js?v=3"></script></html>
+}</script><script type="module">if(new URLSearchParams(location.search).has('replay'))await import('./replay.js?v=monte1');else await import('./campo.js?v=libros1')</script><script src="sesion.js?v=3"></script></html>

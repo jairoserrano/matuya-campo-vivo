@@ -103,6 +103,37 @@ main>aside small{color:var(--muted);line-height:1.55}
 #tabs{top:0;z-index:4;gap:2px;border-radius:0;padding:11px 0;margin-bottom:10px;background:#fbfcf7;border-bottom:1px solid var(--line)}
 #tabs button{padding:9px 6px;font-size:12px;font-weight:650;color:#50675d}
 #tabs [aria-pressed=true]{background:var(--pine);color:white}
+/* Pestaña del borde: oculta y muestra el menú lateral. */
+#panelToggle{
+ position:absolute;z-index:4;right:0;top:min(50%,calc(100% - 250px));transform:translateY(-50%);
+ width:24px;height:60px;padding:0;display:grid;place-items:center;color:var(--pine);background:#fbfcf7;
+ border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;box-shadow:-2px 0 8px #0924172e
+}
+#panelToggle:hover{background:var(--sun)}
+.expanded #panelToggle svg{transform:rotate(180deg)}
+#panelToggle.news:after{content:"";position:absolute;left:-5px;top:-4px;width:11px;height:11px;border-radius:50%;background:#df9c27;border:2px solid #fffef8}
+@media(max-width:810px) and (orientation:portrait),(max-width:810px) and (min-height:561px){
+ #panelToggle{right:auto;top:auto;bottom:0;left:50%;transform:translateX(-50%);width:68px;height:24px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0}
+ #panelToggle svg{transform:rotate(90deg)}.expanded #panelToggle svg{transform:rotate(-90deg)}
+ .walking #panelToggle{display:none}
+}
+@media(min-width:811px),(max-height:560px) and (orientation:landscape){
+ /* Sin alto para los dos, queda el botón de ampliar, que hace lo mismo. */
+ @container (max-height:381px){#panelToggle{display:none}}
+}
+#booksPanel small{display:block;margin:6px 0;line-height:1.5}
+#booksPanel [hidden]{display:none}
+#booksPanel .routeBox small{margin-bottom:0}
+#booksPanel #book{max-width:225px;min-width:0}
+#booksPanel table{width:100%;font-size:12px;font-variant-numeric:tabular-nums;border-collapse:collapse;margin:8px 0}
+#booksPanel :is(td,th){padding:5px 1px 5px 8px;border-bottom:1px solid #d7dece;text-align:right;vertical-align:top}
+#booksPanel :is(td,th):first-child{text-align:left;padding-left:1px}
+#booksPanel .in{color:#0b6b4e}#booksPanel .out{color:#9b3324}
+#booksPanel summary{cursor:pointer;margin:10px 0;font-weight:600;font-size:13px}
+#booksPanel p{font-size:12px;line-height:1.65}#booksPanel a{color:#146544;text-decoration:underline;text-underline-offset:3px}
+#actsLast a{display:block;font-size:12px;padding:5px 0;border-bottom:1px solid #d7dece}
+.cashCard{background:#1d4939;color:#fffbe7;padding:12px;border-radius:11px;margin:10px 0}
+#booksPanel .cashCard small{color:#d9f1dd;margin:0}.cashCard b{display:block;font:700 24px Georgia,serif;margin-top:4px}
 #tip{color:#3e6053;padding:3px 0 8px}
 #tip summary{font-weight:580}
 #weather{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;padding:4px 0 12px;margin-bottom:12px;font-size:11px;font-variant-numeric:tabular-nums}
@@ -216,6 +247,9 @@ main>aside small{color:var(--muted);line-height:1.55}
  .walking #scale{bottom:92px}
 }
 
+@media(max-height:560px) and (orientation:landscape){
+ #tabs{gap:0}#tabs button{font-size:11px;padding-inline:3px}
+}
 @media(max-width:680px) and (orientation:landscape){
  main>aside{padding-inline:8px}
  #tabs button{font-size:11px;padding-inline:2px}

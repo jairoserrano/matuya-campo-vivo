@@ -1,5 +1,5 @@
 // Actas, documentos, propiedades y libros de cuentas. Solo lee: /civil y /libros.
-import {hora,saldo,agrupa,tipos,titulo} from './registro-datos.js'
+import {hora,saldo,agrupa,estante,tipos,titulo} from './registro-datos.js?v=2'
 const $=id=>document.getElementById(id)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const q=new URLSearchParams(location.search)
@@ -82,12 +82,9 @@ const owned=x=>x?'parcelas de '+x[0]:'nadie tiene parcela'
 
 function libros(){
   if(!cuentas.activo)return off('Libros de cuentas')
-  const groups=[['EL PUEBLO',['alcaldia','tienda','energia','fondo','vereda']],['COMERCIO',['barrio','negocio','comprador','garantia','anticipos','carrotanque','banco']],['OBRAS Y JUNTAS',['junta','obra']],['CASAS',['casa']]]
   const last=cuentas.cuadre.at(-1),d=detalle
-  const list=groups.map(([name,kinds])=>{
-    const rows=cuentas.libros.filter(b=>kinds.includes(b.tipo)&&(!term||(b.nombre+' '+(b.responsable||'')).toLowerCase().includes(term))).sort((a,b)=>b.saldo-a.saldo)
-    return rows.length?'<h3>'+name+'</h3>'+rows.map(b=>'<button data-libro="'+esc(b.libro)+'" class="'+(b.libro===libro?'active':'')+'"><span>'+esc(b.nombre)+'</span><span>'+saldo(b.saldo)+'</span></button>').join(''):''
-  }).join('')
+  const list=estante(cuentas.libros.filter(b=>!term||(b.nombre+' '+(b.responsable||'')).toLowerCase().includes(term))).map(([name,rows])=>
+    '<h3>'+name+'</h3>'+rows.map(b=>'<button data-libro="'+esc(b.libro)+'" class="'+(b.libro===libro?'active':'')+'"><span>'+esc(b.nombre)+'</span><span>'+saldo(b.saldo)+'</span></button>').join('')).join('')
   return '<div class="stats">'+(last?card('VINO DE FUERA',saldo(last.entra),'día '+last.day)+card('SE FUE',saldo(last.sale),'día '+last.day)+card('SIN EXPLICAR',saldo(last.diferencia),Math.abs(last.diferencia)<.05?'Las cuentas del pueblo cuadran':'Plata sin origen o destino conocido'):card('CUADRE','—','El primer cierre es a medianoche'))+
     card('LIBROS',cuentas.libros.length,'abiertos desde el día '+cuentas.desde)+'</div>'+
     '<div class="cols"><section><h2>Libros</h2><div class="line filters"><input id="term" type="search" placeholder="Tienda, H12, C4…" aria-label="Buscar libro" value="'+esc(term)+'"></div><div class="rows">'+(list||'<p class="hint">No hay libros con ese nombre.</p>')+'</div></section>'+
